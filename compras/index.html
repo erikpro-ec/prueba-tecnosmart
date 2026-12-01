@@ -66,15 +66,15 @@
       <div class="prov-row" role="radiogroup" aria-label="Proveedor">
         <span class="prov-label">Proveedor</span>
         <button type="button" class="prov-btn" data-prov="cartimex" role="radio"><img src="cartimex-logo.png" alt="Cartimex" class="prov-logo"></button>
-        <button type="button" class="prov-btn" data-prov="tecnomega" role="radio"><span class="tm-word">TECNOMEGA</span></button>
+        <button type="button" class="prov-btn" data-prov="tecnomega" role="radio"><span class="word-tecnomega">TECNOMEGA</span></button>
+        <button type="button" class="prov-btn" data-prov="intcomex" role="radio"><span class="word-intcomex">INTCOMEX</span></button>
         <span id="provInfo" class="prov-info"></span>
       </div>
       <form id="tmSetup" class="tm-setup" autocomplete="off" hidden>
-        <p class="hint">Pegue el <b>token de Tecnomega</b> (el texto después de <code>token=</code> en el enlace que le dio Tecnomega).
-          Se guarda cifrado con su clave de acceso, solo en este navegador, y sirve para descifrar el inventario.</p>
+        <p class="hint" id="tmSetupHint"></p>
         <div class="search">
-          <input id="tmToken" type="password" required minlength="10" spellcheck="false" placeholder="Token de Tecnomega">
-          <button class="btn primary big" type="submit">Conectar Tecnomega</button>
+          <input id="tmToken" type="password" required minlength="10" spellcheck="false" autocomplete="off">
+          <button class="btn primary big" type="submit" id="tmSetupBtn">Conectar</button>
         </div>
         <p id="tmMsg" class="msg error" role="alert"></p>
       </form>
@@ -163,9 +163,9 @@
           <p class="hint" id="notaHint">Nota que recibe Cartimex (general + comentarios por línea): <span id="notaCount">0</span>/200</p>
         </div>
         <div class="field wide" id="tmEmailField" hidden>
-          <label for="tmEmail">Correo de su vendedor en Tecnomega (se recuerda en este equipo)</label>
-          <input id="tmEmail" type="email" placeholder="vendedor@tecnomega.com">
-          <p class="hint">Tecnomega aún no recibe pedidos por API: el pedido se arma como correo o WhatsApp listo para enviar.</p>
+          <label for="tmEmail" id="tmEmailLabel">Correo de su vendedor</label>
+          <input id="tmEmail" type="email" placeholder="vendedor@proveedor.com">
+          <p class="hint" id="tmEmailHint"></p>
         </div>
         <div class="field wide submit-row">
           <div id="orderMsg" class="msg" role="status"></div>

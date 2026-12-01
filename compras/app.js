@@ -1,28 +1,33 @@
 "use strict";
 /* Compras a proveedores · Tecnosmart — versión estática (GitHub Pages).
  * Cartimex: API en vivo desde el navegador (CORS permitido). La API key la pega el usuario y queda en su navegador.
- * Tecnomega: su enlace no permite CORS. Una GitHub Action guarda el inventario CIFRADO en compras/data/;
- *            el navegador lo descifra con el token de Tecnomega, que también queda solo en el navegador. */
+ * Tecnomega e Intcomex: sus APIs no permiten CORS. Una GitHub Action guarda el inventario CIFRADO en compras/data/;
+ *            el navegador lo descifra con la llave del proveedor, que también queda solo en el navegador (bóveda). */
 
 const CX = "https://www.cartimex.com/api/v1";
-const TM_URLS = [
-  "https://raw.githubusercontent.com/erikpro-ec/prueba-tecnosmart/main/compras/data/tecnomega.enc.json",
-  "data/tecnomega.enc.json",
-];
+const RAW = "https://raw.githubusercontent.com/erikpro-ec/prueba-tecnosmart/main/compras/";
+// Proveedores con inventario cifrado (copia periódica): cómo se llama su llave y cómo leer sus datos
+const SNAP_CFG = {
+  tecnomega: { nombre: "Tecnomega", archivo: "data/tecnomega.enc.json", cred: "tm",
+    llave: "token de Tecnomega", ayuda: "el texto después de <code>token=</code> en el enlace que le dio Tecnomega" },
+  intcomex: { nombre: "Intcomex", archivo: "data/intcomex.enc.json", cred: "ix",
+    llave: "Access Key de Intcomex", ayuda: "la clave privada (Access Key) que le entregó Intcomex" },
+};
 // Sin claves ni hashes en este archivo: la clave de acceso CIFRA las llaves guardadas en el navegador
 // (bóveda local: PBKDF2-SHA256 + AES-256-GCM, sal aleatoria por equipo).
-const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_TM_EMAIL = "ts_tm_email";
+const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov";
+const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
 const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban las llaves sin cifrar
 const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
-const TM_IVA = 15; // Tecnomega no informa el IVA: se asume 15 % (precios vienen sin IVA)
+const SNAP_IVA = 15; // Tecnomega e Intcomex no informan el IVA: se asume 15 % (precios vienen sin IVA)
 const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => "$" + (Number(n) || 0).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const state = { prov: "cartimex", q: "", page: 1, cart: [], key: "", tm: "", sending: false, tmHits: [] };
-const TM = { items: null, actualizado: null, loading: null };
+const state = { prov: "cartimex", q: "", page: 1, cart: [], key: "", creds: {}, sending: false, hits: [] };
+const SNAP = Object.fromEntries(Object.keys(SNAP_CFG).map((k) => [k, { items: null, actualizado: null, ambiente: null, loading: null }]));
 
 /* ---------- almacenamiento seguro ante bloqueos ---------- */
 const store = {
@@ -50,7 +55,8 @@ function detailText(d) {
   if (typeof d === "object") return d.mensaje || d.message || JSON.stringify(d);
   return String(d);
 }
-const isTM = () => state.prov === "tecnomega";
+const isSnap = (prov = state.prov) => prov in SNAP_CFG;
+const cfg = () => SNAP_CFG[state.prov];
 const round2 = (n) => Math.round(n * 100) / 100;
 
 /* ---------- Cartimex ---------- */
@@ -91,63 +97,69 @@ function cxProducto(p) {
   };
 }
 
-/* ---------- Tecnomega (inventario cifrado) ---------- */
+/* ---------- Proveedores con inventario cifrado (Tecnomega, Intcomex) ---------- */
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function tmDecrypt(file, token) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(token), "PBKDF2", false, ["deriveKey"]);
+async function snapDecrypt(file, secret) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(file.salt), iterations: file.iter },
     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(file.iv) }, key, b64(file.data));
+  let plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(file.iv) }, key, b64(file.data));
+  if (file.gzip) plain = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return JSON.parse(new TextDecoder().decode(plain));
 }
-async function tmFetchFile() {
+async function snapFetchFile(prov) {
   let last;
-  for (const u of TM_URLS) {
+  for (const u of [RAW + SNAP_CFG[prov].archivo, SNAP_CFG[prov].archivo]) {
     try {
-      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+      const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
       if (r.ok) return await r.json();
       last = new Error("HTTP " + r.status);
     } catch (e) { last = e; }
   }
-  throw new Error("No se pudo descargar el inventario de Tecnomega (" + (last && last.message) + ")");
+  throw new Error(`No se pudo descargar el inventario de ${SNAP_CFG[prov].nombre} (${last && last.message})`);
 }
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 const alnum = (s) => norm(s).replace(/[^A-Z0-9]/g, "");
-function tmProducto(x) {
+function snapProducto(prov, x) {
+  const num = typeof x.st === "number";
   return {
-    prov: "tecnomega", codigo: x.c, pn: x.pn, sku: x.sku, nombre: x.n, marca: x.m, categoria: x.l,
-    encontrado: true, precio: round2(x.p), iva_pct: TM_IVA, precio_iva: round2(x.p * (1 + TM_IVA / 100)),
-    stock_txt: x.st, pocos: x.st.includes("<"),
-    _h: norm(`${x.n} ${x.c} ${x.sku} ${x.pn} ${x.l} ${x.m}`), _a: alnum(`${x.c} ${x.sku} ${x.pn}`),
+    prov, codigo: x.c, pn: x.pn, sku: x.sku || "", nombre: x.n, marca: x.m, categoria: x.l,
+    encontrado: true, precio: round2(x.p), iva_pct: SNAP_IVA, precio_iva: round2(x.p * (1 + SNAP_IVA / 100)),
+    stock_n: num ? x.st : null, stock_txt: num ? String(x.st) : String(x.st || "—"),
+    pocos: num ? x.st < 5 : String(x.st).includes("<"),
+    _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn} ${x.l} ${x.m}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn}`),
   };
 }
-async function tmLoad(token, force = false) {
-  if (TM.items && !force) return TM.items;
-  if (TM.loading && !force) return TM.loading;
-  TM.loading = (async () => {
-    const file = await tmFetchFile();
+async function snapLoad(prov, secret, force = false) {
+  const S = SNAP[prov];
+  if (S.items && !force) return S.items;
+  if (S.loading && !force) return S.loading;
+  S.loading = (async () => {
+    const file = await snapFetchFile(prov);
     let rows;
-    try { rows = await tmDecrypt(file, token); }
-    catch { throw Object.assign(new Error("El token no abre el inventario de Tecnomega. Revíselo."), { badToken: true }); }
-    TM.items = rows.map(tmProducto);
-    TM.actualizado = file.actualizado;
-    return TM.items;
+    try { rows = await snapDecrypt(file, secret); }
+    catch { throw Object.assign(new Error(`La llave no abre el inventario de ${SNAP_CFG[prov].nombre}. Revísela.`), { badToken: true }); }
+    S.items = rows.map((x) => snapProducto(prov, x));
+    S.actualizado = file.actualizado; S.ambiente = file.ambiente || null;
+    return S.items;
   })();
-  try { return await TM.loading; } finally { TM.loading = null; }
+  try { return await S.loading; } finally { S.loading = null; }
 }
-function tmSearch(q) {
+function snapSearch(prov, q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const qa = alnum(q);
-  const hits = TM.items.filter((p) => words.every((w) => p._h.includes(w) || (alnum(w).length >= 3 && p._a.includes(alnum(w)))));
+  const hits = SNAP[prov].items.filter((p) => words.every((w) => p._h.includes(w) || (alnum(w).length >= 3 && p._a.includes(alnum(w)))));
   const exact = (p) => (alnum(p.pn) === qa || alnum(p.codigo) === qa || alnum(p.sku) === qa ? 0 : 1);
-  return hits.sort((a, b) => exact(a) - exact(b) || a.nombre.localeCompare(b.nombre));
+  return hits.sort((a, b) => exact(a) - exact(b) || (b.stock_n ?? 0) - (a.stock_n ?? 0) || a.nombre.localeCompare(b.nombre));
 }
-function tmInfo() {
-  if (!TM.actualizado) return "";
-  const d = new Date(TM.actualizado);
+function snapInfo(prov) {
+  const S = SNAP[prov];
+  if (!S.actualizado) return "";
+  const d = new Date(S.actualizado);
   const mins = Math.round((Date.now() - d) / 60000);
   const when = d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
-  return `Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${TM.items.length} productos`;
+  const test = S.ambiente === "test" ? "⚠ AMBIENTE DE PRUEBAS de Intcomex: precios y stock NO reales · " : "";
+  return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;
 }
 
 /* ---------- acceso: bóveda local cifrada ---------- */
@@ -169,7 +181,7 @@ async function saveVault() {
   const v = readVault();
   if (!vaultKey || !v) return;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, tm: state.tm })));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, ...state.creds })));
   store.set(K_VAULT, JSON.stringify({ v: 1, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
 }
 async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
@@ -181,18 +193,18 @@ async function resumeSession() {
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
     const d = await openVault(v, vaultKey);
-    state.key = d.cx || ""; state.tm = d.tm || "";
+    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "" };
     return true;
   } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
 }
-function lock() { vaultKey = null; state.key = ""; state.tm = ""; TM.items = null; store.del(K_SESS, sessionStorage); }
+function lock() { vaultKey = null; state.key = ""; state.creds = {}; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
 
 function show(id) { for (const s of ["#login", "#keySetup", "#app"]) $(s).hidden = s !== id; }
 function prepLogin() {
   const first = !readVault();
   $("#loginTitle").textContent = first ? "Crear clave de acceso" : "Acceso";
   $("#loginHint").textContent = first
-    ? "Primera vez en este equipo: la clave que escriba protegerá (cifrará) las llaves de Cartimex y Tecnomega guardadas en este navegador. Use al menos 8 caracteres."
+    ? "Primera vez en este equipo: la clave que escriba protegerá (cifrará) las llaves de sus proveedores guardadas en este navegador. Use al menos 8 caracteres."
     : "Escriba su clave para abrir las llaves guardadas en este equipo.";
   $("#password").value = ""; $("#password").focus();
 }
@@ -206,7 +218,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       const key = await deriveVaultKey(pw, v.salt);
       const d = await openVault(v, key).catch(() => null);
       if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-      vaultKey = key; state.key = d.cx || ""; state.tm = d.tm || "";
+      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "" };
     } else {
       if (pw.length < 5) return setMsg($("#loginMsg"), "Use una clave de al menos 5 caracteres (recomendado 8 o más).", "error");
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
@@ -214,7 +226,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       store.set(K_VAULT, JSON.stringify({ v: 1, salt, iv: "", data: "" }));
       // migrar llaves que versiones anteriores dejaron sin cifrar
       state.key = store.get(K_LEGACY[0]) || store.get(K_LEGACY[0], sessionStorage) || "";
-      state.tm = store.get(K_LEGACY[1]) || "";
+      state.creds = { tm: store.get(K_LEGACY[1]) || "" };
       await saveVault();
     }
     for (const k of K_LEGACY) { store.del(k); store.del(k, sessionStorage); }
@@ -236,7 +248,7 @@ $("#keyForm").addEventListener("submit", async (e) => {
 });
 function forgetKey() { state.key = ""; saveVault(); }
 $("#forgetKey").addEventListener("click", () => {
-  if (!confirm("¿Borrar de este navegador las llaves de Cartimex y Tecnomega y la clave de acceso? Tendrá que crearlas de nuevo.")) return;
+  if (!confirm("¿Borrar de este navegador las llaves de los proveedores y la clave de acceso? Tendrá que crearlas de nuevo.")) return;
   lock(); store.del(K_VAULT); booted = false; show("#login"); prepLogin();
 });
 $("#logout").addEventListener("click", () => { lock(); booted = false; show("#login"); prepLogin(); });
@@ -251,7 +263,6 @@ let booted = false;
 function boot() {
   if (booted) return; booted = true;
   newReference();
-  $("#tmEmail").value = store.get(K_TM_EMAIL) || "";
   cx("GET", "/cuenta").then((c) => {
     $("#cuenta").textContent = `${c.cliente} · Cartimex nivel ${c.nivel_precio} · clave vence ${c.vence}`;
   }).catch((err) => setMsg($("#searchMsg"), err.message, "error"));
@@ -262,7 +273,8 @@ function boot() {
       $("#entrega").append(o);
     }
   }).catch(() => {});
-  selectProv(store.get(K_PROV) === "tecnomega" ? "tecnomega" : "cartimex");
+  const saved = store.get(K_PROV);
+  selectProv(isSnap(saved) ? saved : "cartimex");
 }
 
 /* ---------- selector de proveedor ---------- */
@@ -271,28 +283,38 @@ document.querySelectorAll(".prov-btn").forEach((b) => b.addEventListener("click"
 const ENTREGAS = {
   cartimex: [["retiro_gye", "Retiro en mostrador Guayaquil"], ["retiro_uio", "Retiro en mostrador Quito"]],
   tecnomega: [["retiro", "Retiro en Tecnomega (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
+  intcomex: [["retiro", "Retiro en Intcomex (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
 };
 
 function selectProv(prov) {
   state.prov = prov; store.set(K_PROV, prov);
-  document.body.classList.toggle("prov-tecnomega", prov === "tecnomega");
+  const snap = isSnap(prov);
+  document.body.classList.toggle("prov-snap", snap);
   document.querySelectorAll(".prov-btn").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.prov === prov)));
-  const nombre = prov === "tecnomega" ? "Tecnomega" : "Cartimex";
+  const nombre = snap ? SNAP_CFG[prov].nombre : "Cartimex";
   $("#provTitle").textContent = nombre;
   $("#provName2").textContent = nombre;
-  $("#supplierPill").replaceChildren(prov === "tecnomega"
-    ? el("span", { class: "tm-word sm" }, "TECNOMEGA")
-    : el("img", { src: "cartimex-logo.png", alt: "Cartimex", class: "cx-logo" }));
-  document.querySelector("#results .col-gye").textContent = prov === "tecnomega" ? "Stock" : "GYE";
-  document.querySelector("#cart .col-gye").textContent = prov === "tecnomega" ? "Stock" : "GYE";
-  $("#soloDispWrap").hidden = prov === "tecnomega";
-  $("#ordersCard").hidden = prov === "tecnomega";
-  $("#notaHint").hidden = prov === "tecnomega";
-  $("#tmEmailField").hidden = prov !== "tecnomega";
-  $("#copyOrder").hidden = prov !== "tecnomega";
-  $("#waOrder").hidden = prov !== "tecnomega";
-  $("#submitOrder").textContent = prov === "tecnomega" ? "Preparar correo de pedido" : "Subir orden a Cartimex";
-  $("#tLabel").colSpan = prov === "tecnomega" ? 6 : 7;
+  $("#supplierPill").replaceChildren(prov === "cartimex"
+    ? el("img", { src: "cartimex-logo.png", alt: "Cartimex", class: "cx-logo" })
+    : el("span", { class: "word-" + prov + " sm" }, nombre.toUpperCase()));
+  document.querySelector("#results .col-gye").textContent = snap ? "Stock" : "GYE";
+  document.querySelector("#cart .col-gye").textContent = snap ? "Stock" : "GYE";
+  $("#soloDispWrap").hidden = snap;
+  $("#ordersCard").hidden = snap;
+  $("#notaHint").hidden = snap;
+  $("#tmEmailField").hidden = !snap;
+  $("#copyOrder").hidden = !snap;
+  $("#waOrder").hidden = !snap;
+  $("#submitOrder").textContent = snap ? "Preparar correo de pedido" : "Subir orden a Cartimex";
+  $("#tLabel").colSpan = snap ? 6 : 7;
+  if (snap) {
+    $("#tmEmailLabel").textContent = `Correo de su vendedor en ${nombre} (se recuerda en este equipo)`;
+    $("#tmEmailHint").textContent = `${nombre} aún no recibe pedidos desde este portal: el pedido se arma como correo o WhatsApp listo para enviar.`;
+    $("#tmEmail").value = store.get(emailKey(prov)) || "";
+    $("#tmSetupHint").innerHTML = `Pegue la <b>${SNAP_CFG[prov].llave}</b> (${SNAP_CFG[prov].ayuda}). Se guarda cifrada con su clave de acceso, solo en este navegador, y sirve para descifrar el inventario.`;
+    $("#tmToken").placeholder = SNAP_CFG[prov].llave;
+    $("#tmSetupBtn").textContent = "Conectar " + nombre;
+  }
   // opciones de entrega del proveedor (se conservan las direcciones de Cartimex)
   const sel = $("#entrega");
   [...sel.options].forEach((o) => { if (!o.dataset.prov) o.remove(); else o.hidden = o.dataset.prov !== prov; });
@@ -302,38 +324,41 @@ function selectProv(prov) {
   $("#results tbody").replaceChildren(); $("#results").hidden = true; $("#more").hidden = true;
   setMsg($("#searchMsg"), ""); setMsg($("#orderMsg"), "");
   loadCart(); renderCart();
-  if (prov === "tecnomega") initTM(); else { $("#tmSetup").hidden = true; $("#provInfo").textContent = "Precios y stock en vivo"; loadOrders(); }
+  if (snap) initSnap(); else { $("#tmSetup").hidden = true; $("#provInfo").textContent = "Precios y stock en vivo"; loadOrders(); }
   if ($("#q").value.trim().length >= 2) search(1);
 }
 
-async function initTM() {
-  const token = state.tm;
-  $("#tmSetup").hidden = !!token;
-  $("#provInfo").textContent = token ? "Cargando inventario…" : "";
-  if (!token) { $("#tmToken").focus(); return; }
+async function initSnap() {
+  const prov = state.prov, secret = state.creds[SNAP_CFG[prov].cred];
+  $("#tmSetup").hidden = !!secret; setMsg($("#tmMsg"), "");
+  $("#provInfo").textContent = secret ? "Cargando inventario…" : "";
+  if (!secret) { $("#tmToken").focus(); return; }
   try {
-    await tmLoad(token);
-    $("#provInfo").textContent = tmInfo();
+    await snapLoad(prov, secret);
+    if (state.prov !== prov) return;
+    $("#provInfo").textContent = snapInfo(prov);
     if ($("#q").value.trim().length >= 2) search(1);
   } catch (err) {
     $("#provInfo").textContent = "";
-    if (err.badToken) { state.tm = ""; saveVault(); $("#tmSetup").hidden = false; }
+    if (err.badToken) { state.creds[SNAP_CFG[prov].cred] = ""; saveVault(); $("#tmSetup").hidden = false; }
     setMsg($("#tmSetup").hidden ? $("#searchMsg") : $("#tmMsg"), err.message, "error");
   }
 }
 $("#tmSetup").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const token = $("#tmToken").value.trim().replace(/^.*token=/, "");
-  setMsg($("#tmMsg"), "Abriendo inventario de Tecnomega…");
+  const prov = state.prov;
+  const secret = $("#tmToken").value.trim().replace(/^.*token=/, "");
+  setMsg($("#tmMsg"), `Abriendo inventario de ${SNAP_CFG[prov].nombre}…`);
   try {
-    await tmLoad(token, true);
-    state.tm = token; await saveVault(); $("#tmToken").value = "";
+    await snapLoad(prov, secret, true);
+    state.creds[SNAP_CFG[prov].cred] = secret; await saveVault(); $("#tmToken").value = "";
     $("#tmSetup").hidden = true; setMsg($("#tmMsg"), "");
-    $("#provInfo").textContent = tmInfo();
+    $("#provInfo").textContent = snapInfo(prov);
     $("#q").focus();
+    if ($("#q").value.trim().length >= 2) search(1);
   } catch (err) { setMsg($("#tmMsg"), err.message, "error"); }
 });
-$("#tmEmail").addEventListener("change", () => store.set(K_TM_EMAIL, $("#tmEmail").value.trim()));
+$("#tmEmail").addEventListener("change", () => store.set(emailKey(state.prov), $("#tmEmail").value.trim()));
 
 /* ---------- búsqueda ---------- */
 $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); search(1); });
@@ -344,14 +369,15 @@ async function search(page, append = false) {
   if (q.length < 2) return;
   state.q = q; state.page = page;
   $("#more").hidden = true;
-  if (isTM()) {
-    if (!TM.items) { setMsg($("#searchMsg"), state.tm ? "Cargando inventario de Tecnomega…" : "Primero conecte Tecnomega con su token.", "error"); return; }
-    if (page === 1) state.tmHits = tmSearch(q);
-    const slice = state.tmHits.slice((page - 1) * PAGE, page * PAGE);
+  if (isSnap()) {
+    const prov = state.prov, nombre = cfg().nombre;
+    if (!SNAP[prov].items) { setMsg($("#searchMsg"), state.creds[cfg().cred] ? `Cargando inventario de ${nombre}…` : `Primero conecte ${nombre} con su llave.`, "error"); return; }
+    if (page === 1) state.hits = snapSearch(prov, q);
+    const slice = state.hits.slice((page - 1) * PAGE, page * PAGE);
     renderResults(slice, append);
     const shown = $("#results tbody").children.length;
-    setMsg($("#searchMsg"), state.tmHits.length ? `${state.tmHits.length} producto(s) en Tecnomega · mostrando ${shown}` : "Sin resultados en Tecnomega. Pruebe con el part number o menos palabras.");
-    $("#more").hidden = shown >= state.tmHits.length;
+    setMsg($("#searchMsg"), state.hits.length ? `${state.hits.length} producto(s) en ${nombre} · mostrando ${shown}` : `Sin resultados en ${nombre}. Pruebe con el part number o menos palabras.`);
+    $("#more").hidden = shown >= state.hits.length;
     return;
   }
   setMsg($("#searchMsg"), "Buscando en Cartimex…");
@@ -361,7 +387,7 @@ async function search(page, append = false) {
     let d;
     try { d = await cx("GET", "/productos", { params }); }
     catch (err) { if (err.status === 404) d = { productos: [], total: 0 }; else throw err; }
-    if (isTM()) return; // cambió de proveedor mientras buscaba
+    if (isSnap()) return; // cambió de proveedor mientras buscaba
     renderResults((d.productos || []).map(cxProducto), append);
     const shown = $("#results tbody").children.length;
     setMsg($("#searchMsg"), d.total ? `${d.total} producto(s) encontrados · mostrando ${shown}` : "Sin resultados. Pruebe con el part number o menos palabras.");
@@ -370,9 +396,10 @@ async function search(page, append = false) {
 }
 
 function stockCells(p) {
-  if (p.prov === "tecnomega") {
+  if (isSnap(p.prov)) {
+    const tip = p.prov === "tecnomega" ? "Tecnomega solo informa si hay 5 o más, o menos de 5" : "Unidades disponibles informadas por Intcomex";
     return [
-      el("td", { class: "num col-gye stock-txt" + (p.pocos ? " stock-low" : ""), title: "Tecnomega solo informa si hay 5 o más, o menos de 5" },
+      el("td", { class: "num col-gye stock-txt" + (p.pocos ? " stock-low" : "") + (p.stock_n === 0 ? " stock-0" : ""), title: tip },
         p.stock_txt.replace(">=", "≥ ").replace("<", "< ")),
       el("td", { class: "num col-uio" }, "—"),
     ];
@@ -385,12 +412,12 @@ function priceCells(p) {
   const lista = p.promocion && p.precio_lista > p.precio ? el("span", { class: "strike" }, money(p.precio_lista)) : null;
   return [
     el("td", { class: "num" }, lista, money(p.precio)),
-    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" }, `IVA ${p.iva_pct}%${p.prov === "tecnomega" ? " (supuesto)" : ""}`)),
+    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" }, `IVA ${p.iva_pct}%${isSnap(p.prov) ? " (supuesto)" : ""}`)),
   ];
 }
 function codeCell(p) {
   const main = p.url ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, p.codigo) : p.codigo;
-  const pn = p.prov === "tecnomega" && p.pn && alnum(p.pn) !== alnum(p.codigo) ? el("span", { class: "sub" }, "PN " + p.pn) : null;
+  const pn = isSnap(p.prov) && p.pn && alnum(p.pn) !== alnum(p.codigo) ? el("span", { class: "sub" }, "PN " + p.pn) : null;
   return el("td", { class: "code" }, main, pn);
 }
 
@@ -445,6 +472,7 @@ function entregaTipo() { return $("#entrega").value.split(":")[0]; }
 function lineWarning(l) {
   if (l.encontrado === false) return "Ya no está en el inventario del proveedor";
   if (l.prov === "tecnomega") return l.pocos && l.cantidad >= 5 ? "Tecnomega reporta menos de 5: confirme stock" : "";
+  if (l.prov === "intcomex") return l.stock_n != null && l.cantidad > l.stock_n ? `Intcomex informa ${l.stock_n} disponibles: confirme stock` : "";
   const tipo = entregaTipo();
   if (tipo === "retiro_gye" && l.cantidad > l.gye_mostrador) return `Mostrador GYE solo tiene ${l.gye_mostrador}`;
   if (tipo === "retiro_uio" && l.cantidad > l.uio_mostrador) return `Mostrador UIO solo tiene ${l.uio_mostrador}`;
@@ -487,7 +515,7 @@ function renderCart() {
   $("#cartCount").textContent = String(state.cart.reduce((a, l) => a + l.cantidad, 0));
   $("#tSub").replaceChildren(money(sub), el("span", { class: "sub" }, `IVA ${money(tot - sub)}`));
   $("#tTot").replaceChildren(el("b", {}, money(tot)));
-  $("#tExtra").textContent = `${state.cart.length} línea(s)` + (isTM() ? "" : ` · peso aprox. ${peso.toFixed(2)} kg${pesoInc ? " (incompleto)" : ""}`);
+  $("#tExtra").textContent = `${state.cart.length} línea(s)` + (isSnap() ? "" : ` · peso aprox. ${peso.toFixed(2)} kg${pesoInc ? " (incompleto)" : ""}`);
   updateNota();
 }
 
@@ -515,10 +543,11 @@ async function refreshCart(verbose) {
   if (!state.cart.length) return { changed: [] };
   if (verbose) setMsg($("#orderMsg"), "Consultando precios y stock actuales…");
   let byCode;
-  if (isTM()) {
-    await tmLoad(state.tm, true);
-    $("#provInfo").textContent = tmInfo();
-    byCode = Object.fromEntries(TM.items.map((p) => [p.codigo, p]));
+  if (isSnap()) {
+    const prov = state.prov;
+    await snapLoad(prov, state.creds[cfg().cred], true);
+    $("#provInfo").textContent = snapInfo(prov);
+    byCode = Object.fromEntries(SNAP[prov].items.map((p) => [p.codigo, p]));
   } else {
     const d = await cx("POST", "/stock/bulk", { body: { codigos: state.cart.map((l) => l.codigo) } });
     byCode = Object.fromEntries((d.resultados || []).map((r) => [r.codigo, cxProducto(r)]));
@@ -546,13 +575,13 @@ function newReference() {
 
 async function validateOrder() {
   const msg = $("#orderMsg");
-  if (!isTM() && buildNota().length > NOTA_MAX) { setMsg(msg, `Los comentarios suman ${buildNota().length} caracteres; Cartimex acepta ${NOTA_MAX}. Acórtelos.`, "error"); return false; }
+  if (!isSnap() && buildNota().length > NOTA_MAX) { setMsg(msg, `Los comentarios suman ${buildNota().length} caracteres; Cartimex acepta ${NOTA_MAX}. Acórtelos.`, "error"); return false; }
   try {
     const { changed } = await refreshCart(false);
     if (changed.length) { setMsg(msg, "Precios o stock cambiaron, revise antes de enviar: " + changed.join(" · "), "error"); return false; }
   } catch (err) { setMsg(msg, "No se pudo verificar el stock: " + err.message, "error"); return false; }
   const warns = state.cart.map((l) => [l.codigo, lineWarning(l)]).filter(([, w]) => w);
-  if (warns.length && !isTM()) { setMsg(msg, "Corrija antes de subir: " + warns.map(([c, w]) => `${c} (${w})`).join(" · "), "error"); return false; }
+  if (warns.length && !isSnap()) { setMsg(msg, "Corrija antes de subir: " + warns.map(([c, w]) => `${c} (${w})`).join(" · "), "error"); return false; }
   return true;
 }
 
@@ -589,7 +618,7 @@ $("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (state.sending || !state.cart.length) return;
   if (!(await validateOrder())) return;
-  if (isTM()) return tmEmailOrder();
+  if (isSnap()) return snapEmailOrder();
 
   const [tipo, dirId] = $("#entrega").value.split(":");
   const nota = buildNota();
@@ -612,9 +641,9 @@ $("#orderForm").addEventListener("submit", async (e) => {
   dlg.showModal();
 });
 
-function tmEmailOrder() {
+function snapEmailOrder() {
   const to = $("#tmEmail").value.trim();
-  store.set(K_TM_EMAIL, to);
+  store.set(emailKey(state.prov), to);
   const subject = `Pedido TECNOSMART ${$("#ref").value.trim()}`;
   const href = "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(orderText());
   logOrder({ medio: "correo", para: to });

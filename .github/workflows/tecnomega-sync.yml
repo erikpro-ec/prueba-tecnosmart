@@ -1,4 +1,4 @@
-name: Sincronizar Tecnomega
+name: Sincronizar proveedores (Tecnomega e Intcomex)
 
 on:
   schedule:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,12 +25,24 @@ jobs:
       - name: Descargar y cifrar inventario
         env:
           TECNOMEGA_TOKEN: ${{ secrets.TECNOMEGA_TOKEN }}
-        run: node scripts/tecnomega-sync.mjs
+        run: |
+          if [ -z "$TECNOMEGA_TOKEN" ]; then echo "Falta el secreto TECNOMEGA_TOKEN; se omite"; exit 0; fi
+          node scripts/tecnomega-sync.mjs
+      - name: Intcomex (catálogo, precio y stock; máx. 1 vez por hora)
+        env:
+          IWS_API_KEY: ${{ secrets.IWS_API_KEY }}
+          IWS_ACCESS_KEY: ${{ secrets.IWS_ACCESS_KEY }}
+          IWS_ENV: test
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          # IWS permite el catálogo máximo 1 vez por hora: solo en la corrida del minuto :07 (o manual)
+          if [ "$MANUAL" != "true" ] && [ "$(date -u +%M)" -ge 30 ]; then echo "Intcomex: se omite (corre 1 vez por hora)"; exit 0; fi
+          node scripts/intcomex-sync.mjs || echo "Intcomex falló; se conserva la copia anterior"
       - name: Guardar si cambió
         run: |
-          if git diff --quiet -- compras/data/tecnomega.enc.json; then echo "Sin cambios"; exit 0; fi
+          if git diff --quiet -- compras/data; then echo "Sin cambios"; exit 0; fi
           git config user.name "tecnomega-sync"
           git config user.email "actions@users.noreply.github.com"
-          git add compras/data/tecnomega.enc.json
-          git commit -m "Tecnomega: inventario actualizado"
+          git add compras/data
+          git commit -m "Proveedores: inventario actualizado"
           git push
