@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ["CARTIMEX_API_KEY"] = "ck_test"
-os.environ["PORTAL_PASSWORD"] = "12345"
+os.environ["PORTAL_PASSWORD"] = "clave-de-prueba-larga"
 
 import app as portal  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -53,7 +53,7 @@ def calls(tmp_path, monkeypatch):
 
 
 def logged(client):
-    assert client.post("/api/login", json={"password": "12345"}).status_code == 200
+    assert client.post("/api/login", json={"password": "clave-de-prueba-larga"}).status_code == 200
     return client
 
 
@@ -69,7 +69,7 @@ def test_bloqueo_por_intentos(calls):
     c = TestClient(portal.app)
     for _ in range(5):
         c.post("/api/login", json={"password": "x"})
-    assert c.post("/api/login", json={"password": "12345"}).status_code == 429
+    assert c.post("/api/login", json={"password": "clave-de-prueba-larga"}).status_code == 429
     portal._failed_logins.clear()
 
 

@@ -1,13 +1,13 @@
 """Portal privado de compras Cartimex · Tecnosmart.
 
 Servidor pequeño que:
-  * protege la interfaz con una clave (PORTAL_PASSWORD, por defecto 12345);
+  * protege la interfaz con una clave (PORTAL_PASSWORD, obligatoria);
   * guarda la API key de Cartimex del lado del servidor (nunca llega al navegador);
   * reenvía a Cartimex las consultas de productos, stock, direcciones y órdenes.
 
 Variables de entorno (ver .env.example):
   CARTIMEX_API_KEY   obligatoria
-  PORTAL_PASSWORD    clave de acceso a la interfaz (por defecto 12345)
+  PORTAL_PASSWORD    clave de acceso a la interfaz (obligatoria, mínimo 10 caracteres)
   SESSION_SECRET     secreto para firmar la sesión (si falta, se genera uno al arrancar)
   SESSION_HOURS      duración de la sesión (por defecto 12)
   COOKIE_SECURE      1 para enviar la cookie solo por HTTPS (recomendado en producción)
@@ -38,7 +38,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 CARTIMEX_BASE_URL = os.getenv("CARTIMEX_BASE_URL", "https://www.cartimex.com/api/v1").rstrip("/")
-PORTAL_PASSWORD = os.getenv("PORTAL_PASSWORD", "12345")
+PORTAL_PASSWORD = os.getenv("PORTAL_PASSWORD", "")
 SESSION_SECRET = os.getenv("SESSION_SECRET") or secrets.token_hex(32)
 SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
@@ -116,6 +116,8 @@ def login(data: LoginIn, request: Request, response: Response):
     fails = [t for t in _failed_logins.get(ip, []) if now - t < LOGIN_WINDOW_S]
     if len(fails) >= LOGIN_MAX_FAILS:
         raise HTTPException(status_code=429, detail="Demasiados intentos. Espere 5 minutos.")
+    if len(PORTAL_PASSWORD) < 10:
+        raise HTTPException(status_code=503, detail="Configure PORTAL_PASSWORD (mínimo 10 caracteres) en el servidor")
     if not hmac.compare_digest(data.password.encode(), PORTAL_PASSWORD.encode()):
         fails.append(now)
         _failed_logins[ip] = fails

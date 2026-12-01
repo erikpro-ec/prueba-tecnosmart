@@ -1911,7 +1911,7 @@ const segSel=id=>[...$(id).querySelectorAll("input:checked")].map(i=>i.value);
 const views=["quiz","interno","tarjetas","banco","plan","admin"],INT=["tarjetas","banco","plan","admin"];let INOK=false;
 function show(v){if(!views.includes(v))v="quiz";if(INT.includes(v)&&!INOK)v="interno";if(v==="interno"&&INOK)v="tarjetas";views.forEach(n=>$("v-"+n).classList.toggle("hidden",n!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(b.dataset.v==="interno"&&INT.includes(v))));$("inSub").classList.toggle("hidden",!(INOK&&INT.includes(v)));document.querySelectorAll("#inSub button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);if(v==="admin"&&INOK&&APIOK&&ADKEY)loadRemote().then(r=>{REMOTE=r||[];if(adOpen)renderAdmin()})}
 document.querySelectorAll("nav button,#inSub button[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
-async function checkKey(v){if(!v)return false;if(APIOK)return await apiAuth(v);return await pwOk(v)}
+async function checkKey(v){if(!v)return false;if(APIOK)return await apiAuth(v);toast("Servidor de resultados no disponible: la clave se verifica solo en el servidor.");return false}
 async function inEnter(){const v=$("inPw").value;$("inErr").textContent="Verificando…";const ok=await checkKey(v);if(!ok){$("inErr").textContent="Clave incorrecta.";return}
 INOK=true;EDOK=true;if(APIOK)ADKEY=v;adOpen=true;$("adErr").textContent="";$("adGate").classList.add("hidden");$("adBody").classList.remove("hidden");try{renderAdmin();loadRemote().then(r=>{REMOTE=r||[];if(adOpen)renderAdmin()})}catch(e){}$("inPw").value="";$("inErr").textContent="";if($("bLockSt")){$("bLockSt").textContent="🔓 Edición desbloqueada";$("bLock").classList.remove("hidden")}show("tarjetas")}
 $("inGo").onclick=inEnter;$("inPw").onkeydown=e=>{if(e.key==="Enter")inEnter()};
@@ -1931,8 +1931,7 @@ window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
 
 /* ---------- Resultados (administrador) ---------- */
-const ADMIN_H="e18d20c33fc1860873b0ab34a1915f138d6134141b9bf6a4310340ed2f2d92df";
-async function pwOk(v){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===ADMIN_H}catch(e){return false}}let adOpen=false;
+let adOpen=false;
 function adCsv(h){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';return "﻿"+[["Fecha","Nombre","Correo","Filtro","Aciertos","Total","Puntaje %","Tiempo (s)","Estrellas","Comentario","Expectativa","Sugerencias","Marcadas","Refutaciones"]].concat(h.map(r=>[r.d,r.n,r.e,r.f,r.c,r.t,r.p,r.dur,r.rating,r.comment,r.exp,(r.sug||[]).join(" | "),(r.flags||[]).map(f=>"P"+f.n+(f.auto?"(auto)":"")).join(" "),(r.refs||[]).map(f=>"P"+f.n+": "+f.c).join(" | ")])).map(r=>r.map(q).join(",")).join("\n")}
 function renderAdmin(){const all=mergedPeople().reverse(),qs=($("adQ")?$("adQ").value:"").trim().toLowerCase();
 const h=all.filter(r=>!qs||(r.n+" "+r.e).toLowerCase().includes(qs));

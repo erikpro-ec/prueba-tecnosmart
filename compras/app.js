@@ -9,9 +9,11 @@ const TM_URLS = [
   "https://raw.githubusercontent.com/erikpro-ec/prueba-tecnosmart/main/compras/data/tecnomega.enc.json",
   "data/tecnomega.enc.json",
 ];
-const PASS_SHA256 = "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5"; // clave de acceso
-const K_KEY = "ts_cx_key", K_UNLOCK = "ts_cx_unlocked", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov";
-const K_TM = "ts_tm_token", K_TM_EMAIL = "ts_tm_email";
+// Sin claves ni hashes en este archivo: la clave de acceso CIFRA las llaves guardadas en el navegador
+// (bóveda local: PBKDF2-SHA256 + AES-256-GCM, sal aleatoria por equipo).
+const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_TM_EMAIL = "ts_tm_email";
+const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban las llaves sin cifrar
+const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
 const TM_IVA = 15; // Tecnomega no informa el IVA: se asume 15 % (precios vienen sin IVA)
@@ -19,7 +21,7 @@ const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => "$" + (Number(n) || 0).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const state = { prov: "cartimex", q: "", page: 1, cart: [], key: "", sending: false, tmHits: [] };
+const state = { prov: "cartimex", q: "", page: 1, cart: [], key: "", tm: "", sending: false, tmHits: [] };
 const TM = { items: null, actualizado: null, loading: null };
 
 /* ---------- almacenamiento seguro ante bloqueos ---------- */
@@ -148,18 +150,78 @@ function tmInfo() {
   return `Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${TM.items.length} productos`;
 }
 
-/* ---------- acceso ---------- */
-async function sha256(t) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+/* ---------- acceso: bóveda local cifrada ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const toB64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+let vaultKey = null; // CryptoKey en memoria mientras está desbloqueado
+
+async function deriveVaultKey(password, saltB64) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(saltB64), iterations: VAULT_ITER },
+    base, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
 }
+function readVault() { try { return JSON.parse(store.get(K_VAULT) || "null"); } catch { return null; } }
+async function openVault(v, key) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(v.iv) }, key, b64(v.data));
+  return JSON.parse(dec.decode(plain));
+}
+async function saveVault() {
+  const v = readVault();
+  if (!vaultKey || !v) return;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, tm: state.tm })));
+  store.set(K_VAULT, JSON.stringify({ v: 1, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
+}
+async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
+  try { store.set(K_SESS, toB64(await crypto.subtle.exportKey("raw", vaultKey)), sessionStorage); } catch { /* sin sesión */ }
+}
+async function resumeSession() {
+  const raw = store.get(K_SESS, sessionStorage), v = readVault();
+  if (!raw || !v) return false;
+  try {
+    vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+    const d = await openVault(v, vaultKey);
+    state.key = d.cx || ""; state.tm = d.tm || "";
+    return true;
+  } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
+}
+function lock() { vaultKey = null; state.key = ""; state.tm = ""; TM.items = null; store.del(K_SESS, sessionStorage); }
+
 function show(id) { for (const s of ["#login", "#keySetup", "#app"]) $(s).hidden = s !== id; }
+function prepLogin() {
+  const first = !readVault();
+  $("#loginTitle").textContent = first ? "Crear clave de acceso" : "Acceso";
+  $("#loginHint").textContent = first
+    ? "Primera vez en este equipo: la clave que escriba protegerá (cifrará) las llaves de Cartimex y Tecnomega guardadas en este navegador. Use al menos 8 caracteres."
+    : "Escriba su clave para abrir las llaves guardadas en este equipo.";
+  $("#password").value = ""; $("#password").focus();
+}
 
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if ((await sha256($("#password").value)) !== PASS_SHA256) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-  store.set(K_UNLOCK, "1", sessionStorage);
-  next();
+  const pw = $("#password").value;
+  const v = readVault();
+  try {
+    if (v) {
+      const key = await deriveVaultKey(pw, v.salt);
+      const d = await openVault(v, key).catch(() => null);
+      if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
+      vaultKey = key; state.key = d.cx || ""; state.tm = d.tm || "";
+    } else {
+      if (pw.length < 5) return setMsg($("#loginMsg"), "Use una clave de al menos 5 caracteres (recomendado 8 o más).", "error");
+      const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+      vaultKey = await deriveVaultKey(pw, salt);
+      store.set(K_VAULT, JSON.stringify({ v: 1, salt, iv: "", data: "" }));
+      // migrar llaves que versiones anteriores dejaron sin cifrar
+      state.key = store.get(K_LEGACY[0]) || store.get(K_LEGACY[0], sessionStorage) || "";
+      state.tm = store.get(K_LEGACY[1]) || "";
+      await saveVault();
+    }
+    for (const k of K_LEGACY) { store.del(k); store.del(k, sessionStorage); }
+    setMsg($("#loginMsg"), "");
+    await rememberSession();
+    next();
+  } catch { setMsg($("#loginMsg"), "Este navegador no permite cifrar datos (use Chrome, Edge, Safari o Firefox actualizados).", "error"); }
 });
 $("#keyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -167,22 +229,20 @@ $("#keyForm").addEventListener("submit", async (e) => {
   setMsg($("#keyMsg"), "Verificando con Cartimex…");
   try {
     await cx("GET", "/cuenta", { key });
-    state.key = key;
-    if ($("#remember").checked) store.set(K_KEY, key); else store.set(K_KEY, key, sessionStorage);
+    state.key = key; await saveVault();
     $("#apikey").value = "";
     next();
   } catch (err) { setMsg($("#keyMsg"), err.message, "error"); }
 });
-function forgetKey() { state.key = ""; store.del(K_KEY); store.del(K_KEY, sessionStorage); }
+function forgetKey() { state.key = ""; saveVault(); }
 $("#forgetKey").addEventListener("click", () => {
-  if (!confirm("¿Borrar las claves de Cartimex y Tecnomega guardadas en este navegador? Tendrá que pegarlas de nuevo.")) return;
-  forgetKey(); store.del(K_TM); TM.items = null; booted = false; show("#keySetup");
+  if (!confirm("¿Borrar de este navegador las llaves de Cartimex y Tecnomega y la clave de acceso? Tendrá que crearlas de nuevo.")) return;
+  lock(); store.del(K_VAULT); booted = false; show("#login"); prepLogin();
 });
-$("#logout").addEventListener("click", () => { store.del(K_UNLOCK, sessionStorage); $("#password").value = ""; show("#login"); });
+$("#logout").addEventListener("click", () => { lock(); booted = false; show("#login"); prepLogin(); });
 
-function next() {
-  if (store.get(K_UNLOCK, sessionStorage) !== "1") return show("#login");
-  state.key = state.key || store.get(K_KEY) || store.get(K_KEY, sessionStorage) || "";
+async function next() {
+  if (!vaultKey && !(await resumeSession())) { show("#login"); prepLogin(); return; }
   if (!state.key) return show("#keySetup");
   show("#app"); boot();
 }
@@ -247,7 +307,7 @@ function selectProv(prov) {
 }
 
 async function initTM() {
-  const token = store.get(K_TM);
+  const token = state.tm;
   $("#tmSetup").hidden = !!token;
   $("#provInfo").textContent = token ? "Cargando inventario…" : "";
   if (!token) { $("#tmToken").focus(); return; }
@@ -257,7 +317,7 @@ async function initTM() {
     if ($("#q").value.trim().length >= 2) search(1);
   } catch (err) {
     $("#provInfo").textContent = "";
-    if (err.badToken) { store.del(K_TM); $("#tmSetup").hidden = false; }
+    if (err.badToken) { state.tm = ""; saveVault(); $("#tmSetup").hidden = false; }
     setMsg($("#tmSetup").hidden ? $("#searchMsg") : $("#tmMsg"), err.message, "error");
   }
 }
@@ -267,7 +327,7 @@ $("#tmSetup").addEventListener("submit", async (e) => {
   setMsg($("#tmMsg"), "Abriendo inventario de Tecnomega…");
   try {
     await tmLoad(token, true);
-    store.set(K_TM, token); $("#tmToken").value = "";
+    state.tm = token; await saveVault(); $("#tmToken").value = "";
     $("#tmSetup").hidden = true; setMsg($("#tmMsg"), "");
     $("#provInfo").textContent = tmInfo();
     $("#q").focus();
@@ -285,7 +345,7 @@ async function search(page, append = false) {
   state.q = q; state.page = page;
   $("#more").hidden = true;
   if (isTM()) {
-    if (!TM.items) { setMsg($("#searchMsg"), store.get(K_TM) ? "Cargando inventario de Tecnomega…" : "Primero conecte Tecnomega con su token.", "error"); return; }
+    if (!TM.items) { setMsg($("#searchMsg"), state.tm ? "Cargando inventario de Tecnomega…" : "Primero conecte Tecnomega con su token.", "error"); return; }
     if (page === 1) state.tmHits = tmSearch(q);
     const slice = state.tmHits.slice((page - 1) * PAGE, page * PAGE);
     renderResults(slice, append);
@@ -456,7 +516,7 @@ async function refreshCart(verbose) {
   if (verbose) setMsg($("#orderMsg"), "Consultando precios y stock actuales…");
   let byCode;
   if (isTM()) {
-    await tmLoad(store.get(K_TM) || "", true);
+    await tmLoad(state.tm, true);
     $("#provInfo").textContent = tmInfo();
     byCode = Object.fromEntries(TM.items.map((p) => [p.codigo, p]));
   } else {

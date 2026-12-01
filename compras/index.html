@@ -30,9 +30,10 @@
 <!-- Paso 1: clave de acceso -->
 <section id="login" class="center" hidden>
   <form id="loginForm" class="card narrow" autocomplete="off">
-    <h1>Acceso</h1>
+    <h1 id="loginTitle">Acceso</h1>
+    <p id="loginHint" class="hint"></p>
     <label for="password">Clave de acceso</label>
-    <input id="password" type="password" inputmode="numeric" required autofocus>
+    <input id="password" type="password" required autofocus autocomplete="current-password">
     <button type="submit" class="btn primary big">Entrar</button>
     <p id="loginMsg" class="msg error" role="alert"></p>
   </form>
@@ -42,11 +43,10 @@
 <section id="keySetup" class="center" hidden>
   <form id="keyForm" class="card narrow" autocomplete="off">
     <h1>Conectar con Cartimex</h1>
-    <p class="hint">Pegue su API key de Cartimex (empieza con <code>ck_</code>). Se guarda solo en este navegador,
-      nunca en la página publicada. Se pide una sola vez por equipo.</p>
+    <p class="hint">Pegue su API key de Cartimex (empieza con <code>ck_</code>). Se guarda <b>cifrada con su clave de acceso</b>
+      solo en este navegador, nunca en la página publicada. Se pide una sola vez por equipo.</p>
     <label for="apikey">API key de Cartimex</label>
     <input id="apikey" type="password" required pattern="ck_[A-Za-z0-9]{8,}" spellcheck="false">
-    <label class="check"><input id="remember" type="checkbox" checked> Recordar en este equipo</label>
     <button type="submit" class="btn primary big">Conectar</button>
     <p id="keyMsg" class="msg error" role="alert"></p>
   </form>
@@ -56,7 +56,7 @@
 <div id="app" hidden>
   <div class="toolbar">
     <span id="cuenta" class="chip"></span>
-    <button id="forgetKey" class="btn ghost sm" type="button" title="Borra la API key guardada en este navegador">Desconectar clave</button>
+    <button id="forgetKey" class="btn ghost sm" type="button" title="Borra de este navegador las llaves y la clave de acceso">Borrar llaves de este equipo</button>
     <button id="logout" class="btn ghost sm" type="button">Bloquear</button>
   </div>
 
@@ -71,7 +71,7 @@
       </div>
       <form id="tmSetup" class="tm-setup" autocomplete="off" hidden>
         <p class="hint">Pegue el <b>token de Tecnomega</b> (el texto después de <code>token=</code> en el enlace que le dio Tecnomega).
-          Se guarda solo en este navegador y sirve para descifrar el inventario.</p>
+          Se guarda cifrado con su clave de acceso, solo en este navegador, y sirve para descifrar el inventario.</p>
         <div class="search">
           <input id="tmToken" type="password" required minlength="10" spellcheck="false" placeholder="Token de Tecnomega">
           <button class="btn primary big" type="submit">Conectar Tecnomega</button>

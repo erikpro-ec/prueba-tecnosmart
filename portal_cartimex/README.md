@@ -4,7 +4,7 @@ Interfaz privada para consultar productos de Cartimex (stock en GYE y UIO, preci
 armar una orden en un carrito con comentarios y subirla a Cartimex por su API.
 
 ```
-Navegador ──(clave 12345, cookie de sesión)──► Portal (FastAPI) ──(X-API-Key, solo en el servidor)──► Cartimex API
+Navegador ──(clave de acceso, cookie de sesión)──► Portal (FastAPI) ──(X-API-Key, solo en el servidor)──► Cartimex API
 ```
 
 La API key de Cartimex **nunca llega al navegador**: queda en el `.env` del servidor, como exige la
@@ -31,7 +31,7 @@ pip install -r requirements.txt
 cp .env.example .env        # ponga CARTIMEX_API_KEY y COOKIE_SECURE=0 para http local
 set -a; . ./.env; set +a
 uvicorn app:app --port 8000
-# abrir http://localhost:8000  (clave 12345)
+# abrir http://localhost:8000  (con la clave definida en PORTAL_PASSWORD)
 ```
 
 ## Publicar en el VPS (DigitalOcean o Hostinger) con HTTPS
@@ -42,8 +42,8 @@ uvicorn app:app --port 8000
 4. Firewall: abra solo 80/443 (y SSH con llave desde su IP).
 
 ## Seguridad — antes de exponerlo a Internet
-- **Cambie la clave 12345** por una larga en `PORTAL_PASSWORD`: 12345 se adivina en segundos
-  (el portal bloquea 5 minutos tras 5 intentos fallidos por IP, pero no es suficiente con una clave tan corta).
+- Use una clave larga en `PORTAL_PASSWORD` (mínimo 10 caracteres; el portal no arranca el acceso sin ella
+  y bloquea 5 minutos tras 5 intentos fallidos por IP).
 - La API key de Cartimex puede **crear órdenes a su nombre**: pida a Cartimex rotarla si fue compartida, y no la suba a git
   (`.env` está en `.gitignore`).
 - Mejor aún: limite el acceso por IP en Caddy o use una VPN/Tailscale para que solo su equipo vea el portal.
