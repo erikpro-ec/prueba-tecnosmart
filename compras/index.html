@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Compras Cartimex · Tecnosmart</title>
+  <title>Compras a proveedores · Tecnosmart</title>
   <link rel="icon" href="cartimex-logo.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -22,7 +22,7 @@
     </div>
     <div class="supplier">
       <span class="supplier-label">Proveedor</span>
-      <span class="logo-pill"><img src="cartimex-logo.png" alt="Cartimex" class="cx-logo"></span>
+      <span class="logo-pill" id="supplierPill"><img src="cartimex-logo.png" alt="Cartimex" class="cx-logo"></span>
     </div>
   </div>
 </header>
@@ -63,10 +63,25 @@
   <main>
     <!-- Consulta -->
     <section class="card search-card">
-      <h2 class="section-title">Consulta de productos Cartimex</h2>
+      <div class="prov-row" role="radiogroup" aria-label="Proveedor">
+        <span class="prov-label">Proveedor</span>
+        <button type="button" class="prov-btn" data-prov="cartimex" role="radio"><img src="cartimex-logo.png" alt="Cartimex" class="prov-logo"></button>
+        <button type="button" class="prov-btn" data-prov="tecnomega" role="radio"><span class="tm-word">TECNOMEGA</span></button>
+        <span id="provInfo" class="prov-info"></span>
+      </div>
+      <form id="tmSetup" class="tm-setup" autocomplete="off" hidden>
+        <p class="hint">Pegue el <b>token de Tecnomega</b> (el texto después de <code>token=</code> en el enlace que le dio Tecnomega).
+          Se guarda solo en este navegador y sirve para descifrar el inventario.</p>
+        <div class="search">
+          <input id="tmToken" type="password" required minlength="10" spellcheck="false" placeholder="Token de Tecnomega">
+          <button class="btn primary big" type="submit">Conectar Tecnomega</button>
+        </div>
+        <p id="tmMsg" class="msg error" role="alert"></p>
+      </form>
+      <h2 class="section-title">Consulta de productos <span id="provTitle">Cartimex</span></h2>
       <form id="searchForm" class="search">
         <input id="q" type="search" placeholder="Part number, marca o descripción (ej. 83KA00G3LM · laptop lenovo · monitor 24)" minlength="2" maxlength="80" required>
-        <label class="check"><input id="soloDisp" type="checkbox" checked> Solo con stock</label>
+        <label class="check" id="soloDispWrap"><input id="soloDisp" type="checkbox" checked> Solo con stock</label>
         <button class="btn primary big" type="submit">Buscar</button>
       </form>
       <p id="searchMsg" class="msg"></p>
@@ -77,8 +92,8 @@
               <th></th>
               <th>Código</th>
               <th>Producto</th>
-              <th class="num" title="Disponible en Guayaquil (mostrador + otras bodegas)">GYE</th>
-              <th class="num" title="Disponible en Quito (mostrador + otras bodegas)">UIO</th>
+              <th class="num col-gye" title="Disponible en Guayaquil (mostrador + otras bodegas)">GYE</th>
+              <th class="num col-uio" title="Disponible en Quito (mostrador + otras bodegas)">UIO</th>
               <th class="num">Precio</th>
               <th class="num">Precio + IVA</th>
               <th class="num">Cant.</th>
@@ -107,8 +122,8 @@
             <tr>
               <th>Código</th>
               <th>Producto</th>
-              <th class="num">GYE</th>
-              <th class="num">UIO</th>
+              <th class="num col-gye">GYE</th>
+              <th class="num col-uio">UIO</th>
               <th class="num">Cant.</th>
               <th class="num">Precio</th>
               <th class="num">Precio + IVA</th>
@@ -121,7 +136,7 @@
           <tbody></tbody>
           <tfoot>
             <tr>
-              <td colspan="7" class="right">Subtotal · IVA · <b>Total</b></td>
+              <td colspan="7" class="right" id="tLabel">Subtotal · IVA · <b>Total</b></td>
               <td class="num" id="tSub"></td>
               <td class="num" id="tTot"></td>
               <td colspan="2" id="tExtra" class="muted"></td>
@@ -143,19 +158,28 @@
           </select>
         </div>
         <div class="field wide">
-          <label for="comentario">Comentario general para Cartimex</label>
+          <label for="comentario">Comentario general para <span id="provName2">Cartimex</span></label>
           <textarea id="comentario" rows="2" maxlength="200" placeholder="Ej.: Retira Juan Pérez, C.I. 09…"></textarea>
-          <p class="hint">Nota que recibe Cartimex (general + comentarios por línea): <span id="notaCount">0</span>/200</p>
+          <p class="hint" id="notaHint">Nota que recibe Cartimex (general + comentarios por línea): <span id="notaCount">0</span>/200</p>
+        </div>
+        <div class="field wide" id="tmEmailField" hidden>
+          <label for="tmEmail">Correo de su vendedor en Tecnomega (se recuerda en este equipo)</label>
+          <input id="tmEmail" type="email" placeholder="vendedor@tecnomega.com">
+          <p class="hint">Tecnomega aún no recibe pedidos por API: el pedido se arma como correo o WhatsApp listo para enviar.</p>
         </div>
         <div class="field wide submit-row">
           <div id="orderMsg" class="msg" role="status"></div>
-          <button id="submitOrder" class="btn primary big" type="submit">Subir orden a Cartimex</button>
+          <div class="actions">
+            <button id="copyOrder" class="btn ghost big" type="button" hidden>Copiar pedido</button>
+            <button id="waOrder" class="btn ghost big" type="button" hidden>WhatsApp</button>
+            <button id="submitOrder" class="btn primary big" type="submit">Subir orden a Cartimex</button>
+          </div>
         </div>
       </form>
     </section>
 
     <!-- Órdenes recientes -->
-    <section class="card">
+    <section class="card" id="ordersCard">
       <div class="section-head">
         <h2 class="section-title">Órdenes recientes en Cartimex</h2>
         <button id="loadOrders" class="btn ghost" type="button">Actualizar</button>
