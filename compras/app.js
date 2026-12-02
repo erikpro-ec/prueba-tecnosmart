@@ -8,7 +8,7 @@ const SNAP_CFG = {
   tecnomega: { nombre: "Tecnomega", via: "tm" },
   intcomex: { nombre: "Intcomex", pendiente: "Intcomex se activará cuando entregue las credenciales de Producción (exige un servidor con IP fija)." },
   idc: { nombre: "IDC", via: "idc" },
-  xpc: { nombre: "XPC", via: "xpc" },
+  xpc: { nombre: "XPC", via: "xpc", pruebas: true }, // API de PRUEBAS de XPC: precios y stock no reales
 };
 const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_ACT = "ts_last_activity";
 const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
@@ -136,7 +136,7 @@ async function snapLoad(prov, force = false) {
     if (!d.ok) throw new Error(d.error || `${c.nombre} no respondió. Intente más tarde.`);
     const rows = d.items || [];
     S.items = (prov === "idc" ? rows.map(idcFila) : rows).map((x) => snapProducto(prov, x)).filter((p) => p.precio > 0);
-    S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
+    S.actualizado = new Date().toISOString(); S.ambiente = c.pruebas ? "pruebas" : "vivo";
     return S.items;
   })();
   try { return await S.loading; } finally { S.loading = null; }
@@ -163,6 +163,7 @@ function snapInfo(prov) {
   const d = new Date(S.actualizado);
   const mins = Math.round((Date.now() - d) / 60000);
   const when = d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
+  if (S.ambiente === "pruebas") return `⚠ AMBIENTE DE PRUEBAS de ${SNAP_CFG[prov].nombre}: precios y stock NO reales · ${S.items.length} productos`;
   if (S.ambiente === "vivo") return `Precios y stock en vivo · ${S.items.length} productos (consultado ${d.toLocaleTimeString("es-EC", { timeStyle: "short" })})`;
   const test = S.ambiente === "test" ? "⚠ AMBIENTE DE PRUEBAS de Intcomex: precios y stock NO reales · " : "";
   return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;
@@ -888,7 +889,7 @@ async function searchAll() {
     })(),
     ...Object.keys(SNAP_CFG).map(async (pv) => {
       if (SNAP_CFG[pv].pendiente) { chip(pv, "pendiente"); return []; }
-      try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, String(r.length), "ok"); return r; }
+      try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, r.length + (SNAP_CFG[pv].pruebas ? " (pruebas)" : ""), "ok"); return r; }
       catch { chip(pv, "error", "err"); return []; }
     }),
   ];
@@ -930,7 +931,8 @@ function renderAll(page, append = false) {
     });
     const promo = p.promocion ? el("span", { class: "tag promo" }, "PROMO") : null;
     tb.append(el("tr", {},
-      el("td", { class: "prov-cell " + p.prov }, PROV_NOMBRE[p.prov].toUpperCase()),
+      el("td", { class: "prov-cell " + p.prov, title: SNAP_CFG[p.prov] && SNAP_CFG[p.prov].pruebas ? "Ambiente de pruebas: precios no reales" : null },
+        PROV_NOMBRE[p.prov].toUpperCase(), SNAP_CFG[p.prov] && SNAP_CFG[p.prov].pruebas ? el("span", { class: "tag test" }, "PRUEBAS") : null),
       codeCell(p),
       el("td", { class: "pname" }, p.nombre || "", promo, el("small", {}, [p.marca, p.categoria].filter(Boolean).join(" · "))),
       el("td", { class: "num stock-txt" + (stockNum(p) === 0 ? " stock-0" : p.pocos ? " stock-low" : "") }, stockTxt(p)),

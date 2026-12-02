@@ -305,3 +305,4 @@ body.tab-todos .supplier { display: none; }
 .word-xpc.sm { font-size: 18px; }
 .prov-cell.xpc { color: #1d5fa8; }
 @media (max-width: 760px) { .word-xpc { font-size: 18px; } }
+.tag.test { background: var(--warn-soft); color: var(--warn); display: block; width: fit-content; margin: 3px 0 0; }
