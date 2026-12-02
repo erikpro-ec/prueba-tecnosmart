@@ -100,6 +100,7 @@ function doPost(e) {
     if (b.a === "tmsku") return out_(tecnomegaSku_(b));
     if (b.a === "idc") return out_(idc_());
     if (b.a === "xpc") return out_(xpc_());
+    if (b.a === "ix") return out_(intcomex_());
     return out_({ ok: false, error: "Acción no válida" });
   } catch (err) {
     return out_({ ok: false, status: (err && err.http) || 500, error: (err && err.error) || String(err) });
@@ -269,6 +270,59 @@ function xpc_() {
   }).filter(function (x) { return x.c && x.p > 0; });
   cachePut_("xpc", JSON.stringify(items));
   return { ok: true, items: items };
+}
+
+/* Intcomex (IWS, ambiente de PRUEBAS). Catálogo + precio/stock se arman 1 vez por hora con un activador
+ * (función sincronizarIntcomex) y se guardan en un archivo de Drive; las búsquedas leen ese archivo. */
+var IX_BASE = { test: "https://intcomex-test.apigee.net/v1/", prod: "https://intcomex-prod.apigee.net/v1/" };
+function ixGet_(ruta) {
+  var ts = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  var api = llave_("IWS_API_KEY"), firma = sha_(api + "," + llave_("IWS_ACCESS_KEY") + "," + ts);
+  var base = IX_BASE[(props_().getProperty("IWS_ENV") || "test")] || IX_BASE.test;
+  return { url: base + ruta, muteHttpExceptions: true, headers: { Authorization: "Bearer apiKey=" + api + "&utcTimeStamp=" + ts + "&signature=" + firma, Accept: "application/json" } };
+}
+function sincronizarIntcomex() {
+  var r = UrlFetchApp.fetch(ixGet_("getcatalog?locale=es&format=json").url, ixGet_("getcatalog?locale=es&format=json"));
+  if (r.getResponseCode() !== 200) throw new Error("Intcomex GetCatalog " + r.getResponseCode() + ": " + r.getContentText().slice(0, 200));
+  var cat = JSON.parse(r.getContentText().replace(/^\uFEFF/, "")).filter(function (x) { return x.Type === "Physical"; });
+  var info = {}, lotes = [];
+  for (var i = 0; i < cat.length; i += 100) lotes.push(cat.slice(i, i + 100).map(function (x) { return encodeURIComponent(x.Sku); }).join(","));
+  for (var j = 0; j < lotes.length; j += 8) { // 8 consultas en paralelo por vez
+    var reqs = lotes.slice(j, j + 8).map(function (l) { return ixGet_("getproducts?skusList=" + l + "&locale=es&includePriceData=true&includeInventoryData=true"); });
+    UrlFetchApp.fetchAll(reqs).forEach(function (resp) {
+      if (resp.getResponseCode() !== 200) return;
+      try { JSON.parse(resp.getContentText().replace(/^\uFEFF/, "")).forEach(function (p) { info[p.Sku] = p; }); } catch (x) { /* lote omitido */ }
+    });
+  }
+  var items = cat.map(function (x) {
+    var p = info[x.Sku] || {}, sub = x.Category && x.Category.Subcategories && x.Category.Subcategories[0];
+    return { c: x.Sku, pn: x.Mpn || "", n: x.Description || "", m: (x.Brand && x.Brand.Description) || "",
+      l: sub ? sub.Description : (x.Category && x.Category.Description) || "",
+      p: p.Price ? Math.round(p.Price.UnitPrice * 100) / 100 : 0, st: typeof p.InStock === "number" ? p.InStock : null };
+  }).filter(function (x) { return x.p > 0; });
+  var json = JSON.stringify({ actualizado: new Date().toISOString(), items: items });
+  var id = props_().getProperty("IX_FILE_ID");
+  if (id) DriveApp.getFileById(id).setContent(json);
+  else props_().setProperty("IX_FILE_ID", DriveApp.createFile("intcomex-compras-tecnosmart.json", json, "application/json").getId());
+  cache_().remove("ix:n");
+  Logger.log("Intcomex: " + items.length + " productos con precio");
+  return items.length;
+}
+function intcomex_() {
+  var hit = cacheGet_("ix");
+  if (hit) return JSON.parse(hit);
+  var id = props_().getProperty("IX_FILE_ID");
+  if (!id) return { ok: false, status: 503, error: "Intcomex aún no está sincronizado: ejecute instalarIntcomex en el servidor." };
+  var d = JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());
+  var out = { ok: true, items: d.items, actualizado: d.actualizado };
+  cachePut_("ix", JSON.stringify(out));
+  return out;
+}
+/** Ejecute UNA vez desde el editor: sincroniza Intcomex ahora y programa la actualización cada hora. */
+function instalarIntcomex() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sincronizarIntcomex") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("sincronizarIntcomex").timeBased().everyHours(1).create();
+  return sincronizarIntcomex();
 }
 
 /* ------------------------------------------------------------------ correo y registro */

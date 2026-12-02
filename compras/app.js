@@ -6,7 +6,7 @@
 // Proveedores que se descargan completos para buscar en el equipo (vía servidor)
 const SNAP_CFG = {
   tecnomega: { nombre: "Tecnomega", via: "tm" },
-  intcomex: { nombre: "Intcomex", pendiente: "Intcomex se activará cuando entregue las credenciales de Producción (exige un servidor con IP fija)." },
+  intcomex: { nombre: "Intcomex", via: "ix", pruebas: true }, // ambiente TEST de Intcomex: precios y stock no reales
   idc: { nombre: "IDC", via: "idc" },
   xpc: { nombre: "XPC", via: "xpc", pruebas: true }, // API de PRUEBAS de XPC: precios y stock no reales
 };
@@ -17,7 +17,7 @@ const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
 const MIN_BUSQUEDA = 3;
-const INACTIVIDAD_MS = 60 * 60 * 1000; // bloqueo tras 1 hora sin uso
+const INACTIVIDAD_MS = 3 * 86400000; // la sesión queda abierta los 3 días que dura el acceso
 const COPIAS_PEDIDOS = ["bodega@tecnosmart.com.ec", "erik@tecnosmart.com.ec"];
 // Mismas listas que el servidor (compras/gas/Code.gs). En modo sin servidor se aplican solo en la app.
 const AUTORIZADOS = ["angie", "sebastian", "asesor3", "asesor1", "carlos", "guillermo", "erik", "hmendoza", "jzurita",
@@ -126,6 +126,7 @@ async function localCall(b) {
     try { return { ok: true, items: await decryptCopia(file, L.tm), actualizado: file.actualizado }; }
     catch { return { ok: false, error: "El token de Tecnomega no abre su copia. Revíselo en 🔑 Llaves." }; }
   }
+  if (b.a === "ix") return { ok: false, error: "Intcomex necesita el servidor de Compras." };
   if (b.a === "xpc") return { ok: false, error: "XPC necesita el servidor de Compras (su API usa HTTP sin cifrar). Se activará al publicarlo." };
   return { ok: false, error: "Esta función necesita el servidor de Compras." };
 }
@@ -247,26 +248,26 @@ async function saveVault() {
   store.set(K_VAULT, JSON.stringify({ v: 2, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
 }
 async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
-  try { store.set(K_SESS, toB64(await crypto.subtle.exportKey("raw", vaultKey)), sessionStorage); } catch { /* sin sesión */ }
+  try { store.set(K_SESS, toB64(await crypto.subtle.exportKey("raw", vaultKey))); } catch { /* sin sesión */ }
 }
 async function resumeSession() {
-  const raw = store.get(K_SESS, sessionStorage), v = readVault();
+  const raw = store.get(K_SESS), v = readVault();
   if (!raw || !v) return false;
-  if (inactivo()) { store.del(K_SESS, sessionStorage); return false; }
+  if (inactivo()) { store.del(K_SESS); return false; }
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
     const dv = await openVault(v, vaultKey); state.ident = dv.ident || null; state.local = dv.local || {};
     return true;
-  } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
+  } catch { store.del(K_SESS); vaultKey = null; return false; }
 }
-function lock() { vaultKey = null; state.ident = null; state.perfil = null; state.local = {}; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
+function lock() { vaultKey = null; state.ident = null; state.perfil = null; state.local = {}; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS); store.del(K_SESS, sessionStorage); }
 
 /* Bloqueo por inactividad (1 hora) */
 function marcarActividad() { store.set(K_ACT, String(Date.now())); }
 function inactivo() { const t = Number(store.get(K_ACT) || 0); return t > 0 && Date.now() - t > INACTIVIDAD_MS; }
 ["pointerdown", "keydown", "touchstart", "wheel"].forEach((ev) => window.addEventListener(ev, () => { if (vaultKey) marcarActividad(); }, { passive: true }));
 setInterval(() => {
-  if (vaultKey && inactivo()) { lock(); booted = false; show("#login"); prepLogin(); setMsg($("#loginMsg"), "Se bloqueó por 1 hora sin uso. Escriba su clave para continuar.", "error"); }
+  if (vaultKey && inactivo()) { lock(); booted = false; show("#login"); prepLogin(); setMsg($("#loginMsg"), "Su sesión de 3 días terminó. Escriba su clave para continuar.", "error"); }
 }, 30000);
 
 function show(id) { for (const s of ["#login", "#identity", "#app"]) $(s).hidden = s !== id; }

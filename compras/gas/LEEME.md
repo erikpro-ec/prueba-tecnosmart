@@ -26,6 +26,12 @@ Este script es el **único lugar donde viven las llaves de los proveedores**. Ad
 
 Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ Versión: Nueva** (la URL no cambia).
 
+## Intcomex (ambiente de PRUEBAS)
+1. Propiedades del script: `IWS_API_KEY` (pública) e `IWS_ACCESS_KEY` (privada). Opcional `IWS_ENV` = `test` (por defecto).
+2. En el editor ejecute **`instalarIntcomex`** una vez: descarga catálogo + precios (~1–2 min) a un archivo de su Drive
+   y programa la actualización **cada hora** (límite de Intcomex).
+3. Producción (`IWS_ENV=prod`) exige IP fija registrada en Intcomex: Google no la tiene; requerirá el VPS.
+
 ## XPC Mayoristas
 - El servidor se autentica con `XPC_USUARIO`/`XPC_CLAVE`, guarda el token mientras sea válido y lo renueva solo si vence.
 - La API de XPC usa **HTTP sin cifrar** sobre una IP: usuario, clave y precios viajan sin protección entre Google y XPC.
