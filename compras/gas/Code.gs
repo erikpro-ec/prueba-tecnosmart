@@ -1,21 +1,35 @@
 /**
- * Compras Tecnosmart · Verificación de usuarios por correo @tecnosmart.com.ec
+ * Compras Tecnosmart · Servidor (Google Apps Script)
  *
- * - Envía un código de 7 dígitos al correo corporativo (válido 4 minutos, máx. 5 intentos).
- * - Máximo 3 envíos por correo cada 4 horas.
- * - Al verificar, entrega un pase firmado (HMAC) válido DIAS_SESION días; la app lo revisa al abrir.
- * - Registra cada envío y activación en la hoja «Accesos Compras Tecnosmart».
+ * 1. Verificación de usuarios: código de 7 dígitos al correo @tecnosmart.com.ec autorizado
+ *    (vence en 4 min, máx. 5 intentos, máx. 3 envíos cada 4 h). Pase firmado válido DIAS_SESION días.
+ * 2. Intermediario con los proveedores: las llaves de Cartimex, Tecnomega e IDC viven SOLO aquí
+ *    (Propiedades del script). Los usuarios nunca las ven.
+ * 3. Permisos: solo AUTORIZADOS usan el portal; solo COMPRADORES suben pedidos.
+ * 4. Registro en la hoja «Accesos Compras Tecnosmart» y aviso por correo a bodega y gerencia de cada pedido por API.
  *
- * Publicación (una sola vez): ver compras/gas/LEEME.md
- * Para revocar TODOS los accesos: borre la propiedad SECRET en Configuración del proyecto ▸ Propiedades del script.
+ * Publicación y llaves: ver compras/gas/LEEME.md
+ * Revocar TODOS los accesos: borre la propiedad SECRET. Quitar a una persona: bórrela de AUTORIZADOS y vuelva a implementar.
  */
-const DOMINIO_RX = /^[a-z0-9._%+-]+@tecnosmart\.com\.ec$/;
-const TTL_CODIGO = 240;            // segundos (4 min)
-const MAX_INTENTOS = 5;            // intentos por código
-const MAX_ENVIOS = 3;              // envíos por correo…
-const VENTANA_ENVIOS = 4 * 3600;   // …cada 4 horas (segundos)
-const DIAS_SESION = 90;            // duración del pase en cada equipo
+var DOMINIO = "@tecnosmart.com.ec";
+var AUTORIZADOS = ["angie", "sebastian", "asesor3", "asesor1", "carlos", "guillermo", "erik", "hmendoza", "jzurita",
+  "jcruz", "contador", "jonathan", "miguel", "daniel", "ronny"];
+var COMPRADORES = ["erik", "sebastian", "miguel", "jonathan", "carlos"];
+var COPIAS_PEDIDOS = ["bodega@tecnosmart.com.ec", "erik@tecnosmart.com.ec"];
 
+var TTL_CODIGO = 240;            // segundos (4 min)
+var MAX_INTENTOS = 5;            // intentos por código
+var MAX_ENVIOS = 3;              // envíos por correo…
+var VENTANA_ENVIOS = 4 * 3600;   // …cada 4 horas (segundos)
+var DIAS_SESION = 3;             // el pase dura 3 días como máximo
+var CACHE_LISTAS = 300;          // segundos que se reutiliza el inventario de Tecnomega / IDC (5 min)
+
+var CX_BASE = "https://www.cartimex.com/api/v1";
+var TM_FEED = "https://www.tecnomega.com/sync/AREA01.php?token=";
+var TM_SKU = "https://www.tecnomega.com/sync/AREA01_stockActual.php?token=";
+var IDC_URL = "https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000";
+
+/* ------------------------------------------------------------------ utilidades */
 function props_() { return PropertiesService.getScriptProperties(); }
 function cache_() { return CacheService.getScriptCache(); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -27,13 +41,42 @@ function secret_() {
 }
 function hmac_(txt) { return hex_(Utilities.computeHmacSha256Signature(txt, secret_())); }
 function sha_(txt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, txt)); }
-function email_(e) { e = String(e || "").trim().toLowerCase(); return DOMINIO_RX.test(e) ? e : ""; }
+function usuario_(email) {
+  email = String(email || "").trim().toLowerCase();
+  if (email.slice(-DOMINIO.length) !== DOMINIO) return "";
+  var u = email.slice(0, -DOMINIO.length);
+  return AUTORIZADOS.indexOf(u) >= 0 ? u : "";
+}
+function esComprador_(email) { return COMPRADORES.indexOf(usuario_(email)) >= 0; }
 function texto_(n) { return String(n || "").replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
 function codigo7_() {
   var n = parseInt(Utilities.getUuid().replace(/-/g, "").slice(0, 12), 16);
   return String(1000000 + (n % 9000000));
 }
+function llave_(nombre) {
+  var v = (props_().getProperty(nombre) || "").trim();
+  if (!v) throw { http: 503, error: "Falta configurar la llave " + nombre + " en el servidor (Propiedades del script)." };
+  return v;
+}
+// CacheService admite máx. 100 KB por clave: se guarda en trozos
+function cachePut_(key, str) {
+  var parts = [], n = 90000, map = {};
+  for (var i = 0; i < str.length; i += n) parts.push(str.slice(i, i + n));
+  if (parts.length > 30) return;
+  parts.forEach(function (p, i) { map[key + ":" + i] = p; });
+  map[key + ":n"] = String(parts.length);
+  cache_().putAll(map, CACHE_LISTAS);
+}
+function cacheGet_(key) {
+  var n = Number(cache_().get(key + ":n") || 0);
+  if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push(key + ":" + i);
+  var got = cache_().getAll(keys), out = "";
+  for (var j = 0; j < n; j++) { if (got[keys[j]] == null) return null; out += got[keys[j]]; }
+  return out;
+}
 
+/* ------------------------------------------------------------------ entrada */
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.a === "ping") return out_({ ok: true });
@@ -43,18 +86,29 @@ function doGet(e) {
 function doPost(e) {
   var b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return out_({ ok: false, error: "Solicitud no válida" }); }
-  var lock = LockService.getScriptLock();
-  lock.waitLock(15000);
   try {
-    if (b.a === "enviar") return out_(enviar_(b));
-    if (b.a === "verificar") return out_(verificar_(b));
+    if (b.a === "enviar" || b.a === "verificar") {
+      var lock = LockService.getScriptLock(); lock.waitLock(15000);
+      try { return out_(b.a === "enviar" ? enviar_(b) : verificar_(b)); } finally { lock.releaseLock(); }
+    }
+    var ses = check_(b.t);
+    if (!ses.ok) return out_({ ok: false, auth: false, error: "Su acceso venció o fue revocado. Vuelva a verificar su correo." });
+    if (b.a === "perfil") return out_({ ok: true, email: ses.email, nombre: ses.nombre, apellido: ses.apellido, exp: ses.exp, comprador: esComprador_(ses.email) });
+    if (b.a === "cx") return out_(cartimex_(b, ses));
+    if (b.a === "tm") return out_(tecnomega_());
+    if (b.a === "tmsku") return out_(tecnomegaSku_(b));
+    if (b.a === "idc") return out_(idc_());
     return out_({ ok: false, error: "Acción no válida" });
-  } finally { lock.releaseLock(); }
+  } catch (err) {
+    return out_({ ok: false, status: (err && err.http) || 500, error: (err && err.error) || String(err) });
+  }
 }
 
+/* ------------------------------------------------------------------ verificación */
 function enviar_(b) {
-  var email = email_(b.email), nom = texto_(b.nombre), ape = texto_(b.apellido);
-  if (!email) return { ok: false, error: "Use su correo @tecnosmart.com.ec" };
+  var email = String(b.email || "").trim().toLowerCase(), nom = texto_(b.nombre), ape = texto_(b.apellido);
+  if (email.slice(-DOMINIO.length) !== DOMINIO) return { ok: false, error: "Use su correo @tecnosmart.com.ec" };
+  if (!usuario_(email)) { log_("correo no autorizado", email, nom + " " + ape); return { ok: false, error: "Este correo no está autorizado para Compras Tecnosmart. Pida acceso a gerencia." }; }
   if (nom.length < 2 || ape.length < 2) return { ok: false, error: "Escriba su nombre y apellido" };
   var key = "envios:" + email, ahora = Date.now();
   var envios = JSON.parse(props_().getProperty(key) || "[]").filter(function (t) { return ahora - t < VENTANA_ENVIOS * 1000; });
@@ -75,8 +129,8 @@ function enviar_(b) {
 }
 
 function verificar_(b) {
-  var email = email_(b.email), codigo = String(b.codigo || "").trim();
-  if (!email) return { ok: false, error: "Correo no válido" };
+  var email = String(b.email || "").trim().toLowerCase(), codigo = String(b.codigo || "").trim();
+  if (!usuario_(email)) return { ok: false, error: "Correo no autorizado" };
   if (!/^\d{7}$/.test(codigo)) return { ok: false, error: "El código tiene 7 dígitos" };
   var raw = cache_().get("cod:" + email);
   if (!raw) return { ok: false, error: "El código venció o no existe. Solicite uno nuevo.", vencido: true };
@@ -93,7 +147,92 @@ function verificar_(b) {
   var payload = email + "|" + c.n + "|" + c.a + "|" + exp;
   var token = Utilities.base64EncodeWebSafe(payload, Utilities.Charset.UTF_8) + "." + hmac_(payload);
   log_("acceso activado", email, c.n + " " + c.a);
-  return { ok: true, token: token, exp: exp, email: email, nombre: c.n, apellido: c.a };
+  return { ok: true, token: token, exp: exp, email: email, nombre: c.n, apellido: c.a, comprador: esComprador_(email) };
+}
+
+function check_(t) {
+  try {
+    var parts = String(t || "").split(".");
+    if (parts.length !== 2) return { ok: false };
+    var payload = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString("UTF-8");
+    if (hmac_(payload) !== parts[1]) return { ok: false };
+    var f = payload.split("|");
+    if (Number(f[3]) < Date.now()) return { ok: false, vencido: true };
+    if (!usuario_(f[0])) return { ok: false, revocado: true }; // ya no está en AUTORIZADOS
+    return { ok: true, email: f[0], nombre: f[1], apellido: f[2], exp: Number(f[3]) };
+  } catch (x) { return { ok: false }; }
+}
+
+/* ------------------------------------------------------------------ proveedores */
+var CX_RUTAS = { "GET /cuenta": 1, "GET /productos": 1, "POST /stock/bulk": 1, "GET /direcciones": 1, "GET /ordenes": 1, "POST /ordenes": 1 };
+
+function cartimex_(b, ses) {
+  var metodo = String(b.method || "GET").toUpperCase(), ruta = String(b.path || "");
+  if (!CX_RUTAS[metodo + " " + ruta]) return { ok: false, status: 400, error: "Consulta a Cartimex no permitida" };
+  var esPedido = metodo === "POST" && ruta === "/ordenes";
+  if (esPedido && !esComprador_(ses.email)) return { ok: false, status: 403, error: "Su usuario no está autorizado para subir pedidos." };
+  var qs = [];
+  var params = b.params || {};
+  Object.keys(params).forEach(function (k) { if (/^[a-z_]+$/.test(k)) qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(params[k]).slice(0, 100))); });
+  var opt = { method: metodo.toLowerCase(), muteHttpExceptions: true, headers: { "X-API-Key": llave_("CARTIMEX_KEY"), Accept: "application/json" } };
+  if (metodo === "POST") { opt.contentType = "application/json"; opt.payload = JSON.stringify(b.body || {}); }
+  var r = UrlFetchApp.fetch(CX_BASE + ruta + (qs.length ? "?" + qs.join("&") : ""), opt);
+  var data; try { data = JSON.parse(r.getContentText()); } catch (x) { data = { detail: r.getContentText().slice(0, 300) }; }
+  var code = r.getResponseCode();
+  if (esPedido) {
+    log_("pedido Cartimex " + (code < 300 ? "creado " + (data.orden || "") : "rechazado " + code), ses.email, ses.nombre + " " + ses.apellido);
+    if (code < 300) avisarPedido_("Cartimex", b.body, data, ses);
+  }
+  return { ok: code < 300, status: code, data: data };
+}
+
+function tecnomega_() {
+  var hit = cacheGet_("tm");
+  if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
+  var r = UrlFetchApp.fetch(TM_FEED + encodeURIComponent(llave_("TECNOMEGA_TOKEN")), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, status: 502, error: "Tecnomega respondió " + r.getResponseCode() };
+  var raw = JSON.parse(r.getContentText());
+  if (!Array.isArray(raw)) return { ok: false, status: 502, error: "Respuesta inesperada de Tecnomega" };
+  var items = raw.map(function (p) {
+    return { c: String(p.Codigo || "").trim(), n: String(p.Nombre || "").trim(), sku: String(p.SKU || "").trim(), pn: String(p.Num_Parte || "").trim(),
+      l: String(p.Linea || "").trim(), m: String(p.Marca || "").trim(), st: String(p.Stock || "").trim(), p: Number(p.Precio) || 0 };
+  }).filter(function (x) { return x.c && x.p > 0; });
+  cachePut_("tm", JSON.stringify(items));
+  return { ok: true, items: items };
+}
+
+// Precio y stock al momento por código de Tecnomega (para confirmar antes de pedir). Máx. 20 códigos.
+function tecnomegaSku_(b) {
+  var skus = (b.skus || []).map(String).filter(function (s) { return /^[A-Za-z0-9\-_.\/]{3,40}$/.test(s); }).slice(0, 20);
+  var tok = encodeURIComponent(llave_("TECNOMEGA_TOKEN"));
+  var resp = UrlFetchApp.fetchAll(skus.map(function (s) { return { url: TM_SKU + tok + "&sku=" + encodeURIComponent(s), muteHttpExceptions: true }; }));
+  var out = {};
+  skus.forEach(function (s, i) {
+    try { var d = JSON.parse(resp[i].getContentText()); out[s] = Array.isArray(d) && d[0] ? { p: Number(d[0].priceD) || 0, st: String(d[0].stock || "") } : null; }
+    catch (x) { out[s] = null; } // "No se a creado el codigo"
+  });
+  return { ok: true, items: out };
+}
+
+function idc_() {
+  var hit = cacheGet_("idc");
+  if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
+  var r = UrlFetchApp.fetch(IDC_URL, { muteHttpExceptions: true, headers: { Authorization: llave_("IDC_TOKEN") } });
+  if (r.getResponseCode() !== 200) return { ok: false, status: 502, error: "IDC respondió " + r.getResponseCode() };
+  var items = JSON.parse(r.getContentText());
+  cachePut_("idc", JSON.stringify(items));
+  return { ok: true, items: items };
+}
+
+/* ------------------------------------------------------------------ correo y registro */
+function avisarPedido_(prov, enviado, resp, ses) {
+  try {
+    var items = ((enviado && enviado.items) || []).map(function (i) { return "<li>" + i.cantidad + " × " + texto_(i.codigo) + "</li>"; }).join("");
+    enviarCorreo_(COPIAS_PEDIDOS.concat([ses.email]).join(","), "Pedido " + prov + " " + (resp.orden || "") + " · ref. " + texto_(enviado && enviado.referencia),
+      "<p><b>" + ses.nombre + " " + ses.apellido + "</b> (" + ses.email + ") subió un pedido a " + prov + ".</p>" +
+      "<p>Orden: <b>" + texto_(resp.orden) + "</b> · Estado: " + texto_(resp.estado) + " · Total estimado: $" + (resp.total_estimado || "") + "</p>" +
+      "<ul>" + items + "</ul><p>Nota: " + texto_(enviado && enviado.nota) + "</p>");
+  } catch (x) { /* el aviso nunca debe impedir el pedido */ }
 }
 
 /**
@@ -110,18 +249,6 @@ function enviarCorreo_(to, asunto, html) {
   }
 }
 
-function check_(t) {
-  try {
-    var parts = String(t || "").split(".");
-    if (parts.length !== 2) return { ok: false };
-    var payload = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString("UTF-8");
-    if (hmac_(payload) !== parts[1]) return { ok: false };
-    var f = payload.split("|");
-    if (Number(f[3]) < Date.now()) return { ok: false, vencido: true };
-    return { ok: true, email: f[0], nombre: f[1], apellido: f[2], exp: Number(f[3]) };
-  } catch (x) { return { ok: false }; }
-}
-
 function log_(evento, email, nombre) {
   try {
     var id = props_().getProperty("SHEET_ID"), ss;
@@ -131,12 +258,16 @@ function log_(evento, email, nombre) {
   } catch (x) { /* el registro nunca debe impedir el acceso */ }
 }
 
-/** Ejecute esta función una vez desde el editor para autorizar el envío de correos y crear la hoja de registro. */
+/** Ejecute esta función una vez desde el editor: autoriza permisos, crea la hoja y revisa las llaves. */
 function probar() {
   secret_();
-  log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", "-");
-  var de = props_().getProperty("REMITENTE") || "(cuenta de Google)";
-  enviarCorreo_(Session.getActiveUser().getEmail(), "Compras Tecnosmart: verificación instalada",
-    "<p>El servicio de verificación por correo quedó listo.</p><p>Remitente configurado: <b>" + de + "</b>. Alias disponibles en Gmail: " +
-    (GmailApp.getAliases().join(", ") || "ninguno") + "</p>");
+  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
+  try { estado.push("Cartimex: " + JSON.stringify(cartimex_({ method: "GET", path: "/cuenta" }, { email: "", nombre: "", apellido: "" }).status)); } catch (x) { estado.push("Cartimex: " + (x.error || x)); }
+  try { estado.push("Tecnomega: " + (tecnomega_().items || []).length + " productos"); } catch (x) { estado.push("Tecnomega: " + (x.error || x)); }
+  try { estado.push("IDC: " + (idc_().items || []).length + " productos"); } catch (x) { estado.push("IDC: " + (x.error || x)); }
+  log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", estado.join(" · "));
+  enviarCorreo_(Session.getActiveUser().getEmail(), "Compras Tecnosmart: servidor instalado",
+    "<p>El servidor quedó listo.</p><ul><li>" + estado.join("</li><li>") + "</li></ul>" +
+    "<p>Remitente: <b>" + (props_().getProperty("REMITENTE") || "(cuenta de Google)") + "</b>. Alias en Gmail: " + (GmailApp.getAliases().join(", ") || "ninguno") + "</p>");
+  Logger.log(estado.join("\n"));
 }

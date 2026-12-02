@@ -1,28 +1,23 @@
 "use strict";
-/* Compras a proveedores · Tecnosmart — versión estática (GitHub Pages).
- * Cartimex: API en vivo desde el navegador (CORS permitido). La API key la pega el usuario y queda en su navegador.
- * Tecnomega e Intcomex: sus APIs no permiten CORS. Una GitHub Action guarda el inventario CIFRADO en compras/data/;
- *            el navegador lo descifra con la llave del proveedor, que también queda solo en el navegador (bóveda). */
+/* Compras a proveedores · Tecnosmart — app web (GitHub Pages) + servidor en Google Apps Script (compras/gas).
+ * Las llaves de los proveedores viven SOLO en el servidor. Cada usuario entra con su correo @tecnosmart.com.ec
+ * verificado (código de 7 dígitos) y una clave local que protege su pase en el equipo. */
 
-const CX = "https://www.cartimex.com/api/v1";
-const RAW = "https://raw.githubusercontent.com/erikpro-ec/prueba-tecnosmart/main/compras/";
-// Proveedores con inventario cifrado (copia periódica): cómo se llama su llave y cómo leer sus datos
+// Proveedores que se descargan completos para buscar en el equipo (vía servidor)
 const SNAP_CFG = {
-  tecnomega: { nombre: "Tecnomega", archivo: "data/tecnomega.enc.json", cred: "tm",
-    llave: "token de Tecnomega", ayuda: "el texto después de <code>token=</code> en el enlace que le dio Tecnomega" },
-  intcomex: { nombre: "Intcomex", archivo: "data/intcomex.enc.json", cred: "ix",
-    llave: "Access Key de Intcomex", ayuda: "la clave privada (Access Key) que le entregó Intcomex" },
-  idc: { nombre: "IDC", cred: "idc", vivo: "https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000",
-    llave: "token de IDC Mayoristas", ayuda: "el token de la API de stock y precio, empieza con <code>stock_precio_</code>" },
+  tecnomega: { nombre: "Tecnomega", via: "tm" },
+  intcomex: { nombre: "Intcomex", pendiente: "Intcomex se activará cuando entregue las credenciales de Producción (exige un servidor con IP fija)." },
+  idc: { nombre: "IDC", via: "idc" },
 };
-// Sin claves ni hashes en este archivo: la clave de acceso CIFRA las llaves guardadas en el navegador
-// (bóveda local: PBKDF2-SHA256 + AES-256-GCM, sal aleatoria por equipo).
-const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov";
+const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_ACT = "ts_last_activity";
 const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
-const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban las llaves sin cifrar
+const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban llaves de proveedores en el equipo
 const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
+const MIN_BUSQUEDA = 3;
+const INACTIVIDAD_MS = 60 * 60 * 1000; // bloqueo tras 1 hora sin uso
+const COPIAS_PEDIDOS = ["bodega@tecnosmart.com.ec", "erik@tecnosmart.com.ec"];
 // Todos los proveedores entregan precios SIN IVA. Cartimex e IDC informan el % de IVA de cada producto;
 // para Tecnomega e Intcomex se aplica 15 %, salvo los productos con IVA 0 % (generadores, paneles solares, baterías de litio…).
 const SNAP_IVA = 15;
@@ -32,10 +27,11 @@ const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => "$" + (Number(n) || 0).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const state = { prov: "cartimex", tab: "todos", q: "", page: 1, cart: [], key: "", creds: {}, ident: null, sending: false, hits: [], all: [], allPage: 1 };
-const AUTH = { url: "", cargado: false }; // servicio de verificación por correo (compras/auth-config.json)
+const state = { prov: "cartimex", tab: "todos", q: "", page: 1, cart: [], ident: null, perfil: null, sending: false, hits: [], all: [], allPage: 1 };
+const AUTH = { url: "", cargado: false }; // servidor (compras/auth-config.json)
 const EMAIL_RX = /^[a-z0-9._%+-]+@tecnosmart\.com\.ec$/;
 const SNAP = Object.fromEntries(Object.keys(SNAP_CFG).map((k) => [k, { items: null, actualizado: null, ambiente: null, loading: null }]));
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 /* ---------- almacenamiento seguro ante bloqueos ---------- */
 const store = {
@@ -74,28 +70,26 @@ const isSnap = (prov = state.prov) => prov in SNAP_CFG;
 const cfg = () => SNAP_CFG[state.prov];
 const round2 = (n) => Math.round(n * 100) / 100;
 
-/* ---------- Cartimex ---------- */
-async function cx(method, path, { params, body, key } = {}) {
-  const url = new URL(CX + path);
-  for (const [k, v] of Object.entries(params || {})) url.searchParams.set(k, v);
-  let res;
-  try {
-    res = await fetch(url, {
-      method, mode: "cors", cache: "no-store", referrerPolicy: "no-referrer",
-      headers: { "X-API-Key": key || state.key, ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw Object.assign(new Error("No se pudo conectar con Cartimex. Revise su internet."), { status: 0 });
-  }
-  let data = {};
-  try { data = await res.json(); } catch { /* sin cuerpo */ }
-  if (!res.ok) {
-    if (res.status === 401 && !key) { forgetKey(); throw Object.assign(new Error("La API key fue rechazada o venció: " + detailText(data.detail)), { status: 401 }); }
-    if (res.status === 429) throw Object.assign(new Error("Demasiadas consultas en un minuto. Espere un momento."), { status: 429 });
-    throw Object.assign(new Error(detailText(data.detail) || `Error ${res.status} de Cartimex`), { status: res.status, data });
-  }
-  return data;
+/* ---------- servidor (Google Apps Script) ---------- */
+async function gas(body) {
+  if (!AUTH.url) throw Object.assign(new Error("El servidor de Compras aún no está configurado."), { status: 503 });
+  if (!navigator.onLine) throw Object.assign(new Error("Sin conexión a internet: solo puede ver los pedidos armados."), { status: 0 });
+  let r;
+  try { r = await fetch(AUTH.url, { method: "POST", body: JSON.stringify({ ...body, t: state.ident && state.ident.token }) }); } // text/plain: sin preflight
+  catch { throw Object.assign(new Error("No se pudo conectar con el servidor de Compras. Revise su internet."), { status: 0 }); }
+  let d;
+  try { d = await r.json(); } catch { throw Object.assign(new Error("Respuesta inválida del servidor de Compras."), { status: 502 }); }
+  if (d && d.auth === false) { expireIdent(); throw Object.assign(new Error(d.error || "Su acceso venció."), { status: 401 }); }
+  return d;
+}
+
+/* ---------- Cartimex (vía servidor) ---------- */
+async function cx(method, path, { params, body } = {}) {
+  const d = await gas({ a: "cx", method, path, params, body });
+  if (d.ok) return d.data;
+  const status = d.status || 500, data = d.data || {};
+  if (status === 429) throw Object.assign(new Error("Demasiadas consultas a Cartimex en un minuto. Espere un momento."), { status });
+  throw Object.assign(new Error(detailText(data.detail) || d.error || `Error ${status} de Cartimex`), { status, data });
 }
 function disp(stock, b) { return Number((stock && stock[b] && stock[b].disponible) || 0); }
 function cxProducto(p) {
@@ -112,27 +106,7 @@ function cxProducto(p) {
   };
 }
 
-/* ---------- Proveedores con inventario cifrado (Tecnomega, Intcomex) ---------- */
-const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function snapDecrypt(file, secret) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(file.salt), iterations: file.iter },
-    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  let plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(file.iv) }, key, b64(file.data));
-  if (file.gzip) plain = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-async function snapFetchFile(prov) {
-  let last;
-  for (const u of [RAW + SNAP_CFG[prov].archivo, SNAP_CFG[prov].archivo]) {
-    try {
-      const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
-      if (r.ok) return await r.json();
-      last = new Error("HTTP " + r.status);
-    } catch (e) { last = e; }
-  }
-  throw new Error(`No se pudo descargar el inventario de ${SNAP_CFG[prov].nombre} (${last && last.message})`);
-}
+/* ---------- Tecnomega e IDC: inventario completo vía servidor; Intcomex pendiente ---------- */
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 const alnum = (s) => norm(s).replace(/[^A-Z0-9]/g, "");
 function snapProducto(prov, x) {
@@ -150,39 +124,28 @@ function snapProducto(prov, x) {
     _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn || ""} ${x.l || ""} ${x.m || ""}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn || ""} ${x.n}`),
   };
 }
-async function snapLoad(prov, secret, force = false) {
-  const S = SNAP[prov];
+async function snapLoad(prov, force = false) {
+  const S = SNAP[prov], c = SNAP_CFG[prov];
+  if (c.pendiente) throw Object.assign(new Error(c.pendiente), { pendiente: true });
   if (S.items && !force) return S.items;
   if (S.loading && !force) return S.loading;
   S.loading = (async () => {
-    if (SNAP_CFG[prov].vivo) return liveLoad(prov, secret);
-    const file = await snapFetchFile(prov);
-    let rows;
-    try { rows = await snapDecrypt(file, secret); }
-    catch { throw Object.assign(new Error(`La llave no abre el inventario de ${SNAP_CFG[prov].nombre}. Revísela.`), { badToken: true }); }
-    S.items = rows.map((x) => snapProducto(prov, x));
-    S.actualizado = file.actualizado; S.ambiente = file.ambiente || null;
+    const d = await gas({ a: c.via });
+    if (!d.ok) throw new Error(d.error || `${c.nombre} no respondió. Intente más tarde.`);
+    const rows = d.items || [];
+    S.items = (prov === "idc" ? rows.map(idcFila) : rows).map((x) => snapProducto(prov, x)).filter((p) => p.precio > 0);
+    S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
     return S.items;
   })();
   try { return await S.loading; } finally { S.loading = null; }
 }
-// IDC: API en vivo con CORS habilitado para este sitio (lista completa de productos con stock)
-async function liveLoad(prov, secret) {
-  const S = SNAP[prov], c = SNAP_CFG[prov];
-  let r;
-  try { r = await fetch(c.vivo, { headers: { Authorization: secret }, cache: "no-store", referrerPolicy: "no-referrer" }); }
-  catch { throw new Error(`No se pudo conectar con ${c.nombre}. Revise su internet.`); }
-  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`${c.nombre} rechazó el token. Revíselo.`), { badToken: true });
-  if (!r.ok) throw new Error(`${c.nombre} respondió con error ${r.status}. Intente más tarde.`);
-  const rows = await r.json();
-  S.items = rows.map((x) => snapProducto(prov, {
+function idcFila(x) {
+  return {
     c: String(x.codigo), n: String(x.nombre || ""), l: x.categoria || "", st: Number(x.stock_total) || 0,
     p: Number(x.pvp4_neto) || 0, pi: Number(x.pvp4_con_iva) || 0,
     // En Ecuador el IVA es 15 % o 0 %: el redondeo de precios bajos da cocientes como 1,14 o 1,16
     iva: x.pvp4_neto > 0 && x.pvp4_con_iva / x.pvp4_neto < 1.07 ? 0 : 15,
-  })).filter((p) => p.precio > 0);
-  S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
-  return S.items;
+  };
 }
 function snapSearch(prov, q, soloStock = true) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -203,7 +166,7 @@ function snapInfo(prov) {
   return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;
 }
 
-/* ---------- acceso: bóveda local cifrada ---------- */
+/* ---------- acceso: bóveda local cifrada (guarda solo el pase del usuario) ---------- */
 const enc = new TextEncoder(), dec = new TextDecoder();
 const toB64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
 let vaultKey = null; // CryptoKey en memoria mientras está desbloqueado
@@ -215,6 +178,7 @@ async function deriveVaultKey(password, saltB64) {
 }
 function readVault() { try { return JSON.parse(store.get(K_VAULT) || "null"); } catch { return null; } }
 async function openVault(v, key) {
+  if (!v.data) return {};
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(v.iv) }, key, b64(v.data));
   return JSON.parse(dec.decode(plain));
 }
@@ -222,8 +186,8 @@ async function saveVault() {
   const v = readVault();
   if (!vaultKey || !v) return;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, ...state.creds, ident: state.ident })));
-  store.set(K_VAULT, JSON.stringify({ v: 1, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ ident: state.ident })));
+  store.set(K_VAULT, JSON.stringify({ v: 2, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
 }
 async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
   try { store.set(K_SESS, toB64(await crypto.subtle.exportKey("raw", vaultKey)), sessionStorage); } catch { /* sin sesión */ }
@@ -231,22 +195,30 @@ async function rememberSession() { // la llave derivada vive solo en esta pesta�
 async function resumeSession() {
   const raw = store.get(K_SESS, sessionStorage), v = readVault();
   if (!raw || !v) return false;
+  if (inactivo()) { store.del(K_SESS, sessionStorage); return false; }
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
-    const d = await openVault(v, vaultKey);
-    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" }; state.ident = d.ident || null;
+    state.ident = (await openVault(v, vaultKey)).ident || null;
     return true;
   } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
 }
-function lock() { vaultKey = null; state.key = ""; state.creds = {}; state.ident = null; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
+function lock() { vaultKey = null; state.ident = null; state.perfil = null; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
 
-function show(id) { for (const s of ["#login", "#identity", "#keySetup", "#app"]) $(s).hidden = s !== id; }
+/* Bloqueo por inactividad (1 hora) */
+function marcarActividad() { store.set(K_ACT, String(Date.now())); }
+function inactivo() { const t = Number(store.get(K_ACT) || 0); return t > 0 && Date.now() - t > INACTIVIDAD_MS; }
+["pointerdown", "keydown", "touchstart", "wheel"].forEach((ev) => window.addEventListener(ev, () => { if (vaultKey) marcarActividad(); }, { passive: true }));
+setInterval(() => {
+  if (vaultKey && inactivo()) { lock(); booted = false; show("#login"); prepLogin(); setMsg($("#loginMsg"), "Se bloqueó por 1 hora sin uso. Escriba su clave para continuar.", "error"); }
+}, 30000);
+
+function show(id) { for (const s of ["#login", "#identity", "#app"]) $(s).hidden = s !== id; }
 function prepLogin() {
   const first = !readVault();
-  $("#loginTitle").textContent = first ? "Crear clave de acceso" : "Acceso";
+  $("#loginTitle").textContent = first ? "Crear clave de este equipo" : "Acceso";
   $("#loginHint").textContent = first
-    ? "Primera vez en este equipo: la clave que escriba protegerá (cifrará) las llaves de sus proveedores guardadas en este navegador. Use al menos 8 caracteres."
-    : "Escriba su clave para abrir las llaves guardadas en este equipo.";
+    ? "Primera vez en este equipo: cree una clave (mínimo 6 caracteres). La usará para desbloquear la app tras 1 hora sin uso. Luego verificará su correo de Tecnosmart."
+    : "Escriba la clave de este equipo.";
   $("#password").value = ""; $("#password").focus();
 }
 
@@ -259,37 +231,24 @@ $("#loginForm").addEventListener("submit", async (e) => {
       const key = await deriveVaultKey(pw, v.salt);
       const d = await openVault(v, key).catch(() => null);
       if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" }; state.ident = d.ident || null;
+      vaultKey = key; state.ident = d.ident || null;
     } else {
-      if (pw.length < 5) return setMsg($("#loginMsg"), "Use una clave de al menos 5 caracteres (recomendado 8 o más).", "error");
+      if (pw.length < 6) return setMsg($("#loginMsg"), "Use una clave de al menos 6 caracteres.", "error");
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
       vaultKey = await deriveVaultKey(pw, salt);
-      store.set(K_VAULT, JSON.stringify({ v: 1, salt, iv: "", data: "" }));
-      // migrar llaves que versiones anteriores dejaron sin cifrar
-      state.key = store.get(K_LEGACY[0]) || store.get(K_LEGACY[0], sessionStorage) || "";
-      state.creds = { tm: store.get(K_LEGACY[1]) || "" };
+      store.set(K_VAULT, JSON.stringify({ v: 2, salt, iv: "", data: "" }));
       await saveVault();
     }
-    for (const k of K_LEGACY) { store.del(k); store.del(k, sessionStorage); }
+    for (const k of K_LEGACY) { store.del(k); store.del(k, sessionStorage); } // llaves de proveedores ya no se guardan en equipos
+    if (v && v.v === 1) await saveVault(); // bóveda antigua: se reescribe sin llaves de proveedores
+    marcarActividad();
     setMsg($("#loginMsg"), "");
     await rememberSession();
     next();
   } catch { setMsg($("#loginMsg"), "Este navegador no permite cifrar datos (use Chrome, Edge, Safari o Firefox actualizados).", "error"); }
 });
-$("#keyForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const key = $("#apikey").value.trim();
-  setMsg($("#keyMsg"), "Verificando con Cartimex…");
-  try {
-    await cx("GET", "/cuenta", { key });
-    state.key = key; await saveVault();
-    $("#apikey").value = "";
-    next();
-  } catch (err) { setMsg($("#keyMsg"), err.message, "error"); }
-});
-function forgetKey() { state.key = ""; saveVault(); }
 $("#forgetKey").addEventListener("click", () => {
-  if (!confirm("¿Borrar de este navegador las llaves de los proveedores y la clave de acceso? Tendrá que crearlas de nuevo.")) return;
+  if (!confirm("¿Borrar de este equipo su acceso y su clave? Tendrá que verificar su correo de nuevo.")) return;
   lock(); store.del(K_VAULT); booted = false; show("#login"); prepLogin();
 });
 $("#logout").addEventListener("click", () => { lock(); booted = false; show("#login"); prepLogin(); });
@@ -298,9 +257,7 @@ async function next() {
   if (!vaultKey && !(await resumeSession())) { show("#login"); prepLogin(); return; }
   await loadAuthConfig();
   if (!identOk()) { prepIdentity(); return show("#identity"); }
-  if (!state.key) return show("#keySetup");
   show("#app"); boot();
-  checkIdentOnline();
 }
 
 /* ---------- identificación por correo @tecnosmart.com.ec ---------- */
@@ -312,22 +269,27 @@ async function loadAuthConfig() {
 }
 function identOk() {
   const i = state.ident;
-  if (!i || !i.nombre || !i.apellido || !EMAIL_RX.test(i.email || "")) return false;
-  if (!AUTH.url) return true; // verificación aún no publicada: modo provisional (se avisa en pantalla)
-  return !!(i.token && i.exp > Date.now());
+  return !!(i && i.nombre && i.apellido && EMAIL_RX.test(i.email || "") && i.token && i.exp > Date.now());
+}
+function expireIdent() {
+  if (state.ident) { state.ident = { ...state.ident, token: "", exp: 0 }; saveVault(); }
+  booted = false; prepIdentity(); show("#identity");
+  setMsg($("#idMsg"), "Su acceso venció (dura 3 días) o fue revocado. Verifique su correo de nuevo.", "error");
 }
 async function authCall(body) {
+  if (!AUTH.url) throw new Error("El servidor de Compras aún no está configurado. Avise a gerencia.");
   let r;
   try { r = await fetch(AUTH.url, { method: "POST", body: JSON.stringify(body) }); } // text/plain: sin preflight CORS
-  catch { throw new Error("No se pudo conectar con el servicio de verificación. Revise su internet."); }
+  catch { throw new Error("No se pudo conectar con el servidor de verificación. Revise su internet."); }
   return r.json();
 }
 let idTimer = null;
 function prepIdentity() {
   const i = state.ident || {};
   $("#idNombre").value = i.nombre || ""; $("#idApellido").value = i.apellido || ""; $("#idEmail").value = i.email || "";
-  $("#codeBox").hidden = true; setMsg($("#idMsg"), AUTH.url ? "" : "La verificación por correo aún no está activada por el administrador: por ahora solo se registra su nombre y correo.");
-  $("#idSend").textContent = AUTH.url ? "Enviar código" : "Continuar";
+  $("#codeBox").hidden = true;
+  setMsg($("#idMsg"), AUTH.url ? "" : "El servidor de Compras aún no está configurado. Avise a gerencia.", AUTH.url ? "" : "error");
+  $("#idSend").disabled = !AUTH.url;
 }
 function startTimer(seg) {
   clearInterval(idTimer);
@@ -350,7 +312,6 @@ function identInput() {
 async function sendCode() {
   let d;
   try { d = identInput(); } catch (err) { return setMsg($("#idMsg"), err.message, "error"); }
-  if (!AUTH.url) { state.ident = { ...d, provisional: true }; await saveVault(); return next(); }
   $("#idSend").disabled = true; $("#idResend").disabled = true;
   setMsg($("#idMsg"), "Enviando código a " + d.email + "…");
   try {
@@ -362,7 +323,7 @@ async function sendCode() {
     $("#idResend").disabled = !r.restantes;
     setMsg($("#idMsg"), "Código enviado. Revise su correo (también la carpeta de spam).", "ok");
   } catch (err) { setMsg($("#idMsg"), err.message, "error"); }
-  finally { $("#idSend").disabled = false; if (!/Sin reenv/.test($("#idResend").textContent)) $("#idResend").disabled = false; }
+  finally { $("#idSend").disabled = !AUTH.url; if (!/Sin reenv/.test($("#idResend").textContent)) $("#idResend").disabled = false; }
 }
 $("#identForm").addEventListener("submit", (e) => { e.preventDefault(); sendCode(); });
 $("#idResend").addEventListener("click", sendCode);
@@ -377,33 +338,45 @@ $("#idVerify").addEventListener("click", async () => {
     const r = await authCall({ a: "verificar", email: d.email, codigo });
     if (!r.ok) { if (r.vencido) { clearInterval(idTimer); $("#idTimer").textContent = "Solicite un código nuevo."; } else $("#idVerify").disabled = false; return setMsg($("#idMsg"), r.error || "Código incorrecto.", "error"); }
     clearInterval(idTimer);
-    state.ident = { nombre: r.nombre || d.nombre, apellido: r.apellido || d.apellido, email: r.email || d.email, token: r.token, exp: r.exp, verificado: new Date().toISOString() };
+    state.ident = { nombre: r.nombre || d.nombre, apellido: r.apellido || d.apellido, email: r.email || d.email, token: r.token, exp: r.exp, comprador: !!r.comprador };
     await saveVault();
     setMsg($("#idMsg"), "");
     next();
   } catch (err) { $("#idVerify").disabled = false; setMsg($("#idMsg"), err.message, "error"); }
 });
-async function checkIdentOnline() { // revocación: si el administrador invalidó los pases, se vuelve a pedir el código
-  if (!AUTH.url || !state.ident || !state.ident.token) return;
-  try {
-    const r = await fetch(AUTH.url + "?a=check&t=" + encodeURIComponent(state.ident.token), { cache: "no-store" }).then((x) => x.json());
-    if (r && r.ok === false) { state.ident = { ...state.ident, token: "", exp: 0 }; await saveVault(); booted = false; next(); }
-  } catch { /* sin conexión: se mantiene el pase hasta su vencimiento */ }
+
+/* ---------- permisos y conexión ---------- */
+const esComprador = () => !!((state.perfil && state.perfil.comprador) ?? (state.ident && state.ident.comprador));
+function aplicarPermisos() {
+  const c = esComprador(), snap = isSnap(state.prov);
+  $("#submitOrder").hidden = !c;
+  $("#copyOrder").hidden = !c || !snap;
+  $("#waOrder").hidden = false;
+  $("#waOrder").textContent = c ? "WhatsApp" : "Compartir por WhatsApp";
+  $("#noBuyer").hidden = c;
 }
+function actualizarConexion() {
+  const b = $("#offlineBanner");
+  if (b) b.hidden = navigator.onLine;
+}
+window.addEventListener("online", actualizarConexion);
+window.addEventListener("offline", actualizarConexion);
 
 let booted = false;
 function boot() {
   if (booted) return; booted = true;
+  marcarActividad();
   newReference();
   const i = state.ident || {};
-  $("#usuario").textContent = `👤 ${i.nombre || ""} ${i.apellido || ""} · ${i.email || ""}`;
-  const aviso = document.getElementById("authWarn");
-  if (!AUTH.url && !aviso) document.querySelector(".toolbar").after(el("p", { id: "authWarn", class: "banner-warn" }, "⚠ Verificación por correo pendiente de activar (ver compras/gas/LEEME.md)."));
+  const dias = Math.max(0, Math.ceil(((i.exp || 0) - Date.now()) / 86400000));
+  $("#usuario").textContent = `👤 ${i.nombre || ""} ${i.apellido || ""} · ${i.email || ""} · acceso ${dias} día(s)`;
+  actualizarConexion();
   selectTab(store.get("ts_tab") === "prov" ? "prov" : "todos");
   renderCartsSummary();
+  gas({ a: "perfil" }).then((p) => { if (p.ok) { state.perfil = p; aplicarPermisos(); } }).catch(() => {});
   cx("GET", "/cuenta").then((c) => {
-    $("#cuenta").textContent = `${c.cliente} · Cartimex nivel ${c.nivel_precio} · clave vence ${c.vence}`;
-  }).catch((err) => setMsg($("#searchMsg"), err.message, "error"));
+    $("#cuenta").textContent = `${c.cliente} · Cartimex nivel ${c.nivel_precio}`;
+  }).catch(() => {});
   cx("GET", "/direcciones").then((d) => {
     for (const dir of d.direcciones || []) {
       const o = el("option", { value: "envio:" + dir.id, "data-prov": "cartimex" }, `Envío a ${dir.nombre} – ${dir.ciudad} (${dir.transporte || ""})`);
@@ -441,18 +414,14 @@ function selectProv(prov) {
   $("#ordersCard").hidden = snap;
   $("#notaHint").hidden = snap;
   $("#tmEmailField").hidden = !snap;
-  $("#copyOrder").hidden = !snap;
-  $("#waOrder").hidden = !snap;
   $("#submitOrder").textContent = snap ? "Preparar correo de pedido" : "Subir orden a Cartimex";
   $("#tLabel").colSpan = snap ? 6 : 7;
   if (snap) {
     $("#tmEmailLabel").textContent = `Correo de su vendedor en ${nombre} (se recuerda en este equipo)`;
-    $("#tmEmailHint").textContent = `${nombre} aún no recibe pedidos desde este portal: el pedido se arma como correo o WhatsApp listo para enviar.`;
+    $("#tmEmailHint").textContent = `${nombre} aún no recibe pedidos desde este portal: el pedido se arma como correo (con copia a bodega y gerencia) o WhatsApp.`;
     $("#tmEmail").value = store.get(emailKey(prov)) || "";
-    $("#tmSetupHint").innerHTML = `Pegue la <b>${SNAP_CFG[prov].llave}</b> (${SNAP_CFG[prov].ayuda}). Se guarda cifrada con su clave de acceso, solo en este navegador, y sirve para descifrar el inventario.`;
-    $("#tmToken").placeholder = SNAP_CFG[prov].llave;
-    $("#tmSetupBtn").textContent = "Conectar " + nombre;
   }
+  aplicarPermisos();
   // opciones de entrega del proveedor (se conservan las direcciones de Cartimex)
   const sel = $("#entrega");
   [...sel.options].forEach((o) => { if (!o.dataset.prov) o.remove(); else o.hidden = o.dataset.prov !== prov; });
@@ -462,55 +431,39 @@ function selectProv(prov) {
   $("#results tbody").replaceChildren(); $("#results").hidden = true; $("#more").hidden = true;
   setMsg($("#searchMsg"), ""); setMsg($("#orderMsg"), "");
   loadCart(); renderCart();
-  if (snap) initSnap(); else { $("#tmSetup").hidden = true; $("#provInfo").textContent = "Precios y stock en vivo"; loadOrders(); }
-  if ($("#q").value.trim().length >= 2) search(1);
+  if (snap) initSnap(); else { $("#provInfo").textContent = "Precios y stock en vivo"; loadOrders(); }
+  if (!snap && $("#q").value.trim().length >= MIN_BUSQUEDA) search(1);
 }
 
 async function initSnap() {
-  const prov = state.prov, secret = state.creds[SNAP_CFG[prov].cred];
-  $("#tmSetup").hidden = !!secret; setMsg($("#tmMsg"), "");
-  $("#provInfo").textContent = secret ? "Cargando inventario…" : "";
-  if (!secret) { $("#tmToken").focus(); return; }
+  const prov = state.prov;
+  $("#provInfo").textContent = SNAP_CFG[prov].pendiente ? "" : "Cargando inventario…";
   try {
-    await snapLoad(prov, secret);
+    await snapLoad(prov);
     if (state.prov !== prov) return;
     $("#provInfo").textContent = snapInfo(prov);
-    if ($("#q").value.trim().length >= 2) search(1);
+    if ($("#q").value.trim().length >= MIN_BUSQUEDA) search(1);
   } catch (err) {
+    if (state.prov !== prov) return;
     $("#provInfo").textContent = "";
-    if (err.badToken) { state.creds[SNAP_CFG[prov].cred] = ""; saveVault(); $("#tmSetup").hidden = false; }
-    setMsg($("#tmSetup").hidden ? $("#searchMsg") : $("#tmMsg"), err.message, "error");
+    setMsg($("#searchMsg"), err.message, err.pendiente ? "" : "error");
   }
 }
-$("#tmSetup").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const prov = state.prov;
-  const secret = $("#tmToken").value.trim().replace(/^.*token=/, "");
-  setMsg($("#tmMsg"), `Abriendo inventario de ${SNAP_CFG[prov].nombre}…`);
-  try {
-    await snapLoad(prov, secret, true);
-    state.creds[SNAP_CFG[prov].cred] = secret; await saveVault(); $("#tmToken").value = "";
-    $("#tmSetup").hidden = true; setMsg($("#tmMsg"), "");
-    $("#provInfo").textContent = snapInfo(prov);
-    $("#q").focus();
-    if ($("#q").value.trim().length >= 2) search(1);
-  } catch (err) { setMsg($("#tmMsg"), err.message, "error"); }
-});
 $("#tmEmail").addEventListener("change", () => store.set(emailKey(state.prov), $("#tmEmail").value.trim()));
 
 /* ---------- búsqueda ---------- */
 $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); search(1); });
-$("#soloDisp").addEventListener("change", () => { if ($("#q").value.trim().length >= 2) search(1); });
+$("#soloDisp").addEventListener("change", () => { if ($("#q").value.trim().length >= MIN_BUSQUEDA) search(1); });
 $("#more").addEventListener("click", () => search(state.page + 1, true));
 
 async function search(page, append = false) {
   const q = $("#q").value.trim();
-  if (q.length < 2) return;
+  if (q.replace(/\s/g, "").length < MIN_BUSQUEDA) return setMsg($("#searchMsg"), `Escriba al menos ${MIN_BUSQUEDA} letras o números.`, "error");
   state.q = q; state.page = page;
   $("#more").hidden = true;
   if (isSnap()) {
     const prov = state.prov, nombre = cfg().nombre;
-    if (!SNAP[prov].items) { setMsg($("#searchMsg"), state.creds[cfg().cred] ? `Cargando inventario de ${nombre}…` : `Primero conecte ${nombre} con su llave.`, "error"); return; }
+    if (!SNAP[prov].items) { setMsg($("#searchMsg"), cfg().pendiente || `Cargando inventario de ${nombre}…`, cfg().pendiente ? "" : "error"); if (!cfg().pendiente) initSnap(); return; }
     if (page === 1) state.hits = snapSearch(prov, q, $("#soloDisp").checked);
     const slice = state.hits.slice((page - 1) * PAGE, page * PAGE);
     renderResults(slice, append);
@@ -686,9 +639,17 @@ async function refreshCart(verbose) {
   if (!state.cart.length) return { changed: [] };
   if (verbose) setMsg($("#orderMsg"), "Consultando precios y stock actuales…");
   let byCode;
-  if (isSnap()) {
+  if (state.prov === "tecnomega") { // precio y stock al momento, código por código
+    const d = await gas({ a: "tmsku", skus: state.cart.map((l) => l.codigo) });
+    if (!d.ok) throw new Error(d.error || "Tecnomega no respondió.");
+    byCode = {};
+    for (const l of state.cart) {
+      const v = d.items[l.codigo];
+      byCode[l.codigo] = v ? snapProducto("tecnomega", { c: l.codigo, n: l.nombre, sku: l.sku, pn: l.pn, l: l.categoria, m: l.marca, st: v.st, p: v.p }) : null;
+    }
+  } else if (isSnap()) {
     const prov = state.prov;
-    await snapLoad(prov, state.creds[cfg().cred], true);
+    await snapLoad(prov, true);
     $("#provInfo").textContent = snapInfo(prov);
     byCode = Object.fromEntries(SNAP[prov].items.map((p) => [p.codigo, p]));
   } else {
@@ -734,7 +695,7 @@ function orderText() {
   const lines = state.cart.map((l, i) =>
     `${i + 1}. ${l.cantidad} x ${l.codigo}${l.pn && alnum(l.pn) !== alnum(l.codigo) ? " (PN " + l.pn + ")" : ""} - ${l.nombre}\n   Precio ref. ${money(l.precio)}${l.desc_pct ? ` (regular ${money(l.precio_lista)}, -${l.desc_pct}%)` : ""} + IVA ${l.iva_pct}%${l.comentario ? "\n   Nota: " + l.comentario.trim() : ""}`);
   return [
-    `Pedido TECNOSMART · Ref. ${$("#ref").value.trim()}`,
+    `${esComprador() ? "Pedido" : "Cotización"} TECNOSMART · ${PROV_NOMBRE[state.prov]} · Ref. ${$("#ref").value.trim()}`,
     "",
     ...lines,
     "",
@@ -743,17 +704,18 @@ function orderText() {
     $("#comentario").value.trim() ? `Comentario: ${$("#comentario").value.trim()}` : null,
     "",
     state.ident ? `Solicitado por: ${state.ident.nombre} ${state.ident.apellido} (${state.ident.email})` : null,
-    "Por favor confirmar disponibilidad, precio y número de pedido. Gracias.",
+    esComprador() ? "Por favor confirmar disponibilidad, precio y número de pedido. Gracias." : "Precios referenciales sin IVA, sujetos a disponibilidad.",
   ].filter((x) => x !== null).join("\n");
 }
 
 $("#copyOrder").addEventListener("click", async () => {
+  if (!esComprador()) return;
   if (!(await validateOrder())) return;
   try { await navigator.clipboard.writeText(orderText()); setMsg($("#orderMsg"), "Pedido copiado. Péguelo en el correo o chat de su vendedor.", "ok"); }
   catch { setMsg($("#orderMsg"), "No se pudo copiar automáticamente.", "error"); }
 });
 $("#waOrder").addEventListener("click", async () => {
-  if (!(await validateOrder())) return;
+  if (esComprador() && !(await validateOrder())) return;
   window.open("https://wa.me/?text=" + encodeURIComponent(orderText()), "_blank", "noopener");
   logOrder({ medio: "whatsapp" });
 });
@@ -762,6 +724,7 @@ $("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (state.sending || !state.cart.length) return;
   if (!(await validateOrder())) return;
+  if (!esComprador()) return setMsg($("#orderMsg"), "Su usuario no está autorizado para enviar pedidos. Puede compartir por WhatsApp.", "error");
   if (isSnap()) return snapEmailOrder();
 
   const [tipo, dirId] = $("#entrega").value.split(":");
@@ -789,7 +752,8 @@ function snapEmailOrder() {
   const to = $("#tmEmail").value.trim();
   store.set(emailKey(state.prov), to);
   const subject = `Pedido TECNOSMART ${$("#ref").value.trim()}`;
-  const href = "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(orderText());
+  const href = "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?cc=" + COPIAS_PEDIDOS.join(",") +
+    "&subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(orderText());
   logOrder({ medio: "correo", para: to });
   window.location.href = href;
   const msg = $("#orderMsg");
@@ -900,12 +864,12 @@ function stockTxt(p) {
 
 $("#allForm").addEventListener("submit", (e) => { e.preventDefault(); searchAll(); });
 $("#sortAll").addEventListener("change", () => { if (state.all.length) renderAll(1); });
-$("#soloDispAll").addEventListener("change", () => { if ($("#qa").value.trim().replace(/\s/g, "").length >= 5) searchAll(); });
+$("#soloDispAll").addEventListener("change", () => { if ($("#qa").value.trim().replace(/\s/g, "").length >= MIN_BUSQUEDA) searchAll(); });
 $("#allMore").addEventListener("click", () => renderAll(state.allPage + 1, true));
 
 async function searchAll() {
   const q = $("#qa").value.trim();
-  if (q.replace(/\s/g, "").length < 5) return setMsg($("#allMsg"), "Escriba al menos 5 letras o números.", "error");
+  if (q.replace(/\s/g, "").length < MIN_BUSQUEDA) return setMsg($("#allMsg"), `Escriba al menos ${MIN_BUSQUEDA} letras o números.`, "error");
   const solo = $("#soloDispAll").checked;
   setMsg($("#allMsg"), "Buscando en todos los mayoristas…");
   $("#allResults").hidden = true; $("#allMore").hidden = true;
@@ -920,9 +884,8 @@ async function searchAll() {
       catch (err) { if (err.status === 404) { chip("cartimex", "0", "ok"); return []; } chip("cartimex", "error", "err"); return []; }
     })(),
     ...Object.keys(SNAP_CFG).map(async (pv) => {
-      const secret = state.creds[SNAP_CFG[pv].cred];
-      if (!secret) { chip(pv, "sin conectar", "err"); return []; }
-      try { await snapLoad(pv, secret); const r = snapSearch(pv, q, solo); chip(pv, String(r.length), "ok"); return r; }
+      if (SNAP_CFG[pv].pendiente) { chip(pv, "pendiente"); return []; }
+      try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, String(r.length), "ok"); return r; }
       catch { chip(pv, "error", "err"); return []; }
     }),
   ];

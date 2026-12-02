@@ -1,42 +1,47 @@
-# Verificación por correo · Compras Tecnosmart (Google Apps Script)
+# Servidor de Compras Tecnosmart (Google Apps Script)
 
-Activa el ingreso con nombre, apellido y código de 7 dígitos enviado al correo `@tecnosmart.com.ec`.
+Este script es el **único lugar donde viven las llaves de los proveedores**. Además:
+- verifica a cada usuario con un código de 7 dígitos a su correo `@tecnosmart.com.ec` (solo correos autorizados);
+- solo los **compradores** (erik, sebastian, miguel, jonathan, carlos) pueden subir pedidos;
+- avisa por correo a bodega y gerencia de cada pedido subido por API;
+- registra accesos y pedidos en la hoja «Accesos Compras Tecnosmart».
 
-## Publicar (una sola vez, ~5 minutos)
-1. Entre a https://script.google.com → **Nuevo proyecto**. Nómbrelo «Compras Tecnosmart – Verificación».
-2. Borre el contenido y pegue todo `Code.gs`. Guarde.
-3. Elija la función **`probar`** y pulse **Ejecutar**. Autorice los permisos (enviar correo y crear hoja).
-   Debe llegarle un correo de prueba y se crea la hoja «Accesos Compras Tecnosmart» en su Drive.
-4. **Implementar ▸ Nueva implementación ▸ Aplicación web**
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier usuario**
-5. Copie la URL que termina en `/exec` y péguela en `compras/auth-config.json`:
-   `{"url": "https://script.google.com/macros/s/…/exec"}` (o envíesela a Claude para que la suba).
+## Publicar (una sola vez, ~10 minutos)
+1. Entre a https://script.google.com con la cuenta de Google que enviará los correos → **Nuevo proyecto**
+   («Compras Tecnosmart – Servidor»). Borre el contenido, pegue todo `Code.gs` y guarde.
+2. **Configuración del proyecto (⚙) ▸ Propiedades del script ▸ Agregar** (las llaves van SOLO aquí):
+   | Propiedad | Valor |
+   |---|---|
+   | `CARTIMEX_KEY` | API key de Cartimex (`ck_…`) |
+   | `TECNOMEGA_TOKEN` | token de Tecnomega (lo que va después de `token=`) |
+   | `IDC_TOKEN` | token de IDC (`stock_precio_…`) |
+   | `REMITENTE` | (opcional) `compras@tecnosmart.com.ec`, ver más abajo |
+3. En el editor elija la función **`probar`** ▸ **Ejecutar** y autorice los permisos.
+   Le llega un correo con el estado de cada llave (Cartimex 200, Tecnomega e IDC con su número de productos).
+4. **Implementar ▸ Nueva implementación ▸ Aplicación web** — Ejecutar como: **Yo** · Acceso: **Cualquier usuario**.
+5. Copie la URL que termina en `/exec` y envíesela a Claude (o péguela en `compras/auth-config.json`).
 
-Desde ese momento, ningún equipo puede usar el portal sin verificar su correo.
+Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ Versión: Nueva** (la URL no cambia).
 
-## Reglas
-- Solo correos `@tecnosmart.com.ec`.
-- Código de 7 dígitos, vence en 4 minutos, máximo 5 intentos.
-- Máximo 3 envíos por correo cada 4 horas.
-- El acceso dura 90 días por equipo (configurable en `DIAS_SESION`).
-- **Revocar todos los accesos:** Configuración del proyecto ▸ Propiedades del script ▸ borre `SECRET`.
+## Usuarios y permisos (al inicio de `Code.gs`)
+- `AUTORIZADOS`: quién puede entrar. `COMPRADORES`: quién puede enviar pedidos. `COPIAS_PEDIDOS`: copias de cada pedido.
+- Quitar a alguien: bórrelo de la lista e implemente una nueva versión → pierde el acceso de inmediato.
+- `DIAS_SESION = 3`: el acceso de cada equipo dura 3 días; después pide un código nuevo.
+- Revocar a TODOS: Propiedades del script ▸ borre `SECRET`.
 
 ## Que los códigos salgan desde un correo @tecnosmart.com.ec (Zoho)
-Google Apps Script no puede usar SMTP directamente. La forma segura es que **Gmail** envíe "como" su correo de Zoho;
-la contraseña SMTP queda guardada en la configuración de Gmail (cifrada por Google), **nunca en el código ni en GitHub**.
+Apps Script no usa SMTP directamente. Gmail envía «como» su correo de Zoho y la contraseña SMTP queda guardada en
+Gmail (cifrada por Google): **nunca en el código, en GitHub ni en un chat**.
 
-1. En **Zoho Mail**: cree (o use) el buzón remitente, por ejemplo `compras@tecnosmart.com.ec`.
-   Si tiene activada la verificación en dos pasos, genere una **contraseña de aplicación**:
-   Zoho ▸ Mi cuenta ▸ Seguridad ▸ Contraseñas específicas de aplicación ▸ "Gmail SMTP".
-2. En la **misma cuenta de Google que publica el script**, abra Gmail ▸ ⚙ Ver todos los ajustes ▸ **Cuentas** ▸
-   "Enviar correo como" ▸ **Añadir otra dirección de correo**:
-   - Nombre: `Compras Tecnosmart` · Correo: `compras@tecnosmart.com.ec` · desmarque "Tratar como alias" si prefiere.
-   - Servidor SMTP: `smtp.zoho.com` (o `smtppro.zoho.com` si su dominio está en Zoho Workplace de pago)
-   - Puerto: **465** con **SSL** (o 587 con TLS) · Usuario: `compras@tecnosmart.com.ec` · Contraseña: la de aplicación del paso 1.
-   - Gmail envía un código de confirmación a ese buzón de Zoho: ábralo y confírmelo.
-3. En el editor del script: **Configuración del proyecto ▸ Propiedades del script ▸ Agregar**:
-   `REMITENTE` = `compras@tecnosmart.com.ec`
-4. Ejecute `probar` otra vez: el correo de prueba debe llegar desde `compras@tecnosmart.com.ec`.
+1. **Zoho Mail**: use el buzón remitente (ej. `compras@tecnosmart.com.ec`). Con verificación en dos pasos, genere una
+   **contraseña de aplicación**: Zoho ▸ Mi cuenta ▸ Seguridad ▸ Contraseñas específicas de aplicación.
+2. **Gmail** (la misma cuenta que publica el script) ▸ ⚙ Ver todos los ajustes ▸ **Cuentas** ▸ «Enviar correo como» ▸
+   **Añadir otra dirección**: SMTP `smtp.zoho.com` (o `smtppro.zoho.com` en Zoho Workplace de pago), puerto **465 SSL**,
+   usuario = el buzón, contraseña = la de aplicación. Confirme con el código que Gmail envía a ese buzón.
+3. En Propiedades del script agregue `REMITENTE` = `compras@tecnosmart.com.ec` y ejecute `probar` otra vez.
 
-Si `REMITENTE` no está o el alias no está confirmado en Gmail, los códigos salen desde la cuenta de Google (funciona igual).
+Sin `REMITENTE` (o si el alias no está confirmado en Gmail) los correos salen desde la cuenta de Google.
+
+## Límites de Google (cuenta gratuita)
+~100 correos/día (los códigos), 20.000 consultas externas/día y 30 usuarios simultáneos: suficiente para 15 usuarios.
+Tecnomega e IDC se guardan 5 minutos en caché para no repetir descargas.
