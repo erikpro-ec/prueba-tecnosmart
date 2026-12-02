@@ -279,6 +279,25 @@
   </form>
 </dialog>
 
+<dialog id="llaves">
+  <form method="dialog" class="dialog" id="llavesForm" autocomplete="off">
+    <h2>🔑 Llaves de proveedores</h2>
+    <p class="hint">Modo temporal sin servidor. Se guardan <b>cifradas con la clave de este equipo</b>, solo en este navegador.
+      Al publicar el servidor de Compras ya no se usan.</p>
+    <label for="lkCx">API key de Cartimex (empieza con <code>ck_</code>)</label>
+    <input id="lkCx" type="password" spellcheck="false">
+    <label for="lkTm">Token de Tecnomega (o el enlace completo con <code>token=</code>)</label>
+    <input id="lkTm" type="password" spellcheck="false">
+    <label for="lkIdc">Token de IDC (empieza con <code>stock_precio_</code>)</label>
+    <input id="lkIdc" type="password" spellcheck="false">
+    <p id="lkMsg" class="msg"></p>
+    <div class="actions right">
+      <button value="cancel" class="btn ghost" formnovalidate>Cancelar</button>
+      <button value="ok" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="app.js"></script>
 <script src="install.js"></script>
 </body>

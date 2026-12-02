@@ -1,0 +1,40 @@
+name: Copia cifrada de Tecnomega (modo sin servidor)
+
+# Solo se usa mientras el servidor de Compras (Apps Script) no esté publicado.
+# Requiere el secreto TECNOMEGA_TOKEN; sin él, no hace nada.
+on:
+  schedule:
+    - cron: "7,37 11-23 * * *"   # cada 30 min, 06:00–18:59 hora Ecuador
+    - cron: "7 0-10 * * *"       # cada hora en la noche
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tecnomega-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Descargar y cifrar inventario
+        env:
+          TECNOMEGA_TOKEN: ${{ secrets.TECNOMEGA_TOKEN }}
+        run: |
+          if [ -z "$TECNOMEGA_TOKEN" ]; then echo "Falta el secreto TECNOMEGA_TOKEN; se omite"; exit 0; fi
+          node scripts/tecnomega-sync.mjs
+      - name: Guardar si cambió
+        run: |
+          if git diff --quiet -- compras/data; then echo "Sin cambios"; exit 0; fi
+          git config user.name "tecnomega-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add compras/data
+          git commit -m "Tecnomega: copia actualizada"
+          git push

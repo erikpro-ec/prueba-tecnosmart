@@ -19,6 +19,12 @@ const NOTA_MAX = 200;
 const MIN_BUSQUEDA = 3;
 const INACTIVIDAD_MS = 60 * 60 * 1000; // bloqueo tras 1 hora sin uso
 const COPIAS_PEDIDOS = ["bodega@tecnosmart.com.ec", "erik@tecnosmart.com.ec"];
+// Mismas listas que el servidor (compras/gas/Code.gs). En modo sin servidor se aplican solo en la app.
+const AUTORIZADOS = ["angie", "sebastian", "asesor3", "asesor1", "carlos", "guillermo", "erik", "hmendoza", "jzurita",
+  "jcruz", "contador", "jonathan", "miguel", "daniel", "ronny"];
+const COMPRADORES = ["erik", "sebastian", "miguel", "jonathan", "carlos"];
+const usuarioDe = (email) => String(email || "").toLowerCase().replace(/@tecnosmart\.com\.ec$/, "");
+const RAW = "https://raw.githubusercontent.com/erikpro-ec/prueba-tecnosmart/main/compras/";
 // Todos los proveedores entregan precios SIN IVA. Cartimex e IDC informan el % de IVA de cada producto;
 // para Tecnomega e Intcomex se aplica 15 %, salvo los productos con IVA 0 % (generadores, paneles solares, baterías de litio…).
 const SNAP_IVA = 15;
@@ -28,7 +34,7 @@ const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => "$" + (Number(n) || 0).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const state = { prov: "cartimex", tab: "todos", q: "", page: 1, cart: [], ident: null, perfil: null, sending: false, hits: [], all: [], allPage: 1 };
+const state = { prov: "cartimex", tab: "todos", q: "", page: 1, cart: [], ident: null, perfil: null, local: {}, sending: false, hits: [], all: [], allPage: 1 };
 const AUTH = { url: "", cargado: false }; // servidor (compras/auth-config.json)
 const EMAIL_RX = /^[a-z0-9._%+-]+@tecnosmart\.com\.ec$/;
 const SNAP = Object.fromEntries(Object.keys(SNAP_CFG).map((k) => [k, { items: null, actualizado: null, ambiente: null, loading: null }]));
@@ -73,7 +79,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 
 /* ---------- servidor (Google Apps Script) ---------- */
 async function gas(body) {
-  if (!AUTH.url) throw Object.assign(new Error("El servidor de Compras aún no está configurado."), { status: 503 });
+  if (!AUTH.url) return localCall(body);
   if (!navigator.onLine) throw Object.assign(new Error("Sin conexión a internet: solo puede ver los pedidos armados."), { status: 0 });
   let r;
   try { r = await fetch(AUTH.url, { method: "POST", body: JSON.stringify({ ...body, t: state.ident && state.ident.token }) }); } // text/plain: sin preflight
@@ -82,6 +88,54 @@ async function gas(body) {
   try { d = await r.json(); } catch { throw Object.assign(new Error("Respuesta inválida del servidor de Compras."), { status: 502 }); }
   if (d && d.auth === false) { expireIdent(); throw Object.assign(new Error(d.error || "Su acceso venció."), { status: 401 }); }
   return d;
+}
+
+/* ---------- MODO SIN SERVIDOR (temporal): mientras no se publique el Apps Script ----------
+ * Cartimex e IDC permiten llamadas desde este sitio; Tecnomega se lee de su copia cifrada (data/);
+ * XPC necesita el servidor (su API es HTTP sin cifrar). Las llaves se guardan cifradas en la bóveda del equipo. */
+async function localCall(b) {
+  if (!navigator.onLine) throw Object.assign(new Error("Sin conexión a internet: solo puede ver los pedidos armados."), { status: 0 });
+  const L = state.local || {};
+  const falta = (n) => ({ ok: false, status: 401, error: `Falta ${n}. Use el botón 🔑 Llaves de proveedores.` });
+  if (b.a === "perfil") return { ok: true, comprador: COMPRADORES.includes(usuarioDe(state.ident && state.ident.email)) };
+  if (b.a === "cx") {
+    if (!L.cx) return falta("la API key de Cartimex");
+    const url = new URL("https://www.cartimex.com/api/v1" + b.path);
+    for (const [k, v] of Object.entries(b.params || {})) url.searchParams.set(k, v);
+    if (b.method === "POST" && b.path === "/ordenes" && !COMPRADORES.includes(usuarioDe(state.ident && state.ident.email)))
+      return { ok: false, status: 403, error: "Su usuario no está autorizado para subir pedidos." };
+    let r;
+    try { r = await fetch(url, { method: b.method, cache: "no-store", referrerPolicy: "no-referrer", headers: { "X-API-Key": L.cx, ...(b.body ? { "Content-Type": "application/json" } : {}) }, body: b.body ? JSON.stringify(b.body) : undefined }); }
+    catch { throw Object.assign(new Error("No se pudo conectar con Cartimex. Revise su internet."), { status: 0 }); }
+    let data = {}; try { data = await r.json(); } catch { /* sin cuerpo */ }
+    return { ok: r.ok, status: r.status, data };
+  }
+  if (b.a === "idc") {
+    if (!L.idc) return falta("el token de IDC");
+    const r = await fetch("https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000", { headers: { Authorization: L.idc }, cache: "no-store", referrerPolicy: "no-referrer" });
+    if (!r.ok) return { ok: false, error: r.status === 403 || r.status === 401 ? "IDC rechazó el token. Revíselo en 🔑 Llaves." : "IDC respondió " + r.status };
+    return { ok: true, items: await r.json() };
+  }
+  if (b.a === "tm") {
+    if (!L.tm) return falta("el token de Tecnomega");
+    let file = null;
+    for (const u of [RAW + "data/tecnomega.enc.json", "data/tecnomega.enc.json"]) {
+      try { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { file = await r.json(); break; } } catch { /* siguiente */ }
+    }
+    if (!file) return { ok: false, error: "No se pudo descargar la copia de Tecnomega." };
+    try { return { ok: true, items: await decryptCopia(file, L.tm), actualizado: file.actualizado }; }
+    catch { return { ok: false, error: "El token de Tecnomega no abre su copia. Revíselo en 🔑 Llaves." }; }
+  }
+  if (b.a === "xpc") return { ok: false, error: "XPC necesita el servidor de Compras (su API usa HTTP sin cifrar). Se activará al publicarlo." };
+  return { ok: false, error: "Esta función necesita el servidor de Compras." };
+}
+async function decryptCopia(file, secret) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(file.salt), iterations: file.iter },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  let plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(file.iv) }, key, b64(file.data));
+  if (file.gzip) plain = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(plain));
 }
 
 /* ---------- Cartimex (vía servidor) ---------- */
@@ -136,7 +190,7 @@ async function snapLoad(prov, force = false) {
     if (!d.ok) throw new Error(d.error || `${c.nombre} no respondió. Intente más tarde.`);
     const rows = d.items || [];
     S.items = (prov === "idc" ? rows.map(idcFila) : rows).map((x) => snapProducto(prov, x)).filter((p) => p.precio > 0);
-    S.actualizado = new Date().toISOString(); S.ambiente = c.pruebas ? "pruebas" : "vivo";
+    S.actualizado = d.actualizado || new Date().toISOString(); S.ambiente = c.pruebas ? "pruebas" : d.actualizado ? "copia" : "vivo";
     return S.items;
   })();
   try { return await S.loading; } finally { S.loading = null; }
@@ -189,7 +243,7 @@ async function saveVault() {
   const v = readVault();
   if (!vaultKey || !v) return;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ ident: state.ident })));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ ident: state.ident, local: state.local })));
   store.set(K_VAULT, JSON.stringify({ v: 2, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
 }
 async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
@@ -201,11 +255,11 @@ async function resumeSession() {
   if (inactivo()) { store.del(K_SESS, sessionStorage); return false; }
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
-    state.ident = (await openVault(v, vaultKey)).ident || null;
+    const dv = await openVault(v, vaultKey); state.ident = dv.ident || null; state.local = dv.local || {};
     return true;
   } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
 }
-function lock() { vaultKey = null; state.ident = null; state.perfil = null; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
+function lock() { vaultKey = null; state.ident = null; state.perfil = null; state.local = {}; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
 
 /* Bloqueo por inactividad (1 hora) */
 function marcarActividad() { store.set(K_ACT, String(Date.now())); }
@@ -234,7 +288,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       const key = await deriveVaultKey(pw, v.salt);
       const d = await openVault(v, key).catch(() => null);
       if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-      vaultKey = key; state.ident = d.ident || null;
+      vaultKey = key; state.ident = d.ident || null; state.local = d.local || {};
     } else {
       if (pw.length < 6) return setMsg($("#loginMsg"), "Use una clave de al menos 6 caracteres.", "error");
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
@@ -272,6 +326,7 @@ async function loadAuthConfig() {
 }
 function identOk() {
   const i = state.ident;
+  if (i && AUTH.url && i.local) return false; // al publicarse el servidor, se exige el código por correo
   return !!(i && i.nombre && i.apellido && EMAIL_RX.test(i.email || "") && i.token && i.exp > Date.now());
 }
 function expireIdent() {
@@ -291,8 +346,9 @@ function prepIdentity() {
   const i = state.ident || {};
   $("#idNombre").value = i.nombre || ""; $("#idApellido").value = i.apellido || ""; $("#idEmail").value = i.email || "";
   $("#codeBox").hidden = true;
-  setMsg($("#idMsg"), AUTH.url ? "" : "El servidor de Compras aún no está configurado. Avise a gerencia.", AUTH.url ? "" : "error");
-  $("#idSend").disabled = !AUTH.url;
+  setMsg($("#idMsg"), AUTH.url ? "" : "Modo sin servidor: por ahora se registra su nombre y correo sin código. La verificación por correo se activará al publicar el servidor.");
+  $("#idSend").disabled = false;
+  $("#idSend").textContent = AUTH.url ? "Enviar código" : "Continuar";
 }
 function startTimer(seg) {
   clearInterval(idTimer);
@@ -315,6 +371,11 @@ function identInput() {
 async function sendCode() {
   let d;
   try { d = identInput(); } catch (err) { return setMsg($("#idMsg"), err.message, "error"); }
+  if (!AUTH.url) { // modo sin servidor: solo correos autorizados, sin código; acceso de 3 días
+    if (!AUTORIZADOS.includes(usuarioDe(d.email))) return setMsg($("#idMsg"), "Este correo no está autorizado para Compras Tecnosmart. Pida acceso a gerencia.", "error");
+    state.ident = { ...d, token: "local", exp: Date.now() + 3 * 86400000, local: true, comprador: COMPRADORES.includes(usuarioDe(d.email)) };
+    await saveVault(); return next();
+  }
   $("#idSend").disabled = true; $("#idResend").disabled = true;
   setMsg($("#idMsg"), "Enviando código a " + d.email + "…");
   try {
@@ -326,7 +387,7 @@ async function sendCode() {
     $("#idResend").disabled = !r.restantes;
     setMsg($("#idMsg"), "Código enviado. Revise su correo (también la carpeta de spam).", "ok");
   } catch (err) { setMsg($("#idMsg"), err.message, "error"); }
-  finally { $("#idSend").disabled = !AUTH.url; if (!/Sin reenv/.test($("#idResend").textContent)) $("#idResend").disabled = false; }
+  finally { $("#idSend").disabled = false; if (!/Sin reenv/.test($("#idResend").textContent)) $("#idResend").disabled = false; }
 }
 $("#identForm").addEventListener("submit", (e) => { e.preventDefault(); sendCode(); });
 $("#idResend").addEventListener("click", sendCode);
@@ -374,6 +435,16 @@ function boot() {
   const dias = Math.max(0, Math.ceil(((i.exp || 0) - Date.now()) / 86400000));
   $("#usuario").textContent = `👤 ${i.nombre || ""} ${i.apellido || ""} · ${i.email || ""} · acceso ${dias} día(s)`;
   actualizarConexion();
+  if (!AUTH.url) {
+    if (!document.getElementById("localBanner")) {
+      const btn = el("button", { class: "btn sm", type: "button" }, "🔑 Llaves de proveedores");
+      btn.addEventListener("click", abrirLlaves);
+      document.querySelector(".toolbar").after(el("p", { id: "localBanner", class: "banner-warn" },
+        "⚠ Modo sin servidor: sin verificación por correo; Cartimex, Tecnomega (copia) e IDC usan las llaves guardadas en este equipo. XPC se activa al publicar el servidor. ", btn));
+    }
+    const L = state.local || {};
+    if (!L.cx && !L.tm && !L.idc) setTimeout(abrirLlaves, 300);
+  }
   selectTab(store.get("ts_tab") === "prov" ? "prov" : "todos");
   renderCartsSummary();
   gas({ a: "perfil" }).then((p) => { if (p.ok) { state.perfil = p; aplicarPermisos(); } }).catch(() => {});
@@ -381,6 +452,7 @@ function boot() {
     $("#cuenta").textContent = `${c.cliente} · Cartimex nivel ${c.nivel_precio}`;
   }).catch(() => {});
   cx("GET", "/direcciones").then((d) => {
+    [...$("#entrega").options].filter((o) => o.dataset.prov === "cartimex").forEach((o) => o.remove());
     for (const dir of d.direcciones || []) {
       const o = el("option", { value: "envio:" + dir.id, "data-prov": "cartimex" }, `Envío a ${dir.nombre} – ${dir.ciudad} (${dir.transporte || ""})`);
       o.hidden = state.prov !== "cartimex";
@@ -643,7 +715,7 @@ async function refreshCart(verbose) {
   if (!state.cart.length) return { changed: [] };
   if (verbose) setMsg($("#orderMsg"), "Consultando precios y stock actuales…");
   let byCode;
-  if (state.prov === "tecnomega") { // precio y stock al momento, código por código
+  if (state.prov === "tecnomega" && AUTH.url) { // precio y stock al momento, código por código
     const d = await gas({ a: "tmsku", skus: state.cart.map((l) => l.codigo) });
     if (!d.ok) throw new Error(d.error || "Tecnomega no respondió.");
     byCode = {};
@@ -889,8 +961,9 @@ async function searchAll() {
     })(),
     ...Object.keys(SNAP_CFG).map(async (pv) => {
       if (SNAP_CFG[pv].pendiente) { chip(pv, "pendiente"); return []; }
+      if (pv === "xpc" && !AUTH.url) { chip(pv, "requiere servidor"); return []; }
       try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, r.length + (SNAP_CFG[pv].pruebas ? " (pruebas)" : ""), "ok"); return r; }
-      catch { chip(pv, "error", "err"); return []; }
+      catch (err) { chip(pv, /^Falta /.test(err.message) ? "falta llave 🔑" : "error", "err"); return []; }
     }),
   ];
   const res = await Promise.all(tareas);
@@ -980,3 +1053,21 @@ function toast(t) {
 }
 
 next();
+
+/* ---------- llaves del modo sin servidor ---------- */
+function abrirLlaves() {
+  const L = state.local || {};
+  $("#lkCx").value = L.cx || ""; $("#lkTm").value = L.tm || ""; $("#lkIdc").value = L.idc || "";
+  setMsg($("#lkMsg"), "");
+  $("#llaves").showModal();
+}
+$("#llavesForm").addEventListener("submit", async (e) => {
+  if (e.submitter && e.submitter.value === "cancel") return;
+  e.preventDefault();
+  state.local = { cx: $("#lkCx").value.trim(), tm: $("#lkTm").value.trim().replace(/^.*token=/, ""), idc: $("#lkIdc").value.trim() };
+  await saveVault();
+  for (const k in SNAP) SNAP[k].items = null;
+  $("#llaves").close();
+  toast("Llaves guardadas (cifradas) en este equipo");
+  booted = false; boot();
+});
