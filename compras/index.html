@@ -6,7 +6,14 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>Compras a proveedores · Tecnosmart</title>
-  <link rel="icon" href="cartimex-logo.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b3d91">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TS Compras">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,6 +27,7 @@
         <div class="brand-sub">Compras a proveedores · uso interno</div>
       </div>
     </div>
+    <button id="installBtn" class="btn install-btn" type="button" hidden>📲 Instalar app</button>
     <div class="supplier">
       <span class="supplier-label">Proveedor</span>
       <span class="logo-pill" id="supplierPill"><img src="cartimex-logo.png" alt="Cartimex" class="cx-logo"></span>
@@ -208,6 +216,20 @@
   </form>
 </dialog>
 
+<dialog id="iosHelp">
+  <form method="dialog" class="dialog">
+    <h2>Instalar en iPhone o iPad</h2>
+    <ol class="ios-steps">
+      <li>Abra este enlace en <b>Safari</b> (o Chrome en iOS 16.4 o superior).</li>
+      <li>Toque el botón <b>Compartir</b> <span aria-hidden="true">⬆️</span> (abajo en iPhone, arriba en iPad).</li>
+      <li>Elija <b>“Agregar a pantalla de inicio”</b> y luego <b>Agregar</b>.</li>
+    </ol>
+    <p class="hint">Aparecerá el ícono <b>TS Compras</b> y se abrirá como una app, sin barra del navegador.</p>
+    <div class="actions right"><button value="ok" class="btn primary">Entendido</button></div>
+  </form>
+</dialog>
+
 <script src="app.js"></script>
+<script src="install.js"></script>
 </body>
 </html>

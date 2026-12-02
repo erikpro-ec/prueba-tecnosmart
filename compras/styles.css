@@ -186,3 +186,10 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .95em; }
 .stock-txt { font-weight: 600; }
 .stock-low { color: var(--warn); }
 body.prov-snap .col-uio { display: none; }
+
+/* ---------- app instalable ---------- */
+.brandbar-inner { flex-wrap: wrap; }
+.install-btn { background: #fff; color: #0b3d91; border-color: #fff; font-weight: 700; margin-left: auto; }
+.install-btn:hover { background: #e8f0ff; }
+.ios-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+@media (display-mode: standalone) { .brandbar { padding-top: env(safe-area-inset-top); } }

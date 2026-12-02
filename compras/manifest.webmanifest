@@ -1,0 +1,19 @@
+{
+  "name": "Tecnosmart · Compras a proveedores",
+  "short_name": "TS Compras",
+  "description": "Consulta de precios y stock de Cartimex, Tecnomega, Intcomex e IDC, y armado de pedidos. Uso interno de Tecnosmart.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0b3d91",
+  "lang": "es-EC",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

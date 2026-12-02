@@ -167,10 +167,11 @@ async function liveLoad(prov, secret) {
   S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
   return S.items;
 }
-function snapSearch(prov, q) {
+function snapSearch(prov, q, soloStock = true) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const qa = alnum(q);
-  const hits = SNAP[prov].items.filter((p) => words.every((w) => p._h.includes(w) || (alnum(w).length >= 3 && p._a.includes(alnum(w)))));
+  // "Solo con stock": descarta los que el proveedor informa en 0 (Tecnomega solo informa rangos y no lista agotados)
+  const hits = SNAP[prov].items.filter((p) => (!soloStock || p.stock_n == null || p.stock_n > 0) && words.every((w) => p._h.includes(w) || (alnum(w).length >= 3 && p._a.includes(alnum(w)))));
   const exact = (p) => (alnum(p.pn) === qa || alnum(p.codigo) === qa || alnum(p.sku) === qa ? 0 : 1);
   return hits.sort((a, b) => exact(a) - exact(b) || (b.stock_n ?? 0) - (a.stock_n ?? 0) || a.nombre.localeCompare(b.nombre));
 }
@@ -323,7 +324,6 @@ function selectProv(prov) {
     : el("span", { class: "word-" + prov + " sm" }, nombre.toUpperCase()));
   document.querySelector("#results .col-gye").textContent = snap ? "Stock" : "GYE";
   document.querySelector("#cart .col-gye").textContent = snap ? "Stock" : "GYE";
-  $("#soloDispWrap").hidden = snap;
   $("#ordersCard").hidden = snap;
   $("#notaHint").hidden = snap;
   $("#tmEmailField").hidden = !snap;
@@ -386,6 +386,7 @@ $("#tmEmail").addEventListener("change", () => store.set(emailKey(state.prov), $
 
 /* ---------- búsqueda ---------- */
 $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); search(1); });
+$("#soloDisp").addEventListener("change", () => { if ($("#q").value.trim().length >= 2) search(1); });
 $("#more").addEventListener("click", () => search(state.page + 1, true));
 
 async function search(page, append = false) {
@@ -396,7 +397,7 @@ async function search(page, append = false) {
   if (isSnap()) {
     const prov = state.prov, nombre = cfg().nombre;
     if (!SNAP[prov].items) { setMsg($("#searchMsg"), state.creds[cfg().cred] ? `Cargando inventario de ${nombre}…` : `Primero conecte ${nombre} con su llave.`, "error"); return; }
-    if (page === 1) state.hits = snapSearch(prov, q);
+    if (page === 1) state.hits = snapSearch(prov, q, $("#soloDisp").checked);
     const slice = state.hits.slice((page - 1) * PAGE, page * PAGE);
     renderResults(slice, append);
     const shown = $("#results tbody").children.length;
