@@ -1,7 +1,7 @@
 /* Service worker de Compras Tecnosmart: permite instalar la app y abrirla rápido.
  * Solo guarda en caché la interfaz (HTML, CSS, JS, íconos). Nunca guarda respuestas de las APIs
  * de proveedores; los inventarios cifrados se piden siempre a la red (con copia de respaldo si no hay internet). */
-const VERSION = "ts-compras-v7";
+const VERSION = "ts-compras-v8";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "cartimex-logo.png", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "logo-tecnosmart.png", "install.js", "auth-config.json"];
 
