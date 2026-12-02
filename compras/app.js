@@ -164,7 +164,8 @@ async function liveLoad(prov, secret) {
   S.items = rows.map((x) => snapProducto(prov, {
     c: String(x.codigo), n: String(x.nombre || ""), l: x.categoria || "", st: Number(x.stock_total) || 0,
     p: Number(x.pvp4_neto) || 0, pi: Number(x.pvp4_con_iva) || 0,
-    iva: x.pvp4_neto > 0 ? Math.round((x.pvp4_con_iva / x.pvp4_neto - 1) * 100) : 15,
+    // En Ecuador el IVA es 15 % o 0 %: el redondeo de precios bajos da cocientes como 1,14 o 1,16
+    iva: x.pvp4_neto > 0 && x.pvp4_con_iva / x.pvp4_neto < 1.07 ? 0 : 15,
   })).filter((p) => p.precio > 0);
   S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
   return S.items;
