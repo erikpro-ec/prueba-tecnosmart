@@ -28,7 +28,9 @@ const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => "$" + (Number(n) || 0).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const state = { prov: "cartimex", q: "", page: 1, cart: [], key: "", creds: {}, sending: false, hits: [] };
+const state = { prov: "cartimex", tab: "todos", q: "", page: 1, cart: [], key: "", creds: {}, ident: null, sending: false, hits: [], all: [], allPage: 1 };
+const AUTH = { url: "", cargado: false }; // servicio de verificación por correo (compras/auth-config.json)
+const EMAIL_RX = /^[a-z0-9._%+-]+@tecnosmart\.com\.ec$/;
 const SNAP = Object.fromEntries(Object.keys(SNAP_CFG).map((k) => [k, { items: null, actualizado: null, ambiente: null, loading: null }]));
 
 /* ---------- almacenamiento seguro ante bloqueos ---------- */
@@ -205,7 +207,7 @@ async function saveVault() {
   const v = readVault();
   if (!vaultKey || !v) return;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, ...state.creds })));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, enc.encode(JSON.stringify({ cx: state.key, ...state.creds, ident: state.ident })));
   store.set(K_VAULT, JSON.stringify({ v: 1, salt: v.salt, iv: toB64(iv), data: toB64(data) }));
 }
 async function rememberSession() { // la llave derivada vive solo en esta pestaña (se borra al cerrarla)
@@ -217,13 +219,13 @@ async function resumeSession() {
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
     const d = await openVault(v, vaultKey);
-    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" };
+    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" }; state.ident = d.ident || null;
     return true;
   } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
 }
-function lock() { vaultKey = null; state.key = ""; state.creds = {}; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
+function lock() { vaultKey = null; state.key = ""; state.creds = {}; state.ident = null; for (const k in SNAP) SNAP[k].items = null; store.del(K_SESS, sessionStorage); }
 
-function show(id) { for (const s of ["#login", "#keySetup", "#app"]) $(s).hidden = s !== id; }
+function show(id) { for (const s of ["#login", "#identity", "#keySetup", "#app"]) $(s).hidden = s !== id; }
 function prepLogin() {
   const first = !readVault();
   $("#loginTitle").textContent = first ? "Crear clave de acceso" : "Acceso";
@@ -242,7 +244,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       const key = await deriveVaultKey(pw, v.salt);
       const d = await openVault(v, key).catch(() => null);
       if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" };
+      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" }; state.ident = d.ident || null;
     } else {
       if (pw.length < 5) return setMsg($("#loginMsg"), "Use una clave de al menos 5 caracteres (recomendado 8 o más).", "error");
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
@@ -279,14 +281,111 @@ $("#logout").addEventListener("click", () => { lock(); booted = false; show("#lo
 
 async function next() {
   if (!vaultKey && !(await resumeSession())) { show("#login"); prepLogin(); return; }
+  await loadAuthConfig();
+  if (!identOk()) { prepIdentity(); return show("#identity"); }
   if (!state.key) return show("#keySetup");
   show("#app"); boot();
+  checkIdentOnline();
+}
+
+/* ---------- identificación por correo @tecnosmart.com.ec ---------- */
+async function loadAuthConfig() {
+  if (AUTH.cargado) return;
+  try { const r = await fetch("auth-config.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) AUTH.url = ((await r.json()).url || "").trim(); } catch { /* sin config */ }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(AUTH.url)) AUTH.url = "";
+  AUTH.cargado = true;
+}
+function identOk() {
+  const i = state.ident;
+  if (!i || !i.nombre || !i.apellido || !EMAIL_RX.test(i.email || "")) return false;
+  if (!AUTH.url) return true; // verificación aún no publicada: modo provisional (se avisa en pantalla)
+  return !!(i.token && i.exp > Date.now());
+}
+async function authCall(body) {
+  let r;
+  try { r = await fetch(AUTH.url, { method: "POST", body: JSON.stringify(body) }); } // text/plain: sin preflight CORS
+  catch { throw new Error("No se pudo conectar con el servicio de verificación. Revise su internet."); }
+  return r.json();
+}
+let idTimer = null;
+function prepIdentity() {
+  const i = state.ident || {};
+  $("#idNombre").value = i.nombre || ""; $("#idApellido").value = i.apellido || ""; $("#idEmail").value = i.email || "";
+  $("#codeBox").hidden = true; setMsg($("#idMsg"), AUTH.url ? "" : "La verificación por correo aún no está activada por el administrador: por ahora solo se registra su nombre y correo.");
+  $("#idSend").textContent = AUTH.url ? "Enviar código" : "Continuar";
+}
+function startTimer(seg) {
+  clearInterval(idTimer);
+  const fin = Date.now() + seg * 1000;
+  const tick = () => {
+    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+    $("#idTimer").textContent = s ? `El código vence en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "El código venció: solicite uno nuevo.";
+    $("#idVerify").disabled = !s;
+    if (!s) clearInterval(idTimer);
+  };
+  tick(); idTimer = setInterval(tick, 1000);
+}
+function identInput() {
+  const nombre = $("#idNombre").value.trim().replace(/\s+/g, " "), apellido = $("#idApellido").value.trim().replace(/\s+/g, " ");
+  const email = $("#idEmail").value.trim().toLowerCase();
+  if (nombre.length < 2 || apellido.length < 2) throw new Error("Escriba su nombre y su apellido.");
+  if (!EMAIL_RX.test(email)) throw new Error("Use su correo @tecnosmart.com.ec");
+  return { nombre, apellido, email };
+}
+async function sendCode() {
+  let d;
+  try { d = identInput(); } catch (err) { return setMsg($("#idMsg"), err.message, "error"); }
+  if (!AUTH.url) { state.ident = { ...d, provisional: true }; await saveVault(); return next(); }
+  $("#idSend").disabled = true; $("#idResend").disabled = true;
+  setMsg($("#idMsg"), "Enviando código a " + d.email + "…");
+  try {
+    const r = await authCall({ a: "enviar", ...d });
+    if (!r.ok) return setMsg($("#idMsg"), r.error || "No se pudo enviar el código.", "error");
+    $("#codeBox").hidden = false; $("#idCode").value = ""; $("#idCode").focus();
+    startTimer(r.expira || 240);
+    $("#idResend").textContent = r.restantes ? `Reenviar código (quedan ${r.restantes})` : "Sin reenvíos disponibles por 4 horas";
+    $("#idResend").disabled = !r.restantes;
+    setMsg($("#idMsg"), "Código enviado. Revise su correo (también la carpeta de spam).", "ok");
+  } catch (err) { setMsg($("#idMsg"), err.message, "error"); }
+  finally { $("#idSend").disabled = false; if (!/Sin reenv/.test($("#idResend").textContent)) $("#idResend").disabled = false; }
+}
+$("#identForm").addEventListener("submit", (e) => { e.preventDefault(); sendCode(); });
+$("#idResend").addEventListener("click", sendCode);
+$("#idCode").addEventListener("input", () => { $("#idCode").value = $("#idCode").value.replace(/\D/g, "").slice(0, 7); if ($("#idCode").value.length === 7) $("#idVerify").click(); });
+$("#idVerify").addEventListener("click", async () => {
+  let d;
+  try { d = identInput(); } catch (err) { return setMsg($("#idMsg"), err.message, "error"); }
+  const codigo = $("#idCode").value.trim();
+  if (!/^\d{7}$/.test(codigo)) return setMsg($("#idMsg"), "El código tiene 7 dígitos.", "error");
+  $("#idVerify").disabled = true; setMsg($("#idMsg"), "Verificando…");
+  try {
+    const r = await authCall({ a: "verificar", email: d.email, codigo });
+    if (!r.ok) { if (r.vencido) { clearInterval(idTimer); $("#idTimer").textContent = "Solicite un código nuevo."; } else $("#idVerify").disabled = false; return setMsg($("#idMsg"), r.error || "Código incorrecto.", "error"); }
+    clearInterval(idTimer);
+    state.ident = { nombre: r.nombre || d.nombre, apellido: r.apellido || d.apellido, email: r.email || d.email, token: r.token, exp: r.exp, verificado: new Date().toISOString() };
+    await saveVault();
+    setMsg($("#idMsg"), "");
+    next();
+  } catch (err) { $("#idVerify").disabled = false; setMsg($("#idMsg"), err.message, "error"); }
+});
+async function checkIdentOnline() { // revocación: si el administrador invalidó los pases, se vuelve a pedir el código
+  if (!AUTH.url || !state.ident || !state.ident.token) return;
+  try {
+    const r = await fetch(AUTH.url + "?a=check&t=" + encodeURIComponent(state.ident.token), { cache: "no-store" }).then((x) => x.json());
+    if (r && r.ok === false) { state.ident = { ...state.ident, token: "", exp: 0 }; await saveVault(); booted = false; next(); }
+  } catch { /* sin conexión: se mantiene el pase hasta su vencimiento */ }
 }
 
 let booted = false;
 function boot() {
   if (booted) return; booted = true;
   newReference();
+  const i = state.ident || {};
+  $("#usuario").textContent = `👤 ${i.nombre || ""} ${i.apellido || ""} · ${i.email || ""}`;
+  const aviso = document.getElementById("authWarn");
+  if (!AUTH.url && !aviso) document.querySelector(".toolbar").after(el("p", { id: "authWarn", class: "banner-warn" }, "⚠ Verificación por correo pendiente de activar (ver compras/gas/LEEME.md)."));
+  selectTab(store.get("ts_tab") === "prov" ? "prov" : "todos");
+  renderCartsSummary();
   cx("GET", "/cuenta").then((c) => {
     $("#cuenta").textContent = `${c.cliente} · Cartimex nivel ${c.nivel_precio} · clave vence ${c.vence}`;
   }).catch((err) => setMsg($("#searchMsg"), err.message, "error"));
@@ -624,6 +723,7 @@ function orderText() {
     `Entrega: ${$("#entrega").selectedOptions[0].textContent}`,
     $("#comentario").value.trim() ? `Comentario: ${$("#comentario").value.trim()}` : null,
     "",
+    state.ident ? `Solicitado por: ${state.ident.nombre} ${state.ident.apellido} (${state.ident.email})` : null,
     "Por favor confirmar disponibilidad, precio y número de pedido. Gracias.",
   ].filter((x) => x !== null).join("\n");
 }
@@ -738,6 +838,157 @@ async function loadOrders() {
     $("#orders").hidden = !list.length;
     $("#ordersMsg").textContent = list.length ? "" : "No hay órdenes en los últimos 60 días.";
   } catch (err) { $("#ordersMsg").textContent = "No se pudieron cargar las órdenes: " + err.message; }
+}
+
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+function selectTab(tab) {
+  state.tab = tab; store.set("ts_tab", tab);
+  document.body.classList.toggle("tab-todos", tab === "todos");
+  document.body.classList.toggle("tab-prov", tab === "prov");
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  if (tab === "todos") { renderCartsSummary(); $("#qa").focus(); }
+  else { loadCart(); renderCart(); }
+}
+
+/* ---------- búsqueda en todos los mayoristas ---------- */
+const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC" };
+// Orden por categoría: equipos primero, luego escáneres, periféricos/componentes, accesorios, consumibles y repuestos
+const CAT_GRUPOS = [
+  ["Equipos", /\b(IMPRESOR|MULTIFUNCI|PLOTTER|LAPTOP|NOTEBOOK|PORTATIL|COMPUTADOR|DESKTOP|ALL IN ONE|TODO EN UNO|AIO|WORKSTATION|SERVIDOR|MONITOR|PROYECTOR|TELEVISOR|TV|TABLET|TABLETA|CELULAR|SMARTPHONE|CONSOLA)/],
+  ["Escáneres", /\b(SCANER|SCANNER|ESCANER|ESCANNER|ESCANEO)/],
+  ["Componentes y periféricos", /\b(UPS|REGULADOR|DISCO|SSD|HDD|MEMORIA|PROCESADOR|MAINBOARD|MOTHER|TARJETA DE VIDEO|ROUTER|SWITCH|ACCESS POINT|CAMARA|TECLADO|MOUSE|PARLANTE|AUDIFONO|HEADSET|FUENTE|CHASIS|CASE|NAS|PEN ?DRIVE|FLASH)/],
+  ["Accesorios", /\b(ACCESORIO|CABLE|ADAPTADOR|SOPORTE|MOCHILA|MALETIN|FUNDA|CARGADOR|BASE|HUB|EXTENSION|KIT DE RIEL|PROTECTOR)/],
+  ["Tintas y consumibles", /\b(TINTA|CARTUCHO|TONER|CINTA|PAPEL|SUMINISTRO|BOTELLA|CONSUMIBLE|RIBBON|ETIQUETA|DRUM|TAMBOR)/],
+  ["Repuestos, licencias y servicios", /\b(REPUESTO|PIEZA|GARANTIA|LICENCIA|SOFTWARE|ANTIVIRUS|SERVICIO|MANTENIMIENTO|FUSOR|RODILLO)/],
+];
+function catGrupo(p) {
+  const cat = norm(p.categoria).replace(/[-_]/g, " ").replace(/^\d+\s*/, "");
+  const inicio = norm(p.nombre).split(/\s+/).slice(0, 3).join(" ");
+  for (const fuente of [inicio, cat]) for (let g = 0; g < CAT_GRUPOS.length; g++) if (CAT_GRUPOS[g][1].test(fuente)) return g;
+  return 3; // sin clasificar: junto a accesorios
+}
+function stockNum(p) {
+  if (p.prov === "cartimex") return p.gye_mostrador + p.gye_otras + p.uio_mostrador + p.uio_otras;
+  if (p.stock_n != null) return p.stock_n;
+  return p.pocos ? 1 : 5; // Tecnomega solo informa "<5" o ">=5"
+}
+function stockTxt(p) {
+  if (p.prov === "cartimex") { const g = p.gye_mostrador + p.gye_otras, u = p.uio_mostrador + p.uio_otras; return `${g + u}`; }
+  return String(p.stock_txt).replace(">=", "≥ ").replace("<", "< ");
+}
+
+$("#allForm").addEventListener("submit", (e) => { e.preventDefault(); searchAll(); });
+$("#sortAll").addEventListener("change", () => { if (state.all.length) renderAll(1); });
+$("#soloDispAll").addEventListener("change", () => { if ($("#qa").value.trim().replace(/\s/g, "").length >= 5) searchAll(); });
+$("#allMore").addEventListener("click", () => renderAll(state.allPage + 1, true));
+
+async function searchAll() {
+  const q = $("#qa").value.trim();
+  if (q.replace(/\s/g, "").length < 5) return setMsg($("#allMsg"), "Escriba al menos 5 letras o números.", "error");
+  const solo = $("#soloDispAll").checked;
+  setMsg($("#allMsg"), "Buscando en todos los mayoristas…");
+  $("#allResults").hidden = true; $("#allMore").hidden = true;
+  const chips = {};
+  const chip = (prov, txt, cls = "") => { chips[prov] = el("span", { class: "pchip " + cls }, `${PROV_NOMBRE[prov]}: ${txt}`); $("#allStatus").replaceChildren(...Object.values(chips)); };
+  ["cartimex", ...Object.keys(SNAP_CFG)].forEach((pv) => chip(pv, "buscando…"));
+  const tareas = [
+    (async () => { // Cartimex: 1 consulta a su API (límite 60/min)
+      const params = { q, page: 1, limit: 100 };
+      if (solo) params.solo_disponibles = "true";
+      try { const d = await cx("GET", "/productos", { params }); const r = (d.productos || []).map(cxProducto); chip("cartimex", r.length + (d.total > r.length ? ` de ${d.total}` : ""), "ok"); return r; }
+      catch (err) { if (err.status === 404) { chip("cartimex", "0", "ok"); return []; } chip("cartimex", "error", "err"); return []; }
+    })(),
+    ...Object.keys(SNAP_CFG).map(async (pv) => {
+      const secret = state.creds[SNAP_CFG[pv].cred];
+      if (!secret) { chip(pv, "sin conectar", "err"); return []; }
+      try { await snapLoad(pv, secret); const r = snapSearch(pv, q, solo); chip(pv, String(r.length), "ok"); return r; }
+      catch { chip(pv, "error", "err"); return []; }
+    }),
+  ];
+  const res = await Promise.all(tareas);
+  state.all = res.flat();
+  if (!state.all.length) { setMsg($("#allMsg"), "Sin resultados en ningún mayorista. Pruebe con el part number o menos palabras."); return; }
+  renderAll(1);
+}
+
+function sortAll(list) {
+  const modo = $("#sortAll").value;
+  const a = list.slice();
+  if (modo === "precio_desc") a.sort((x, y) => y.precio - x.precio);
+  else if (modo === "precio_asc") a.sort((x, y) => x.precio - y.precio);
+  else if (modo === "stock_desc") a.sort((x, y) => stockNum(y) - stockNum(x) || x.precio - y.precio);
+  else a.sort((x, y) => catGrupo(x) - catGrupo(y) || y.precio - x.precio);
+  return a;
+}
+
+function renderAll(page, append = false) {
+  state.allPage = page;
+  const list = sortAll(state.all);
+  const slice = list.slice((page - 1) * 100, page * 100);
+  const tb = $("#allResults tbody");
+  if (!append) tb.replaceChildren();
+  const porCat = $("#sortAll").value === "cat";
+  let ultimo = append && tb.lastElementChild ? tb.dataset.ultimo : null;
+  for (const p of slice) {
+    if (porCat) {
+      const g = CAT_GRUPOS[catGrupo(p)][0];
+      if (g !== ultimo) { tb.append(el("tr", { class: "group" }, el("td", { colspan: "8" }, g))); ultimo = g; }
+    }
+    const qty = el("input", { type: "number", class: "qty", min: "1", max: "9999", value: "1", "aria-label": "Cantidad" });
+    const btn = el("button", { class: "btn primary", type: "button" }, "Agregar");
+    btn.addEventListener("click", () => {
+      addToCartFor(p, Math.max(1, parseInt(qty.value, 10) || 1));
+      btn.textContent = "✓ Agregado"; btn.classList.add("added");
+      setTimeout(() => { btn.textContent = "Agregar"; btn.classList.remove("added"); }, 1400);
+    });
+    const promo = p.promocion ? el("span", { class: "tag promo" }, "PROMO") : null;
+    tb.append(el("tr", {},
+      el("td", { class: "prov-cell " + p.prov }, PROV_NOMBRE[p.prov].toUpperCase()),
+      codeCell(p),
+      el("td", { class: "pname" }, p.nombre || "", promo, el("small", {}, [p.marca, p.categoria].filter(Boolean).join(" · "))),
+      el("td", { class: "num stock-txt" + (stockNum(p) === 0 ? " stock-0" : p.pocos ? " stock-low" : "") }, stockTxt(p)),
+      ...priceCells(p),
+      el("td", { class: "num" }, qty),
+      el("td", {}, btn),
+    ));
+  }
+  tb.dataset.ultimo = ultimo || "";
+  $("#allResults").hidden = false;
+  const shown = Math.min(page * 100, list.length);
+  setMsg($("#allMsg"), `${list.length} producto(s) en total · mostrando ${shown}. Toque “Agregar” para sumarlo al pedido de ese proveedor.`);
+  $("#allMore").hidden = shown >= list.length;
+}
+
+function addToCartFor(p, qty) {
+  let cart;
+  try { cart = JSON.parse(store.get(cartKey(p.prov)) || "[]"); } catch { cart = []; }
+  if (!Array.isArray(cart)) cart = [];
+  const line = cart.find((x) => x.codigo === p.codigo);
+  if (line) { line.cantidad += qty; Object.assign(line, pick(p)); }
+  else cart.push({ ...pick(p), cantidad: qty, comentario: "" });
+  store.set(cartKey(p.prov), JSON.stringify(cart));
+  if (p.prov === state.prov) { state.cart = cart; renderCart(); }
+  renderCartsSummary();
+  toast(`Agregado al pedido de ${PROV_NOMBRE[p.prov]}`);
+}
+function renderCartsSummary() {
+  const box = $("#cartsSummary");
+  const items = Object.keys(PROV_NOMBRE).map((pv) => {
+    let c = [];
+    try { c = JSON.parse(store.get(cartKey(pv)) || "[]"); } catch { /* vacío */ }
+    const u = Array.isArray(c) ? c.reduce((a, l) => a + (l.cantidad || 0), 0) : 0;
+    if (!u) return null;
+    const b = el("button", { class: "btn ghost sm", type: "button" }, `${PROV_NOMBRE[pv]}: ${u} u. → ver pedido`);
+    b.addEventListener("click", () => { selectTab("prov"); selectProv(pv); window.scrollTo({ top: document.querySelector("#cart").getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); });
+    return b;
+  }).filter(Boolean);
+  box.replaceChildren(...(items.length ? [el("b", {}, "Pedidos en curso:"), ...items] : []));
+}
+function toast(t) {
+  const d = el("div", { class: "toast", role: "status" }, t);
+  document.body.append(d); setTimeout(() => d.remove(), 2200);
 }
 
 next();

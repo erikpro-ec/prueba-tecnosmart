@@ -60,17 +60,83 @@
   </form>
 </section>
 
+<!-- Identificación del usuario (primera vez en cada equipo) -->
+<section id="identity" class="center" hidden>
+  <form id="identForm" class="card narrow" autocomplete="on">
+    <h1>Identifíquese</h1>
+    <p class="hint">Por seguridad, cada usuario se registra con su nombre y su correo de Tecnosmart. Le enviaremos un
+      <b>código de 7 dígitos</b> que vence en 4 minutos.</p>
+    <div class="grid2f">
+      <div><label for="idNombre">Nombre</label><input id="idNombre" required minlength="2" maxlength="40" autocomplete="given-name"></div>
+      <div><label for="idApellido">Apellido</label><input id="idApellido" required minlength="2" maxlength="40" autocomplete="family-name"></div>
+    </div>
+    <label for="idEmail">Correo corporativo</label>
+    <input id="idEmail" type="email" required placeholder="nombre@tecnosmart.com.ec" autocomplete="email">
+    <button type="submit" id="idSend" class="btn primary big">Enviar código</button>
+    <div id="codeBox" hidden>
+      <label for="idCode">Código recibido en su correo</label>
+      <input id="idCode" inputmode="numeric" maxlength="7" pattern="\d{7}" autocomplete="one-time-code" placeholder="0000000">
+      <p class="hint"><span id="idTimer"></span> · <button type="button" id="idResend" class="lnk">Reenviar código</button></p>
+      <button type="button" id="idVerify" class="btn primary big">Activar</button>
+    </div>
+    <p id="idMsg" class="msg" role="alert"></p>
+  </form>
+</section>
+
 <!-- Aplicación -->
 <div id="app" hidden>
   <div class="toolbar">
+    <span id="usuario" class="chip"></span>
     <span id="cuenta" class="chip"></span>
     <button id="forgetKey" class="btn ghost sm" type="button" title="Borra de este navegador las llaves y la clave de acceso">Borrar llaves de este equipo</button>
     <button id="logout" class="btn ghost sm" type="button">Bloquear</button>
   </div>
 
   <main>
+    <nav class="tabs" role="tablist" aria-label="Modo de consulta">
+      <button type="button" class="tab" data-tab="todos" role="tab">🔎 Todos los mayoristas</button>
+      <button type="button" class="tab" data-tab="prov" role="tab">Por proveedor y pedidos</button>
+    </nav>
+
+    <!-- Búsqueda en todos los mayoristas -->
+    <section class="card search-card tab-todos" id="allCard">
+      <h2 class="section-title">Buscar en todos los mayoristas</h2>
+      <form id="allForm" class="search">
+        <input id="qa" type="search" placeholder="Mínimo 5 letras: marca, modelo, part number o descripción (ej. Epson, T504, laptop lenovo)" minlength="5" maxlength="80" required>
+        <label class="check"><input id="soloDispAll" type="checkbox" checked> Solo con stock</label>
+        <select id="sortAll" aria-label="Ordenar por">
+          <option value="cat">Ordenar: categoría (equipos primero)</option>
+          <option value="precio_desc">Ordenar: mayor precio</option>
+          <option value="precio_asc">Ordenar: menor precio</option>
+          <option value="stock_desc">Ordenar: mayor cantidad</option>
+        </select>
+        <button class="btn primary big" type="submit">Buscar</button>
+      </form>
+      <div id="allStatus" class="prov-status"></div>
+      <p id="allMsg" class="msg"></p>
+      <div class="table-wrap">
+        <table id="allResults" class="grid big-grid" hidden>
+          <thead>
+            <tr>
+              <th>Proveedor</th>
+              <th>Código</th>
+              <th>Producto</th>
+              <th class="num">Stock</th>
+              <th class="num">Precio</th>
+              <th class="num">Precio + IVA</th>
+              <th class="num">Cant.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager"><button id="allMore" class="btn ghost" type="button" hidden>Ver más resultados</button></div>
+      <div id="cartsSummary" class="carts-summary"></div>
+    </section>
+
     <!-- Consulta -->
-    <section class="card search-card">
+    <section class="card search-card tab-prov">
       <div class="prov-row" role="radiogroup" aria-label="Proveedor">
         <span class="prov-label">Proveedor</span>
         <button type="button" class="prov-btn" data-prov="cartimex" role="radio"><img src="cartimex-logo.png" alt="Cartimex" class="prov-logo"></button>
@@ -116,7 +182,7 @@
     </section>
 
     <!-- Carrito / orden -->
-    <section class="card">
+    <section class="card tab-prov">
       <div class="section-head">
         <h2 class="section-title">Orden de compra <span id="cartCount" class="badge">0</span></h2>
         <div class="actions">
@@ -188,7 +254,7 @@
     </section>
 
     <!-- Órdenes recientes -->
-    <section class="card" id="ordersCard">
+    <section class="card tab-prov" id="ordersCard">
       <div class="section-head">
         <h2 class="section-title">Órdenes recientes en Cartimex</h2>
         <button id="loadOrders" class="btn ghost" type="button">Actualizar</button>
