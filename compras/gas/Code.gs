@@ -3,7 +3,7 @@
  *
  * 1. Verificación de usuarios: código de 7 dígitos al correo @tecnosmart.com.ec autorizado
  *    (vence en 4 min, máx. 5 intentos, máx. 3 envíos cada 4 h). Pase firmado válido DIAS_SESION días.
- * 2. Intermediario con los proveedores: las llaves de Cartimex, Tecnomega e IDC viven SOLO aquí
+ * 2. Intermediario con los proveedores: las llaves de Cartimex, Tecnomega, IDC y XPC viven SOLO aquí
  *    (Propiedades del script). Los usuarios nunca las ven.
  * 3. Permisos: solo AUTORIZADOS usan el portal; solo COMPRADORES suben pedidos.
  * 4. Registro en la hoja «Accesos Compras Tecnosmart» y aviso por correo a bodega y gerencia de cada pedido por API.
@@ -28,6 +28,7 @@ var CX_BASE = "https://www.cartimex.com/api/v1";
 var TM_FEED = "https://www.tecnomega.com/sync/AREA01.php?token=";
 var TM_SKU = "https://www.tecnomega.com/sync/AREA01_stockActual.php?token=";
 var IDC_URL = "https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000";
+var XPC_BASE_DEF = "http://190.57.190.196:83/api"; // ambiente de PRUEBAS documentado por XPC; cambie con la propiedad XPC_URL
 
 /* ------------------------------------------------------------------ utilidades */
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -98,6 +99,7 @@ function doPost(e) {
     if (b.a === "tm") return out_(tecnomega_());
     if (b.a === "tmsku") return out_(tecnomegaSku_(b));
     if (b.a === "idc") return out_(idc_());
+    if (b.a === "xpc") return out_(xpc_());
     return out_({ ok: false, error: "Acción no válida" });
   } catch (err) {
     return out_({ ok: false, status: (err && err.http) || 500, error: (err && err.error) || String(err) });
@@ -224,6 +226,51 @@ function idc_() {
   return { ok: true, items: items };
 }
 
+/* XPC Mayoristas: usuario y clave → token (JWT) → productos. Se guarda el token mientras sea válido. */
+function xpcBase_() { return (props_().getProperty("XPC_URL") || XPC_BASE_DEF).replace(/\/+$/, ""); }
+function xpcToken_(forzar) {
+  if (!forzar) { var t = cache_().get("xpc:token"); if (t) return t; }
+  var r = UrlFetchApp.fetch(xpcBase_() + "/Autenticar", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true,
+    payload: JSON.stringify({ nombreUsuario: llave_("XPC_USUARIO"), clave: llave_("XPC_CLAVE") }),
+  });
+  var d; try { d = JSON.parse(r.getContentText()); } catch (x) { d = {}; }
+  if (r.getResponseCode() !== 200 || !d.token || d.resultado === false) throw { http: 502, error: "XPC rechazó el usuario o la clave (" + r.getResponseCode() + " " + (d.mensaje || "") + ")" };
+  var ttl = 3000; // 50 min por defecto; si el JWT trae vencimiento se usa hasta 1 min antes
+  try {
+    var exp = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(d.token.split(".")[1])).getDataAsString()).exp;
+    if (exp) ttl = Math.max(60, Math.min(21600, Math.floor(exp - Date.now() / 1000 - 60)));
+  } catch (x) { /* token sin vencimiento legible */ }
+  cache_().put("xpc:token", d.token, ttl);
+  return d.token;
+}
+function xpcGet_(ruta) {
+  var r;
+  for (var intento = 0; intento < 2; intento++) {
+    r = UrlFetchApp.fetch(xpcBase_() + ruta, { muteHttpExceptions: true, headers: { Authorization: "Bearer " + xpcToken_(intento > 0), Accept: "application/json" } });
+    if (r.getResponseCode() !== 401) break; // token vencido: se pide uno nuevo una vez
+  }
+  if (r.getResponseCode() !== 200) throw { http: 502, error: "XPC respondió " + r.getResponseCode() + " en " + ruta };
+  return JSON.parse(r.getContentText());
+}
+function xpc_() {
+  var hit = cacheGet_("xpc");
+  if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
+  var cats = {};
+  try { xpcGet_("/Categorias").forEach(function (c) { cats[String(c.codigo)] = String(c.categoria || c.codigo); }); } catch (x) { /* sin nombres de categoría */ }
+  var raw = xpcGet_("/Productos");
+  if (!Array.isArray(raw)) return { ok: false, status: 502, error: "Respuesta inesperada de XPC" };
+  var items = raw.map(function (p) {
+    var img = (p.imagenes || []).map(function (i) { return String((i && i.imagen) || ""); }).filter(function (u) { return /^https:\/\//.test(u); })[0] || "";
+    return { c: String(p.sku || "").trim(), pn: String(p.nro_parte || "").trim(), n: String(p.descripcion || "").trim(),
+      m: String(p.marca || p.etiqueta || "").trim(), l: cats[String(p.categoria)] || String(p.categoria || "").trim(),
+      st: Number(p.stock) || 0, p: Number(p.precio) || 0, iva: p.iva != null ? Number(p.iva) : null,
+      peso: Number(p.peso_kg) || null, img: img, gar: String(p.garantia || "").trim() };
+  }).filter(function (x) { return x.c && x.p > 0; });
+  cachePut_("xpc", JSON.stringify(items));
+  return { ok: true, items: items };
+}
+
 /* ------------------------------------------------------------------ correo y registro */
 function avisarPedido_(prov, enviado, resp, ses) {
   try {
@@ -261,10 +308,11 @@ function log_(evento, email, nombre) {
 /** Ejecute esta función una vez desde el editor: autoriza permisos, crea la hoja y revisa las llaves. */
 function probar() {
   secret_();
-  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
+  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN", "XPC_USUARIO", "XPC_CLAVE"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
   try { estado.push("Cartimex: " + JSON.stringify(cartimex_({ method: "GET", path: "/cuenta" }, { email: "", nombre: "", apellido: "" }).status)); } catch (x) { estado.push("Cartimex: " + (x.error || x)); }
   try { estado.push("Tecnomega: " + (tecnomega_().items || []).length + " productos"); } catch (x) { estado.push("Tecnomega: " + (x.error || x)); }
   try { estado.push("IDC: " + (idc_().items || []).length + " productos"); } catch (x) { estado.push("IDC: " + (x.error || x)); }
+  try { estado.push("XPC (" + xpcBase_() + "): " + (xpc_().items || []).length + " productos"); } catch (x) { estado.push("XPC: " + (x.error || x)); }
   log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", estado.join(" · "));
   enviarCorreo_(Session.getActiveUser().getEmail(), "Compras Tecnosmart: servidor instalado",
     "<p>El servidor quedó listo.</p><ul><li>" + estado.join("</li><li>") + "</li></ul>" +

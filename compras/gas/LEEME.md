@@ -15,6 +15,9 @@ Este script es el **único lugar donde viven las llaves de los proveedores**. Ad
    | `CARTIMEX_KEY` | API key de Cartimex (`ck_…`) |
    | `TECNOMEGA_TOKEN` | token de Tecnomega (lo que va después de `token=`) |
    | `IDC_TOKEN` | token de IDC (`stock_precio_…`) |
+   | `XPC_USUARIO` | usuario de la API de XPC (pruebas: el de su documentación) |
+   | `XPC_CLAVE` | clave de la API de XPC |
+   | `XPC_URL` | (opcional) dirección de la API de XPC si cambia; por defecto la de PRUEBAS `http://190.57.190.196:83/api` |
    | `REMITENTE` | (opcional) `compras@tecnosmart.com.ec`, ver más abajo |
 3. En el editor elija la función **`probar`** ▸ **Ejecutar** y autorice los permisos.
    Le llega un correo con el estado de cada llave (Cartimex 200, Tecnomega e IDC con su número de productos).
@@ -22,6 +25,13 @@ Este script es el **único lugar donde viven las llaves de los proveedores**. Ad
 5. Copie la URL que termina en `/exec` y envíesela a Claude (o péguela en `compras/auth-config.json`).
 
 Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ Versión: Nueva** (la URL no cambia).
+
+## XPC Mayoristas
+- El servidor se autentica con `XPC_USUARIO`/`XPC_CLAVE`, guarda el token mientras sea válido y lo renueva solo si vence.
+- La API de XPC usa **HTTP sin cifrar** sobre una IP: usuario, clave y precios viajan sin protección entre Google y XPC.
+  Pida a XPC una dirección **HTTPS** con dominio propio para Producción y póngala en `XPC_URL`.
+- Si `probar` muestra error de conexión con XPC, puede ser que su servidor no acepte conexiones desde Google
+  (pida a XPC permitir las IP de Google Apps Script) o que el puerto 83 esté bloqueado: se resuelve con HTTPS en el puerto 443.
 
 ## Usuarios y permisos (al inicio de `Code.gs`)
 - `AUTORIZADOS`: quién puede entrar. `COMPRADORES`: quién puede enviar pedidos. `COPIAS_PEDIDOS`: copias de cada pedido.

@@ -8,6 +8,7 @@ const SNAP_CFG = {
   tecnomega: { nombre: "Tecnomega", via: "tm" },
   intcomex: { nombre: "Intcomex", pendiente: "Intcomex se activará cuando entregue las credenciales de Producción (exige un servidor con IP fija)." },
   idc: { nombre: "IDC", via: "idc" },
+  xpc: { nombre: "XPC", via: "xpc" },
 };
 const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_ACT = "ts_last_activity";
 const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
@@ -119,6 +120,7 @@ function snapProducto(prov, x) {
     encontrado: true, precio, iva_pct: iva, iva_real: x.iva != null,
     precio_lista: desc ? round2(x.p) : undefined, desc_pct: desc || undefined,
     precio_iva: x.pi != null && !desc ? round2(x.pi) : round2(precio * (1 + iva / 100)),
+    imagen: x.img || "", peso_kg: x.peso || undefined, garantia: x.gar || "",
     stock_n: num ? x.st : null, stock_txt: num ? String(x.st) : String(x.st || "—"),
     pocos: num ? x.st < 5 : String(x.st).includes("<"),
     _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn || ""} ${x.l || ""} ${x.m || ""}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn || ""} ${x.n}`),
@@ -161,7 +163,7 @@ function snapInfo(prov) {
   const d = new Date(S.actualizado);
   const mins = Math.round((Date.now() - d) / 60000);
   const when = d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
-  if (S.ambiente === "vivo") return `Precios y stock en vivo · ${S.items.length} productos con stock (consultado ${d.toLocaleTimeString("es-EC", { timeStyle: "short" })})`;
+  if (S.ambiente === "vivo") return `Precios y stock en vivo · ${S.items.length} productos (consultado ${d.toLocaleTimeString("es-EC", { timeStyle: "short" })})`;
   const test = S.ambiente === "test" ? "⚠ AMBIENTE DE PRUEBAS de Intcomex: precios y stock NO reales · " : "";
   return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;
 }
@@ -396,6 +398,7 @@ const ENTREGAS = {
   tecnomega: [["retiro", "Retiro en Tecnomega (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   intcomex: [["retiro", "Retiro en Intcomex (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   idc: [["retiro", "Retiro en IDC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
+  xpc: [["retiro", "Retiro en XPC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
 };
 
 function selectProv(prov) {
@@ -567,7 +570,7 @@ function entregaTipo() { return $("#entrega").value.split(":")[0]; }
 function lineWarning(l) {
   if (l.encontrado === false) return "Ya no está en el inventario del proveedor";
   if (l.prov === "tecnomega") return l.pocos && l.cantidad >= 5 ? "Tecnomega reporta menos de 5: confirme stock" : "";
-  if (l.prov === "intcomex" || l.prov === "idc") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
+  if (l.prov === "intcomex" || l.prov === "idc" || l.prov === "xpc") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
   const tipo = entregaTipo();
   if (tipo === "retiro_gye" && l.cantidad > l.gye_mostrador) return `Mostrador GYE solo tiene ${l.gye_mostrador}`;
   if (tipo === "retiro_uio" && l.cantidad > l.uio_mostrador) return `Mostrador UIO solo tiene ${l.uio_mostrador}`;
@@ -836,7 +839,7 @@ function selectTab(tab) {
 }
 
 /* ---------- búsqueda en todos los mayoristas ---------- */
-const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC" };
+const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC", xpc: "XPC" };
 // Orden por categoría: equipos primero, luego escáneres, periféricos/componentes, accesorios, consumibles y repuestos
 const CAT_GRUPOS = [
   ["Equipos", /\b(IMPRESOR|MULTIFUNCI|PLOTTER|LAPTOP|NOTEBOOK|PORTATIL|COMPUTADOR|DESKTOP|ALL IN ONE|TODO EN UNO|AIO|WORKSTATION|SERVIDOR|MONITOR|PROYECTOR|TELEVISOR|TV|TABLET|TABLETA|CELULAR|SMARTPHONE|CONSOLA)/],

@@ -299,3 +299,9 @@ tr.group td { background: var(--surface-2); font-weight: 700; font-size: 13px; t
 }
 @media (max-width: 380px) { .prov-row { grid-template-columns: 1fr; } .brand-sub { display: none; } }
 body.tab-todos .supplier { display: none; }
+
+/* XPC Mayoristas */
+.word-xpc { font: 900 22px/1 system-ui, sans-serif; letter-spacing: .02em; color: #1d5fa8; font-style: italic; }
+.word-xpc.sm { font-size: 18px; }
+.prov-cell.xpc { color: #1d5fa8; }
+@media (max-width: 760px) { .word-xpc { font-size: 18px; } }
