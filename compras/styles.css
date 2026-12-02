@@ -178,7 +178,8 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .95em; }
 .word-tecnomega, .word-intcomex { font: 800 21px/1 system-ui, sans-serif; letter-spacing: .04em; }
 .word-tecnomega { color: #c8102e; }
 .word-intcomex { color: #0057a8; }
-.word-tecnomega.sm, .word-intcomex.sm { font-size: 18px; }
+.word-idc { font: 800 21px/1 system-ui, sans-serif; letter-spacing: .06em; color: #e35205; }
+.word-tecnomega.sm, .word-intcomex.sm, .word-idc.sm { font-size: 18px; }
 .prov-info { font-size: 13px; color: var(--muted); }
 .tm-setup { margin: 0 0 16px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .tm-setup .hint { margin: 0 0 10px; font-size: 14px; }

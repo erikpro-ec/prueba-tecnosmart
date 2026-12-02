@@ -12,6 +12,8 @@ const SNAP_CFG = {
     llave: "token de Tecnomega", ayuda: "el texto después de <code>token=</code> en el enlace que le dio Tecnomega" },
   intcomex: { nombre: "Intcomex", archivo: "data/intcomex.enc.json", cred: "ix",
     llave: "Access Key de Intcomex", ayuda: "la clave privada (Access Key) que le entregó Intcomex" },
+  idc: { nombre: "IDC", cred: "idc", vivo: "https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000",
+    llave: "token de IDC Mayoristas", ayuda: "el token de la API de stock y precio, empieza con <code>stock_precio_</code>" },
 };
 // Sin claves ni hashes en este archivo: la clave de acceso CIFRA las llaves guardadas en el navegador
 // (bóveda local: PBKDF2-SHA256 + AES-256-GCM, sal aleatoria por equipo).
@@ -21,7 +23,7 @@ const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban
 const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
-const SNAP_IVA = 15; // Tecnomega e Intcomex no informan el IVA: se asume 15 % (precios vienen sin IVA)
+const SNAP_IVA = 15; // Tecnomega e Intcomex no informan el IVA: se asume 15 % (precios vienen sin IVA). IDC sí lo informa.
 const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
@@ -122,12 +124,14 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const alnum = (s) => norm(s).replace(/[^A-Z0-9]/g, "");
 function snapProducto(prov, x) {
   const num = typeof x.st === "number";
+  const iva = x.iva ?? SNAP_IVA;
   return {
-    prov, codigo: x.c, pn: x.pn, sku: x.sku || "", nombre: x.n, marca: x.m, categoria: x.l,
-    encontrado: true, precio: round2(x.p), iva_pct: SNAP_IVA, precio_iva: round2(x.p * (1 + SNAP_IVA / 100)),
+    prov, codigo: x.c, pn: x.pn || "", sku: x.sku || "", nombre: x.n, marca: x.m || "", categoria: x.l || "",
+    encontrado: true, precio: round2(x.p), iva_pct: iva, iva_real: x.iva != null,
+    precio_iva: x.pi != null ? round2(x.pi) : round2(x.p * (1 + iva / 100)),
     stock_n: num ? x.st : null, stock_txt: num ? String(x.st) : String(x.st || "—"),
     pocos: num ? x.st < 5 : String(x.st).includes("<"),
-    _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn} ${x.l} ${x.m}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn}`),
+    _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn || ""} ${x.l || ""} ${x.m || ""}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn || ""} ${x.n}`),
   };
 }
 async function snapLoad(prov, secret, force = false) {
@@ -135,6 +139,7 @@ async function snapLoad(prov, secret, force = false) {
   if (S.items && !force) return S.items;
   if (S.loading && !force) return S.loading;
   S.loading = (async () => {
+    if (SNAP_CFG[prov].vivo) return liveLoad(prov, secret);
     const file = await snapFetchFile(prov);
     let rows;
     try { rows = await snapDecrypt(file, secret); }
@@ -144,6 +149,23 @@ async function snapLoad(prov, secret, force = false) {
     return S.items;
   })();
   try { return await S.loading; } finally { S.loading = null; }
+}
+// IDC: API en vivo con CORS habilitado para este sitio (lista completa de productos con stock)
+async function liveLoad(prov, secret) {
+  const S = SNAP[prov], c = SNAP_CFG[prov];
+  let r;
+  try { r = await fetch(c.vivo, { headers: { Authorization: secret }, cache: "no-store", referrerPolicy: "no-referrer" }); }
+  catch { throw new Error(`No se pudo conectar con ${c.nombre}. Revise su internet.`); }
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`${c.nombre} rechazó el token. Revíselo.`), { badToken: true });
+  if (!r.ok) throw new Error(`${c.nombre} respondió con error ${r.status}. Intente más tarde.`);
+  const rows = await r.json();
+  S.items = rows.map((x) => snapProducto(prov, {
+    c: String(x.codigo), n: String(x.nombre || ""), l: x.categoria || "", st: Number(x.stock_total) || 0,
+    p: Number(x.pvp4_neto) || 0, pi: Number(x.pvp4_con_iva) || 0,
+    iva: x.pvp4_neto > 0 ? Math.round((x.pvp4_con_iva / x.pvp4_neto - 1) * 100) : 15,
+  })).filter((p) => p.precio > 0);
+  S.actualizado = new Date().toISOString(); S.ambiente = "vivo";
+  return S.items;
 }
 function snapSearch(prov, q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -158,6 +180,7 @@ function snapInfo(prov) {
   const d = new Date(S.actualizado);
   const mins = Math.round((Date.now() - d) / 60000);
   const when = d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
+  if (S.ambiente === "vivo") return `Precios y stock en vivo · ${S.items.length} productos con stock (consultado ${d.toLocaleTimeString("es-EC", { timeStyle: "short" })})`;
   const test = S.ambiente === "test" ? "⚠ AMBIENTE DE PRUEBAS de Intcomex: precios y stock NO reales · " : "";
   return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;
 }
@@ -193,7 +216,7 @@ async function resumeSession() {
   try {
     vaultKey = await crypto.subtle.importKey("raw", b64(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
     const d = await openVault(v, vaultKey);
-    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "" };
+    state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" };
     return true;
   } catch { store.del(K_SESS, sessionStorage); vaultKey = null; return false; }
 }
@@ -218,7 +241,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       const key = await deriveVaultKey(pw, v.salt);
       const d = await openVault(v, key).catch(() => null);
       if (!d) return setMsg($("#loginMsg"), "Clave incorrecta", "error");
-      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "" };
+      vaultKey = key; state.key = d.cx || ""; state.creds = { tm: d.tm || "", ix: d.ix || "", idc: d.idc || "" };
     } else {
       if (pw.length < 5) return setMsg($("#loginMsg"), "Use una clave de al menos 5 caracteres (recomendado 8 o más).", "error");
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
@@ -284,6 +307,7 @@ const ENTREGAS = {
   cartimex: [["retiro_gye", "Retiro en mostrador Guayaquil"], ["retiro_uio", "Retiro en mostrador Quito"]],
   tecnomega: [["retiro", "Retiro en Tecnomega (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   intcomex: [["retiro", "Retiro en Intcomex (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
+  idc: [["retiro", "Retiro en IDC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
 };
 
 function selectProv(prov) {
@@ -397,7 +421,7 @@ async function search(page, append = false) {
 
 function stockCells(p) {
   if (isSnap(p.prov)) {
-    const tip = p.prov === "tecnomega" ? "Tecnomega solo informa si hay 5 o más, o menos de 5" : "Unidades disponibles informadas por Intcomex";
+    const tip = p.prov === "tecnomega" ? "Tecnomega solo informa si hay 5 o más, o menos de 5" : `Unidades disponibles informadas por ${SNAP_CFG[p.prov].nombre} (todas sus bodegas)`;
     return [
       el("td", { class: "num col-gye stock-txt" + (p.pocos ? " stock-low" : "") + (p.stock_n === 0 ? " stock-0" : ""), title: tip },
         p.stock_txt.replace(">=", "≥ ").replace("<", "< ")),
@@ -412,7 +436,7 @@ function priceCells(p) {
   const lista = p.promocion && p.precio_lista > p.precio ? el("span", { class: "strike" }, money(p.precio_lista)) : null;
   return [
     el("td", { class: "num" }, lista, money(p.precio)),
-    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" }, `IVA ${p.iva_pct}%${isSnap(p.prov) ? " (supuesto)" : ""}`)),
+    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" }, `IVA ${p.iva_pct}%${isSnap(p.prov) && !p.iva_real ? " (supuesto)" : ""}`)),
   ];
 }
 function codeCell(p) {
@@ -472,7 +496,7 @@ function entregaTipo() { return $("#entrega").value.split(":")[0]; }
 function lineWarning(l) {
   if (l.encontrado === false) return "Ya no está en el inventario del proveedor";
   if (l.prov === "tecnomega") return l.pocos && l.cantidad >= 5 ? "Tecnomega reporta menos de 5: confirme stock" : "";
-  if (l.prov === "intcomex") return l.stock_n != null && l.cantidad > l.stock_n ? `Intcomex informa ${l.stock_n} disponibles: confirme stock` : "";
+  if (l.prov === "intcomex" || l.prov === "idc") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
   const tipo = entregaTipo();
   if (tipo === "retiro_gye" && l.cantidad > l.gye_mostrador) return `Mostrador GYE solo tiene ${l.gye_mostrador}`;
   if (tipo === "retiro_uio" && l.cantidad > l.uio_mostrador) return `Mostrador UIO solo tiene ${l.uio_mostrador}`;
