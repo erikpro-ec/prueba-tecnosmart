@@ -23,7 +23,11 @@ const K_LEGACY = ["ts_cx_key", "ts_tm_token"]; // versiones anteriores guardaban
 const VAULT_ITER = 250000;
 const cartKey = (prov) => (prov === "cartimex" ? "ts_cx_cart_v1" : "ts_" + prov + "_cart_v1");
 const NOTA_MAX = 200;
-const SNAP_IVA = 15; // Tecnomega e Intcomex no informan el IVA: se asume 15 % (precios vienen sin IVA). IDC sí lo informa.
+// Todos los proveedores entregan precios SIN IVA. Cartimex e IDC informan el % de IVA de cada producto;
+// para Tecnomega e Intcomex se aplica 15 %, salvo los productos con IVA 0 % (generadores, paneles solares, baterías de litio…).
+const SNAP_IVA = 15;
+const IVA0_RX = /\b(GENERADOR|PANEL(ES)? SOLAR|PANEL FOTOVOLTAICO|FOTOVOLTAIC|MODULO SOLAR|BATERIA[S]?\b.*\bLITIO|LITIO|LIFEPO4|LI-ION)/;
+const DESCUENTOS = { tecnomega: 5 }; // % de descuento comercial sobre el precio regular del proveedor
 const PAGE = 50;
 
 const $ = (s) => document.querySelector(s);
@@ -50,6 +54,13 @@ function el(tag, attrs = {}, ...children) {
   }
   for (const c of children.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return n;
+}
+function labelCells(table) {
+  const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+  table.querySelectorAll("tbody tr:not(.group)").forEach((tr) => {
+    let i = 0;
+    for (const td of tr.children) { const h = heads[i] || ""; if (h) td.dataset.label = h; else delete td.dataset.label; i += td.colSpan || 1; }
+  });
 }
 function setMsg(node, text, kind = "") { node.textContent = text || ""; node.className = "msg" + (kind ? " " + kind : ""); }
 function detailText(d) {
@@ -126,11 +137,14 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const alnum = (s) => norm(s).replace(/[^A-Z0-9]/g, "");
 function snapProducto(prov, x) {
   const num = typeof x.st === "number";
-  const iva = x.iva ?? SNAP_IVA;
+  const iva = x.iva ?? (IVA0_RX.test(norm(`${x.l || ""} ${x.n}`)) ? 0 : SNAP_IVA);
+  const desc = DESCUENTOS[prov] || 0;
+  const precio = round2(x.p * (1 - desc / 100));
   return {
     prov, codigo: x.c, pn: x.pn || "", sku: x.sku || "", nombre: x.n, marca: x.m || "", categoria: x.l || "",
-    encontrado: true, precio: round2(x.p), iva_pct: iva, iva_real: x.iva != null,
-    precio_iva: x.pi != null ? round2(x.pi) : round2(x.p * (1 + iva / 100)),
+    encontrado: true, precio, iva_pct: iva, iva_real: x.iva != null,
+    precio_lista: desc ? round2(x.p) : undefined, desc_pct: desc || undefined,
+    precio_iva: x.pi != null && !desc ? round2(x.pi) : round2(precio * (1 + iva / 100)),
     stock_n: num ? x.st : null, stock_txt: num ? String(x.st) : String(x.st || "—"),
     pocos: num ? x.st < 5 : String(x.st).includes("<"),
     _h: norm(`${x.n} ${x.c} ${x.sku || ""} ${x.pn || ""} ${x.l || ""} ${x.m || ""}`), _a: alnum(`${x.c} ${x.sku || ""} ${x.pn || ""} ${x.n}`),
@@ -534,10 +548,12 @@ function stockCells(p) {
   return [cell(p.gye_mostrador, p.gye_otras, "col-gye"), cell(p.uio_mostrador, p.uio_otras, "col-uio")];
 }
 function priceCells(p) {
-  const lista = p.promocion && p.precio_lista > p.precio ? el("span", { class: "strike" }, money(p.precio_lista)) : null;
+  const lista = (p.promocion || p.desc_pct) && p.precio_lista > p.precio
+    ? el("span", { class: "strike", title: p.desc_pct ? "Precio regular" : "Precio sin promoción" }, money(p.precio_lista)) : null;
+  const tag = p.desc_pct ? el("span", { class: "tag desc", title: `Descuento comercial de ${PROV_NOMBRE[p.prov]}` }, `-${p.desc_pct}%`) : null;
   return [
-    el("td", { class: "num" }, lista, money(p.precio)),
-    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" }, `IVA ${p.iva_pct}%${isSnap(p.prov) && !p.iva_real ? " (supuesto)" : ""}`)),
+    el("td", { class: "num" }, lista, money(p.precio), tag),
+    el("td", { class: "num" }, money(p.precio_iva), el("span", { class: "sub" + (p.iva_pct === 0 ? " iva0" : "") }, p.iva_pct === 0 ? "IVA 0% · exento" : `IVA ${p.iva_pct}%`)),
   ];
 }
 function codeCell(p) {
@@ -575,6 +591,7 @@ function renderResults(list, append) {
     ));
   }
   $("#results").hidden = tb.children.length === 0;
+  labelCells($("#results"));
 }
 
 /* ---------- carrito (uno por proveedor) ---------- */
@@ -635,6 +652,7 @@ function renderCart() {
       el("td", {}, del),
     ));
   });
+  labelCells($("#cart"));
   const has = state.cart.length > 0;
   $("#cart").hidden = !has; $("#orderForm").hidden = !has; $("#cartEmpty").hidden = has;
   $("#cartCount").textContent = String(state.cart.reduce((a, l) => a + l.cantidad, 0));
@@ -714,7 +732,7 @@ function orderText() {
   const sub = state.cart.reduce((a, l) => a + l.precio * l.cantidad, 0);
   const tot = state.cart.reduce((a, l) => a + l.precio_iva * l.cantidad, 0);
   const lines = state.cart.map((l, i) =>
-    `${i + 1}. ${l.cantidad} x ${l.codigo}${l.pn && alnum(l.pn) !== alnum(l.codigo) ? " (PN " + l.pn + ")" : ""} - ${l.nombre}\n   Precio ref. ${money(l.precio)} + IVA${l.comentario ? "\n   Nota: " + l.comentario.trim() : ""}`);
+    `${i + 1}. ${l.cantidad} x ${l.codigo}${l.pn && alnum(l.pn) !== alnum(l.codigo) ? " (PN " + l.pn + ")" : ""} - ${l.nombre}\n   Precio ref. ${money(l.precio)}${l.desc_pct ? ` (regular ${money(l.precio_lista)}, -${l.desc_pct}%)` : ""} + IVA ${l.iva_pct}%${l.comentario ? "\n   Nota: " + l.comentario.trim() : ""}`);
   return [
     `Pedido TECNOSMART · Ref. ${$("#ref").value.trim()}`,
     "",
@@ -836,7 +854,7 @@ async function loadOrders() {
       el("td", { class: "num" }, o.total_estimado != null ? money(o.total_estimado) : ""),
       el("td", {}, String(o.creada || "").replace("T", " ").slice(0, 16)),
     )));
-    $("#orders").hidden = !list.length;
+    $("#orders").hidden = !list.length; labelCells($("#orders"));
     $("#ordersMsg").textContent = list.length ? "" : "No hay órdenes en los últimos 60 días.";
   } catch (err) { $("#ordersMsg").textContent = "No se pudieron cargar las órdenes: " + err.message; }
 }
@@ -956,6 +974,7 @@ function renderAll(page, append = false) {
     ));
   }
   tb.dataset.ultimo = ultimo || "";
+  labelCells($("#allResults"));
   $("#allResults").hidden = false;
   const shown = Math.min(page * 100, list.length);
   setMsg($("#allMsg"), `${list.length} producto(s) en total · mostrando ${shown}. Toque “Agregar” para sumarlo al pedido de ese proveedor.`);

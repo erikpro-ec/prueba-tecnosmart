@@ -218,3 +218,84 @@ tr.group td { background: var(--surface-2); font-weight: 700; font-size: 13px; t
 .lnk:disabled { color: var(--muted); text-decoration: none; cursor: not-allowed; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 50; font-size: 14px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
 .banner-warn { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 0 16px; }
+
+/* ---------- marca Tecnosmart ---------- */
+:root { --ts-cyan: #29c2de; --primary: #0e7490; --primary-soft: #cffafe; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --primary: #29c2de; --primary-ink: #04232b; --primary-soft: #0b3b47; } }
+:root[data-theme="dark"] { --primary: #29c2de; --primary-ink: #04232b; --primary-soft: #0b3b47; }
+.brandbar { background: #0b1f3a; border-bottom: 3px solid var(--ts-cyan); }
+.ts-logo { height: 52px; width: auto; display: block; }
+.brand { gap: 14px; }
+.brand-sub { color: #cbe9f1; border-left: 1px solid rgb(41 194 222 / .5); padding-left: 12px; line-height: 1.3; }
+.install-btn { background: var(--ts-cyan); color: #04232b; border-color: var(--ts-cyan); }
+.install-btn:hover { background: #7fdcec; }
+.tag.desc { background: #dcfce7; color: #166534; }
+.sub.iva0 { color: var(--ok); font-weight: 600; }
+
+/* ---------- móvil: tablas como tarjetas ---------- */
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  .brandbar-inner { padding: 10px 12px; gap: 8px; }
+  .ts-logo { height: 36px; }
+  .brand-sub { font-size: 11px; padding-left: 8px; }
+  .supplier-label { display: none; }
+  .logo-pill { padding: 4px 8px; }
+  .cx-logo { height: 22px; }
+  .install-btn { padding: 6px 10px; font-size: 13px; }
+  .toolbar { padding: 8px 12px; justify-content: flex-start; }
+  .toolbar .chip { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main { padding: 0 10px 40px; gap: 12px; }
+  .card { padding: 14px 12px; }
+  .tabs { gap: 4px; }
+  .tab { flex: 1 1 0; font-size: 14px; padding: 10px 8px; text-align: center; }
+  .search { flex-direction: column; align-items: stretch; }
+  .search > * { width: 100%; flex: 0 0 auto; }
+  .search input[type=search], .search input[type=password] { flex: 0 0 auto; height: auto; }
+  .search-card .search input[type=search] { font-size: 16px; } /* 16px evita el zoom automático de iOS */
+  #sortAll { width: 100%; }
+  .prov-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .prov-label, .prov-info { grid-column: 1 / -1; }
+  .prov-btn { justify-content: center; min-height: 46px; }
+  .prov-logo { height: 24px; }
+  .word-tecnomega, .word-intcomex, .word-idc { font-size: 17px; }
+  .order-form { grid-template-columns: 1fr; }
+  .submit-row .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .submit-row #submitOrder { grid-column: 1 / -1; }
+  .grid2f { grid-template-columns: 1fr; }
+
+  .table-wrap { overflow: visible; }
+  table.grid, table.grid tbody, table.grid tfoot { display: block; width: 100%; }
+  table.grid thead { display: none; }
+  table.grid tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 12px; margin-bottom: 10px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table.grid tbody tr:hover { background: var(--surface); }
+  table.grid tbody tr.warn { background: var(--warn-soft); }
+  table.grid td { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; padding: 4px 0; min-width: 0; text-align: right; }
+  table.grid td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; }
+  table.grid td.pname { grid-column: 1 / -1; display: block; text-align: left; font-size: 15px; min-width: 0; max-width: none; order: -2; }
+  table.grid td.pname::before, table.grid td.code::before, table.grid td.prov-cell::before { content: none; }
+  table.grid td.code { order: -3; justify-content: flex-start; flex-wrap: wrap; text-align: left; }
+  table.grid td.prov-cell { order: -4; justify-content: flex-start; }
+  table.grid td:empty, table.grid td:has(> img.thumb[style*="hidden"]) { display: none; }
+  table.grid td:has(> img.thumb) { order: -5; grid-column: 1 / -1; justify-content: flex-start; }
+  table.grid td:has(> img.thumb)::before { content: none; }
+  table.grid td:has(> .qty) { grid-column: 1 / 2; }
+  table.grid td:has(> .btn) { justify-content: flex-end; }
+  table.grid td:has(> .btn)::before { content: none; }
+  table.grid td:has(> .btn.primary) { grid-column: 2 / 3; }
+  table.grid td:has(> .btn.primary) .btn { width: 100%; }
+  table.grid td:has(> .comment) { grid-column: 1 / -1; }
+  table.grid td:has(> .comment) .comment { flex: 1; min-width: 0; }
+  table.grid .num .sub, table.grid .num .strike { display: inline; margin-left: 6px; }
+  table.grid tr.group { display: block; padding: 6px 4px; margin: 14px 0 6px; border: 0; background: none; }
+  table.grid tr.group td { display: block; background: none; padding: 0; text-align: left; }
+  table.grid tfoot tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px 4px; }
+  table.grid tfoot td { display: block; padding: 2px 0; text-align: left; }
+  table.grid tfoot td#tLabel { grid-column: 1 / -1; text-align: left; }
+  .big-grid .qty, .qty { width: 90px; }
+  .stock-txt { font-size: 16px; }
+  .toast { left: 16px; right: 16px; transform: none; text-align: center; }
+  table.grid td:has(> .btn.danger) { grid-column: 2 / 3; }
+}
+@media (max-width: 380px) { .prov-row { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+body.tab-todos .supplier { display: none; }

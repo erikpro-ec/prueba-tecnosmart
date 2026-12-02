@@ -22,4 +22,21 @@ Desde ese momento, ningún equipo puede usar el portal sin verificar su correo.
 - El acceso dura 90 días por equipo (configurable en `DIAS_SESION`).
 - **Revocar todos los accesos:** Configuración del proyecto ▸ Propiedades del script ▸ borre `SECRET`.
 
-Los correos salen desde la cuenta de Google que publica el script.
+## Que los códigos salgan desde un correo @tecnosmart.com.ec (Zoho)
+Google Apps Script no puede usar SMTP directamente. La forma segura es que **Gmail** envíe "como" su correo de Zoho;
+la contraseña SMTP queda guardada en la configuración de Gmail (cifrada por Google), **nunca en el código ni en GitHub**.
+
+1. En **Zoho Mail**: cree (o use) el buzón remitente, por ejemplo `compras@tecnosmart.com.ec`.
+   Si tiene activada la verificación en dos pasos, genere una **contraseña de aplicación**:
+   Zoho ▸ Mi cuenta ▸ Seguridad ▸ Contraseñas específicas de aplicación ▸ "Gmail SMTP".
+2. En la **misma cuenta de Google que publica el script**, abra Gmail ▸ ⚙ Ver todos los ajustes ▸ **Cuentas** ▸
+   "Enviar correo como" ▸ **Añadir otra dirección de correo**:
+   - Nombre: `Compras Tecnosmart` · Correo: `compras@tecnosmart.com.ec` · desmarque "Tratar como alias" si prefiere.
+   - Servidor SMTP: `smtp.zoho.com` (o `smtppro.zoho.com` si su dominio está en Zoho Workplace de pago)
+   - Puerto: **465** con **SSL** (o 587 con TLS) · Usuario: `compras@tecnosmart.com.ec` · Contraseña: la de aplicación del paso 1.
+   - Gmail envía un código de confirmación a ese buzón de Zoho: ábralo y confírmelo.
+3. En el editor del script: **Configuración del proyecto ▸ Propiedades del script ▸ Agregar**:
+   `REMITENTE` = `compras@tecnosmart.com.ec`
+4. Ejecute `probar` otra vez: el correo de prueba debe llegar desde `compras@tecnosmart.com.ec`.
+
+Si `REMITENTE` no está o el alias no está confirmado en Gmail, los códigos salen desde la cuenta de Google (funciona igual).

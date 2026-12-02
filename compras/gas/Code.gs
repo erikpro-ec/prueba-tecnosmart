@@ -66,13 +66,10 @@ function enviar_(b) {
   cache_().put("cod:" + email, JSON.stringify({ h: sha_(codigo + "|" + email), exp: ahora + TTL_CODIGO * 1000, i: 0, n: nom, a: ape }), TTL_CODIGO);
   envios.push(ahora);
   props_().setProperty(key, JSON.stringify(envios));
-  MailApp.sendEmail({
-    to: email, name: "Compras Tecnosmart",
-    subject: "Su código de acceso a Compras Tecnosmart: " + codigo,
-    htmlBody: "<p>Hola " + nom + ",</p><p>Su código para activar <b>Compras Tecnosmart</b> es:</p>" +
-      "<p style='font-size:28px;font-weight:bold;letter-spacing:4px'>" + codigo + "</p>" +
-      "<p>Vence en <b>4 minutos</b>. Si usted no lo pidió, ignore este correo y avise a gerencia.</p>",
-  });
+  enviarCorreo_(email, "Su código de acceso a Compras Tecnosmart: " + codigo,
+    "<p>Hola " + nom + ",</p><p>Su código para activar <b>Compras Tecnosmart</b> es:</p>" +
+    "<p style='font-size:28px;font-weight:bold;letter-spacing:4px'>" + codigo + "</p>" +
+    "<p>Vence en <b>4 minutos</b>. Si usted no lo pidió, ignore este correo y avise a gerencia.</p>");
   log_("código enviado", email, nom + " " + ape);
   return { ok: true, expira: TTL_CODIGO, restantes: MAX_ENVIOS - envios.length };
 }
@@ -97,6 +94,20 @@ function verificar_(b) {
   var token = Utilities.base64EncodeWebSafe(payload, Utilities.Charset.UTF_8) + "." + hmac_(payload);
   log_("acceso activado", email, c.n + " " + c.a);
   return { ok: true, token: token, exp: exp, email: email, nombre: c.n, apellido: c.a };
+}
+
+/**
+ * Envía el correo. Si existe la propiedad REMITENTE (ej. compras@tecnosmart.com.ec) y ese correo está configurado
+ * en Gmail como «Enviar como» (con el SMTP de Zoho), sale desde esa dirección. Si no, sale desde la cuenta de Google.
+ * La contraseña SMTP NUNCA va en este código: se guarda en la configuración de Gmail (ver LEEME.md).
+ */
+function enviarCorreo_(to, asunto, html) {
+  var de = (props_().getProperty("REMITENTE") || "").trim().toLowerCase();
+  if (de && GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(de) >= 0) {
+    GmailApp.sendEmail(to, asunto, "", { htmlBody: html, from: de, name: "Compras Tecnosmart" });
+  } else {
+    MailApp.sendEmail({ to: to, subject: asunto, htmlBody: html, name: "Compras Tecnosmart" });
+  }
 }
 
 function check_(t) {
@@ -124,5 +135,8 @@ function log_(evento, email, nombre) {
 function probar() {
   secret_();
   log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", "-");
-  MailApp.sendEmail(Session.getActiveUser().getEmail(), "Compras Tecnosmart: verificación instalada", "El servicio de verificación por correo quedó listo.");
+  var de = props_().getProperty("REMITENTE") || "(cuenta de Google)";
+  enviarCorreo_(Session.getActiveUser().getEmail(), "Compras Tecnosmart: verificación instalada",
+    "<p>El servicio de verificación por correo quedó listo.</p><p>Remitente configurado: <b>" + de + "</b>. Alias disponibles en Gmail: " +
+    (GmailApp.getAliases().join(", ") || "ninguno") + "</p>");
 }
