@@ -197,11 +197,13 @@ async function snapLoad(prov, force = false) {
   try { return await S.loading; } finally { S.loading = null; }
 }
 function idcFila(x) {
+  // IDC fija su precio como valor redondo (campo pvp4_con_iva) y su API lo "desglosa" en pvp4_neto = precio / 1,15.
+  // Ese valor redondo es el precio del proveedor SIN IVA: se usa como precio y el IVA se suma aparte.
+  // Productos exentos: IDC entrega neto = con_iva → IVA 0 %.
+  const neto = Number(x.pvp4_neto) || 0, base = Number(x.pvp4_con_iva) || neto;
   return {
     c: String(x.codigo), n: String(x.nombre || ""), l: x.categoria || "", st: Number(x.stock_total) || 0,
-    p: Number(x.pvp4_neto) || 0, pi: Number(x.pvp4_con_iva) || 0,
-    // En Ecuador el IVA es 15 % o 0 %: el redondeo de precios bajos da cocientes como 1,14 o 1,16
-    iva: x.pvp4_neto > 0 && x.pvp4_con_iva / x.pvp4_neto < 1.07 ? 0 : 15,
+    p: base, iva: neto > 0 && base / neto < 1.07 ? 0 : 15,
   };
 }
 function snapSearch(prov, q, soloStock = true) {
@@ -218,7 +220,7 @@ function snapInfo(prov) {
   const d = new Date(S.actualizado);
   const mins = Math.round((Date.now() - d) / 60000);
   const when = d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
-  if (S.ambiente === "pruebas") return `⚠ AMBIENTE DE PRUEBAS de ${SNAP_CFG[prov].nombre}: precios y stock NO reales · ${S.items.length} productos`;
+  if (S.ambiente === "pruebas") return `⚠ AMBIENTE DE PRUEBAS de ${SNAP_CFG[prov].nombre}: precios y stock NO reales · ${S.items.length} productos · datos del ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""}`;
   if (S.ambiente === "vivo") return `Precios y stock en vivo · ${S.items.length} productos (consultado ${d.toLocaleTimeString("es-EC", { timeStyle: "short" })})`;
   const test = S.ambiente === "test" ? "⚠ AMBIENTE DE PRUEBAS de Intcomex: precios y stock NO reales · " : "";
   return `${test}Inventario actualizado ${when}${mins > 90 ? " ⚠ hace más de " + Math.floor(mins / 60) + " h" : ""} · ${S.items.length} productos`;

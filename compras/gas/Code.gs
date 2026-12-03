@@ -82,6 +82,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.a === "ping") return out_({ ok: true });
   if (p.a === "check") return out_(check_(p.t));
+  if (p.a === "estado") return out_(estado_());
   return out_({ ok: false, error: "Acción no válida" });
 }
 function doPost(e) {
@@ -201,6 +202,7 @@ function tecnomega_() {
       l: String(p.Linea || "").trim(), m: String(p.Marca || "").trim(), st: String(p.Stock || "").trim(), p: Number(p.Precio) || 0 };
   }).filter(function (x) { return x.c && x.p > 0; });
   cachePut_("tm", JSON.stringify(items));
+  props_().setProperty("TM_ULTIMA", new Date().toISOString());
   return { ok: true, items: items };
 }
 
@@ -224,6 +226,7 @@ function idc_() {
   if (r.getResponseCode() !== 200) return { ok: false, status: 502, error: "IDC respondió " + r.getResponseCode() };
   var items = JSON.parse(r.getContentText());
   cachePut_("idc", JSON.stringify(items));
+  props_().setProperty("IDC_ULTIMA", new Date().toISOString());
   return { ok: true, items: items };
 }
 
@@ -269,6 +272,7 @@ function xpc_() {
       peso: Number(p.peso_kg) || null, img: img, gar: String(p.garantia || "").trim() };
   }).filter(function (x) { return x.c && x.p > 0; });
   cachePut_("xpc", JSON.stringify(items));
+  props_().setProperty("XPC_ULTIMA", new Date().toISOString());
   return { ok: true, items: items };
 }
 
@@ -282,6 +286,10 @@ function ixGet_(ruta) {
   return { url: base + ruta, muteHttpExceptions: true, headers: { Authorization: "Bearer apiKey=" + api + "&utcTimeStamp=" + ts + "&signature=" + firma, Accept: "application/json" } };
 }
 function sincronizarIntcomex() {
+  try { return sincronizarIntcomex_(); }
+  catch (e) { props_().setProperty("IX_ERROR", new Date().toISOString() + " " + String(e && e.message || e).slice(0, 300)); throw e; }
+}
+function sincronizarIntcomex_() {
   var r = UrlFetchApp.fetch(ixGet_("getcatalog?locale=es&format=json").url, ixGet_("getcatalog?locale=es&format=json"));
   if (r.getResponseCode() !== 200) throw new Error("Intcomex GetCatalog " + r.getResponseCode() + ": " + r.getContentText().slice(0, 200));
   var cat = JSON.parse(r.getContentText().replace(/^\uFEFF/, "")).filter(function (x) { return x.Type === "Physical"; });
@@ -305,6 +313,7 @@ function sincronizarIntcomex() {
   if (id) DriveApp.getFileById(id).setContent(json);
   else props_().setProperty("IX_FILE_ID", DriveApp.createFile("intcomex-compras-tecnosmart.json", json, "application/json").getId());
   cache_().remove("ix:n");
+  props_().setProperties({ IX_ULTIMA: new Date().toISOString(), IX_TOTAL: String(items.length), IX_ERROR: "" });
   Logger.log("Intcomex: " + items.length + " productos con precio");
   return items.length;
 }
@@ -318,6 +327,16 @@ function intcomex_() {
   cachePut_("ix", JSON.stringify(out));
   return out;
 }
+/* Estado público (solo fechas, sin datos): cuándo se actualizó cada proveedor y si el activador horario existe. */
+function estado_() {
+  var trig = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === "sincronizarIntcomex"; }).length;
+  return { ok: true, ahora: new Date().toISOString(),
+    intcomex: { ultima: props_().getProperty("IX_ULTIMA") || null, productos: Number(props_().getProperty("IX_TOTAL") || 0), activador_horario: trig > 0, error: props_().getProperty("IX_ERROR") || null },
+    tecnomega: { ultima: props_().getProperty("TM_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
+    idc: { ultima: props_().getProperty("IDC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
+    xpc: { ultima: props_().getProperty("XPC_ULTIMA") || null, modo: "en vivo con caché de 5 min" } };
+}
+
 /** Ejecute UNA vez desde el editor: sincroniza Intcomex ahora y programa la actualización cada hora. */
 function instalarIntcomex() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sincronizarIntcomex") ScriptApp.deleteTrigger(t); });
