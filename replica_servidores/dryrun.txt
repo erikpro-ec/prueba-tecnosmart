@@ -1,0 +1,301 @@
+SRV0021 Banco de Expansión JBOD QNAP TL-R6020SEP-RP | 60 bahías | Rack 4U | SA | $ 12654.99 | 1 img
+SRV0174 Servidor NAS UGREEN NASync DXP6800 Ultra | 6 bahías + 2 M.2 | Torre |  | $ 2129.99 | 3 img
+SRV0173 Servidor NAS UGREEN NASync DXP6800 Pro | 6 bahías + 2 M.2 | Torre | In | $ 1544.99 | 2 img
+SRV0172 Servidor NAS UGREEN NASync DXP4800 Plus | 4 bahías + 2 M.2 | Torre | I | $ 979.99 | 5 img
+SRV0175 Servidor NAS UGREEN NASync DXP2800 | 2 bahías + 2 M.2 | Torre | Intel  | $ 584.99 | 5 img
+SRV0170 Servidor NAS Synology SA3200D | 12 bahías | Rack 2U | Intel 4-cores |  | $ 12369.99 | 1 img
+SRV0169 Servidor NAS Synology RS11626xs+ | 16 bahías | Rack 3U | AMD 16-cores  | $ 14924.99 | 1 img
+SRV0168 Servidor NAS Synology RS1626xs+ | 4 bahías + 2 M.2 | Rack 1U | Intel 6 | $ 6394.99 | 1 img
+SRV0167 Servidor NAS Synology RS6426xs+ | 16 bahías | Rack 3U | Intel 8-cores  | $ 10794.99 | 1 img
+SRV0166 Servidor NAS Synology RS3618xs | 12 bahías | Rack 2U | Intel 4-cores | | $ 4869.99 | 1 img
+SRV0165 Servidor NAS Synology RS4826xs+ | 12 bahías | Rack 2U | Intel 8-cores  | $ 9059.99 | 1 img
+SRV0164 Servidor NAS Synology RS1221RP+ | 8 bahías | Rack 2U | AMD 4-cores | 4 | $ 3119.99 | 1 img
+SRV0163 Servidor NAS Synology RS826+ | 4 bahías | Rack 1U | AMD 4-cores | 4GB | $ 2179.99 | 1 img
+SRV0162 Servidor NAS Synology RS3626xs | 12 bahías | Rack 2U | Intel 6-cores | | $ 7284.99 | 0 img
+SRV0161 Servidor NAS Synology RS2825RP+ | 16 bahías | Rack 3U | AMD 4-cores |  | $ 5529.99 | 0 img
+SRV0160 Servidor NAS Synology RS1226+ | 8 bahías + 2 M.2 | Rack 2U | AMD 4-cor | $ 2894.99 | 0 img
+SRV0159 Servidor NAS Synology RS826RP+ | 4 bahías | Rack 1U | AMD 4-cores | 4G | $ 2474.99 | 1 img
+SRV0158 Servidor NAS Synology RS1226RP+ | 8 bahías + 2 M.2 | Rack 2U | AMD 4-c | $ 3479.99 | 1 img
+SRV0157 Servidor NAS Synology RS422+ | 4 bahías | Rack 1U | AMD 2-cores | 2GB | $ 1169.99 | 1 img
+SRV0156 Servidor NAS Synology RS2423+ | 12 bahías | Rack 2U | AMD 4-cores | 8G | $ 4209.99 | 1 img
+SRV0155 Servidor NAS Synology DS725neo+ | 2 bahías + 2 M.2 | Torre | AMD 2-cor | $ 864.99 | 1 img
+SRV0154 Servidor NAS Synology DS1825neo+ | 8 bahías + 2 M.2 | Torre | AMD 4-co | $ 1734.99 | 1 img
+SRV0153 Servidor NAS Synology DS3622xs+ | 12 bahías | Torre | Intel 6-cores |  | $ 4974.99 | 1 img
+SRV0152 Servidor NAS Synology DS1525neo+ | 5 bahías + 2 M.2 | Torre | AMD 4-co | $ 1369.99 | 1 img
+SRV0151 Servidor NAS Synology DS1823xs+ | 8 bahías + 2 M.2 | Torre | AMD 4-cor | $ 2939.99 | 1 img
+SRV0150 Servidor NAS Synology DS124 | 1 bahías | Torre | ARM 4-cores | 1GB | $ 234.99 | 1 img
+SRV0149 Servidor NAS Synology DS725+ | 2 bahías + 2 M.2 | Torre | AMD 2-cores  | $ 1189.99 | 1 img
+SRV0148 Servidor NAS Synology DS423 | 4 bahías | Torre | ARM 4-cores | 2GB | $ 584.99 | 1 img
+SRV0147 Servidor NAS Synology DS223 | 2 bahías | Torre | ARM 4-cores | 2GB | $ 354.99 | 1 img
+SRV0146 Servidor NAS Synology DS223j | 2 bahías | Torre | ARM 4-cores | 1GB | $ 244.99 | 1 img
+SRV0145 Servidor NAS Synology DS1525+ | 5 bahías + 2 M.2 | Torre | AMD 4-cores | $ 1469.99 | 1 img
+SRV0144 Servidor NAS Synology DS425+ | 4 bahías + 2 M.2 | Torre | Intel 4-core | $ 694.99 | 1 img
+SRV0143 NASbook QNAP TBS-h574TX | 5 bahías + 5 E1.S/M.2 | Sobremesa | Intel 10 | $ 2574.99 | 1 img
+SRV0142 NASbook QNAP TBS-464 | 4 M.2 | Sobremesa | Intel 4-cores | 8GB | $ 949.99 | 1 img
+SRV0141 Servidor NAS QNAP TS-H1290FX | 12 bahías U.2 | Torre | AMD 8-cores | 6 | $ 12874.99 | 1 img
+SRV0140 Servidor NAS QNAP TVS-h1688X (variante B) | 16 bahías + 2 M.2 | Torre  | $ 7549.99 | 1 img
+SRV0139 Servidor NAS QNAP TVS-AIh1688ATX-U9 | 12 bahías + 4 U.2 | Torre | Inte | $ 7494.99 | 1 img
+SRV0138 Servidor NAS QNAP TVS-h1688X-W1250 | 16 bahías + 2 M.2 | Torre | Intel | $ 7364.99 | 1 img
+SRV0137 Servidor NAS QNAP TVS-AIh1688ATX-U7 | 12 bahías + 4 U.2 | Torre | Inte | $ 6639.99 | 1 img
+SRV0136 Servidor NAS QNAP TS-h1277AFX | 12 bahías | Torre | AMD 8-cores | 32GB | $ 6459.99 | 1 img
+SRV0135 Servidor NAS QNAP TVS-h874T | 8 bahías + 2 M.2 | Torre | Intel 12-core | $ 6254.99 | 1 img
+SRV0134 Servidor NAS QNAP TVS-h1277AX | 8 bahías + 4 U.2 | Torre | AMD 6-cores | $ 4994.99 | 1 img
+SRV0133 Servidor NAS QNAP TVS-h874T | 8 bahías + 2 M.2 | Torre | Intel 12-core | $ 4459.99 | 1 img
+SRV0132 Servidor NAS QNAP TVS-h877AX | 6 bahías + 2 U.2 | Torre | AMD 6-cores  | $ 4419.99 | 1 img
+SRV0131 Servidor NAS QNAP TVS-h874-I7 | 8 bahías + 2 M.2 | Torre | Intel 16-co | $ 4259.99 | 1 img
+SRV0130 Servidor NAS QNAP TVS-h874-I5 | 8 bahías + 2 M.2 | Torre | Intel 16-co | $ 3759.99 | 1 img
+SRV0129 Servidor NAS QNAP TVS-h674T | 6 bahías + 2 M.2 | Torre | Intel 6-cores | $ 3599.99 | 1 img
+SRV0128 Servidor NVR QNAP QVP-85B | 8 bahías + 2 M.2 | Torre | Intel 6-cores | | $ 3464.99 | 1 img
+SRV0127 Servidor NAS QNAP TVS-h674 | 6 bahías + 2 M.2 | Torre | Intel 6-cores  | $ 3399.99 | 1 img
+SRV0126 Servidor NAS QNAP TVS-h674 | 6 bahías + 2 M.2 | Torre | Intel 6-cores  | $ 2759.99 | 1 img
+SRV0125 Servidor NAS QNAP TVS-h474 | 4 bahías + 2 M.2 | Torre | Intel 4-cores  | $ 2254.99 | 1 img
+SRV0124 Servidor NAS QNAP TS-855X | 8 bahías + 2 M.2 | Torre | Intel 8-cores | | $ 2279.99 | 1 img
+SRV0123 Servidor NAS QNAP TS-h966TX | 5 bahías + 4 U.2 | Torre | Intel 6-cores | $ 1884.99 | 1 img
+SRV0122 Servidor NAS QNAP TS-i410X | 4 bahías | Sobremesa | Intel 4-cores | 8G | $ 1724.99 | 1 img
+SRV0121 Servidor NAS QNAP TS-h865 | 6 bahías + 2 E1.S/M.2 | Torre | Intel 4-co | $ 1454.99 | 1 img
+SRV0120 Servidor NAS QNAP TS-673A | 6 bahías + 2 M.2 | Torre | AMD 4-cores | 8 | $ 1474.99 | 1 img
+SRV0119 Servidor NAS QNAP TS-832PX | 8 bahías | Torre | ARM 4-cores | 4GB | $ 1479.99 | 1 img
+SRV0118 Servidor NAS QNAP TS-410E | 4 bahías | Sobremesa | Intel 4-cores | 8GB | $ 1264.99 | 1 img
+SRV0116 Servidor NAS QNAP TS-632X | 6 bahías | Torre | ARM 4-cores | 4GB | $ 1159.99 | 1 img
+SRV0115 Servidor NAS QNAP TS-932PX | 9 bahías | Torre | ARM 4-cores | 4GB | $ 1104.99 | 1 img
+SRV0114 Servidor NAS QNAP TS-AI642 | 6 bahías | Torre | ARM 8-cores | 8GB | $ 1079.99 | 1 img
+SRV0113 Servidor NAS QNAP TS-453E | 4 bahías + 2 M.2 | Torre | Intel 4-cores | | $ 1064.99 | 1 img
+SRV0112 Servidor NAS QNAP TS-432X | 4 bahías | Torre | ARM 4-cores | 4GB | $ 974.99 | 1 img
+SRV0111 Servidor NAS QNAP TS-462A | 4 bahías + 2 M.2 | Torre | Intel 4-cores | | $ 894.99 | 1 img
+SRV0110 Servidor NAS QNAP TS-253E | 2 bahías + 2 M.2 | Torre | Intel 4-cores | | $ 869.99 | 1 img
+SRV0109 Centro de datos perimetral QNAP QBoat-300 | 3 bahías + 3 M.2 | Riel DI | $ 794.99 | 1 img
+SRV0107 Servidor NAS QNAP TS-262A | 2 bahías + 2 M.2 | Torre | Intel 4-cores | | $ 639.99 | 1 img
+SRV0106 Servidor NAS QNAP TS-216G | 2 bahías | Torre | ARM 4-cores | 4GB | $ 444.99 | 1 img
+SRV0105 Servidor NAS QNAP TS-133 | 1 bahía | Torre | ARM 4-cores | 2GB | $ 264.99 | 1 img
+SRV0104 Servidor NAS QNAP TDS-h2489FU | 24 bahías U.2 + 2 M.2 | Rack | Intel 2 | $ 20099.99 | 1 img
+SRV0103 Servidor NAS QNAP ES1686dc | 16 bahías | Rack 3U | Intel 8-cores | 64G | $ 18734.99 | 1 img
+SRV0102 Servidor NAS QNAP TS-h2490FU-7302P | 24 bahías U.2 | Rack | AMD 16-cor | $ 18204.99 | 1 img
+SRV0101 Servidor NAS QNAP TS-h3087XU-RP | 30 bahías | Rack 4U | Intel 8-cores  | $ 17269.99 | 1 img
+SRV0100 Servidor NAS QNAP TS-h2490FU-7232P | 24 bahías U.2 | Rack | AMD 16-cor | $ 15789.99 | 1 img
+SRV0096 Servidor NAS QNAP TS-h1090FU-7302P | 10 bahías U.2 | Rack | AMD 16-cor | $ 15019.99 | 1 img
+SRV0092 Servidor NAS QNAP TS-h2287XU-RP | 22 bahías | Rack 3U | Intel 6-cores  | $ 14374.99 | 1 img
+SRV0089 Servidor NAS QNAP TS-h1090FU-7232P | 10 bahías U.2 | Rack | AMD 16-cor | $ 12889.99 | 1 img
+SRV0088 Servidor NAS QNAP TS-h2490FU | 24 bahías U.2 | Rack | AMD 16-cores | 3 | $ 12944.99 | 1 img
+SRV0087 Servidor NAS QNAP TS-h2287XU-RP | 22 bahías | Rack 3U | Intel 6-cores  | $ 10819.99 | 1 img
+SRV0086 Servidor NAS QNAP TS-h2477AXU-RP | 24 bahías + 2 M.2 | Rack 4U | AMD 8 | $ 10869.99 | 1 img
+SRV0083 Servidor NAS QNAP TS-h1090FU | 10 bahías U.2 | Rack | AMD 16-cores | 3 | $ 10189.99 | 1 img
+SRV0082 Servidor NAS QNAP TS-h3077AFU | 30 bahías | Rack 2U | AMD 8-cores | 64 | $ 9944.99 | 1 img
+SRV0081 Servidor NAS QNAP TS-h1677AXU-RP | 16 bahías + 2 M.2 | Rack 3U | AMD 8 | $ 8549.99 | 1 img
+SRV0080 Servidor NAS QNAP TS-h3077AFU | 30 bahías | Rack 2U | AMD 8-cores | 32 | $ 7954.99 | 1 img
+SRV0077 Servidor NAS QNAP TS-h1277AXU-RP | 12 bahías + 2 M.2 | Rack 2U | AMD 8 | $ 7959.99 | 1 img
+SRV0075 Servidor NAS QNAP TS-h1886XU-RP | 18 bahías | Rack | Intel 4-cores | 3 | $ 7389.99 | 1 img
+SRV0074 Servidor NAS QNAP TS-h1277AXU-RP | 12 bahías + 2 M.2 | Rack 2U | AMD 8 | $ 6539.99 | 1 img
+SRV0072 Servidor NAS QNAP TS-h1077AFU | 10 bahías | Rack 1U | AMD 8-cores | 32 | $ 6059.99 | 1 img
+SRV0071 Servidor NAS QNAP TS-1673AU-RP | 16 bahías | Rack 3U | AMD 4-cores | 1 | $ 4674.99 | 1 img
+SRV0070 Servidor NAS QNAP TS-h1655XeU-RP | 12 bahías + 4 E1.S/M.2 | Rack 3U |  | $ 4274.99 | 1 img
+SRV0068 Servidor NAS QNAP TS-1273AU-RP | 12 bahías | Rack 2U | AMD 4-cores | 8 | $ 3804.99 | 1 img
+SRV0067 Servidor NAS QNAP TS-h1465U-RP | 12 bahías + 2 E1.S/M.2 | Rack 2U | In | $ 3444.99 | 7 img
+SRV0066 Servidor NAS QNAP TS-873AeU-RP | 8 bahías + 2 M.2 | Rack 2U | AMD 4-co | $ 3204.99 | 1 img
+SRV0063 Servidor NAS QNAP TS-855eU-RP | 8 bahías + 2 M.2 | Rack 2U | Intel 8-c | $ 3064.99 | 1 img
+SRV0062 Servidor NAS QNAP TS-1264U-RP | 12 bahías | Rack 2U | Intel 4-cores |  | $ 3089.99 | 1 img
+SRV0061 Servidor NAS QNAP TS-h1065eU-RP | 8 bahías + 2 E1.S/M.2 | Rack 2U | In | $ 2919.99 | 1 img
+SRV0060 Servidor NAS QNAP TS-1232PXU-RP | 12 bahías | Rack 2U | ARM 4-cores |  | $ 2599.99 | 1 img
+SRV0053 Servidor NAS QNAP TS-873AeU | 8 bahías + 2 M.2 | Rack 2U | AMD 4-cores | $ 2484.99 | 1 img
+SRV0052 Servidor NAS QNAP TS-864eU-RP | 8 bahías | Rack 2U | Intel 4-cores | 8 | $ 2494.99 | 1 img
+SRV0051 Servidor NAS QNAP TS-855eU | 8 bahías + 2 M.2 | Rack 2U | Intel 8-core | $ 2489.99 | 1 img
+SRV0046 Servidor NAS QNAP TS-h1065eU | 8 bahías + 2 E1.S/M.2 | Rack 2U | Intel | $ 2454.99 | 1 img
+SRV0045 Servidor NAS QNAP TS-832PXU-RP | 8 bahías | Rack 2U | ARM 4-cores | 4G | $ 2099.99 | 1 img
+SRV0043 Servidor NAS QNAP TS-864eU | 8 bahías | Rack 2U | Intel 4-cores | 8GB | $ 2014.99 | 1 img
+SRV0042 Servidor NAS QNAP TS-464U-RP | 4 bahías | Rack 1U | Intel 4-cores | 8G | $ 2004.99 | 1 img
+SRV0040 Servidor NAS QNAP TS-832PXU | 8 bahías | Rack 2U | ARM 4-cores | 4GB | $ 1729.99 | 1 img
+SRV0032 Servidor NAS QNAP TS-432PXU-RP | 4 bahías | Rack 1U | ARM 4-cores | 2G | $ 1644.99 | 1 img
+SRV0030 Servidor NAS QNAP TS-464U | 4 bahías | Rack 1U | Intel 4-cores | 8GB | $ 1634.99 | 1 img
+SRV0028 Servidor NAS QNAP TS-h765eU | 4 bahías + 3 E1.S/M.2 | Rack 1U | Intel  | $ 1384.99 | 1 img
+SRV0027 Servidor NAS QNAP TS-464eU | 4 bahías + 2 M.2 | Rack 1U | Intel 4-core | $ 1249.99 | 1 img
+SRV0025 Servidor NAS QNAP TS-432PXU | 4 bahías | Rack 1U | ARM 4-cores | 2GB | $ 1204.99 | 1 img
+SRV0024 Servidor NAS QNAP TS-435XeU | 4 bahías + 2 M.2 | Rack 1U | ARM 4-cores | $ 1109.99 | 1 img
+SRV0023 Servidor NAS QNAP TS-432XeU | 4 bahías | Rack 1U | ARM 4-cores | 4GB | $ 1009.99 | 1 img
+SRV0022 Servidor NAS QNAP TS-433eU | 4 bahías | Rack 1U | ARM 4-cores | 4GB | $ 909.99 | 1 img
+SRV0020 Banco de Expansión JBOD QNAP TL-R1620SDC | 16 bahías | Rack 3U | SAS 1 | $ 5249.99 | 1 img
+SRV0019 Banco de Expansión JBOD QNAP TL-R1620SEP-RP | 16 bahías | Rack 3U | SA | $ 4674.99 | 1 img
+SRV0018 Banco de Expansión JBOD QNAP TL-R1600PES-RP | 16 bahías | Rack 3U | $ 3819.99 | 1 img
+SRV0017 Banco de Expansión JBOD QNAP TL-R1200PES-RP | 12 bahías | Rack 2U | $ 3229.99 | 1 img
+SRV0016 Banco de Expansión JBOD QNAP TL-R1210TC4-RP | 12 bahías | Rack 2U | US | $ 2199.99 | 1 img
+SRV0011 Banco de Expansión JBOD QNAP TL-D810TC4 | 8 bahías | Torre | USB4 Type | $ 1184.99 | 1 img
+SRV0010 Banco de Expansión JBOD QNAP TL-D800C | 8 bahías | Torre | USB-C 3.2 G | $ 859.99 | 1 img
+SRV0007 Banco de Expansión JBOD QNAP TR-004 | 4 bahías | Torre | USB-C 3.2 Gen | $ 334.99 | 1 img
+SRV0171 Banco de Expansión JBOD QNAP TL-R2400PES-RP | 24 bahías | Rack 4U | $ 5174.99 | 1 img
+SRV0117 Servidor NAS QNAP TS-664 | 6 bahías + 2 M.2 | Torre | Intel 4-cores |  | $ 1174.99 | 1 img
+SRV0108 Servidor NAS QNAP TS-264 | 2 bahías + 2 M.2 | Torre | Intel 4-cores |  | $ 714.99 | 1 img
+SRV0015 Banco de Expansión JBOD QNAP TL-R1200C-RP | 12 bahías | Rack 2U | USB- | $ 1394.99 | 1 img
+SRV0013 NAS Synology DiskStation DS1825+ | 8 Bahías | AMD Ryzen V1500B | 8GB D | $ 2067.99 | 1 img
+SRV0035 Servidor NAS QNAP TS-473A-8G – CPU AMD v1500B 4-Core – 8GB DDR4 – 4 BA | $ 1124.99 | 2 img
+PCD0192 Servidor/Workstation ASUS ASCENT GX10 | 128GB LPDDR5X – 1TB | NVIDIA G | $ 7889.99 | 4 img
+SRV0044 Servidor Dell PowerEdge R7515 | 1x AMD EPYC 7443P  24C/48T| RAM 16GB E | $ 5491.99 | 1 img
+ Rail Kit QNAP For 2 Ru Rackmount Models | $ 212.00 | 2 img
+ QNAP TS-464u-rp-us | $ 2260.00 | 5 img
+ QNAP TS-464-8g-us | $ 1018.00 | 6 img
+ QNAP TS-435xeu | $ 1108.00 | 6 img
+ QNAP TS-433 | $ 679.00 | 5 img
+ QNAP TS-432X | $ 1000.00 | 6 img
+ Servidor NAS QNAP TS-233 | $ 386.00 | 5 img
+ Servidor NAS QNAP TS-H765eU | $ 1366.00 | 6 img
+SRV0056 SERVIDOR NAS QNAP TS-464-8G – 4 BAHÍAS – INTEL CELERON QUAD-CORE – M.2 | $ 1003.99 | 1 img
+SRV0055 SERVIDOR NAS QNAP TS-433 – 4 BAHÍAS – CORTEX A55 QUAD CORE – 4GB ONBOA | $ 581.99 | 1 img
+SRV0054 SERVIDOR NAS QNAP TS-233 – 2 BAHÍAS – CORTEX A55 QUAD CORE – 2GB ONBOA | $ 301.99 | 1 img
+SRV0002 Supercomputador para IA | Gigabyte W775-V10-L01 | NVIDIA GB300 Grace B | $ 141499.99 | 4 img
+SRV078 Servidor NAS WD My Cloud EX2 Ultra – Sin discos | $ 259.99 | 1 img
+TS-AGENT-10 Asus Agent HomeLab / AI Node | ROG X870E DH | RYZEN 9 9950X3D | 128GB  | $ 14160.00 | 2 img
+TS-AGENT-09 Asus Agent HomeLab / AI Node | ROG Z890 | ULTRA 9 285K | 128GB | 4TB | | $ 13860.00 | 2 img
+TS-AGENT-07 Asus Agent Computer para Desarrollo IA | Z890 | Ultra 9 285K | 128GB | | $ 9020.00 | 2 img
+TS-AGENT-06 Asus Agent Computer para Desarrollo IA | PROART B850 | RYZEN 9 9950X | | $ 8980.00 | 2 img
+TS-AGENT-05 Asus Agent Computer Personal AI | AMD X870 | RYZEN 9 9900X | 64GB | 2T | $ 5550.00 | 2 img
+TS-AGENT-04 Asus Agent Computer Personal AI | Z890 | Ultra 9 285K | 64GB | 2TB | R | $ 5550.00 | 2 img
+TS-AGENT-03 Asus Agent Computer Personal AI | ROG B860-F | Ultra 7 270K+ | 64GB |  | $ 4870.00 | 2 img
+TS-AGENT-02 Asus Agent Computer Personal AI | B850 | RYZEN 7 9700X | 32GB | 1TB |  | $ 3580.00 | 2 img
+TS-AGENT-08 Asus Agent Computer para Desarrollo IA | PROART X870E | RYZEN 9 9950X  | $ 13750.00 | 2 img
+TS-AGENT-01 Asus Agent Computer Personal AI | B860 | Ultra 7 | 32GB | 1TB | RTX 50 | $ 3190.00 | 2 img
+ PC Desktop Servidor Intel Ultra 9 285K | 32GB DDR5 | RAID 2x1TB SSD |  | $ 2660.00 | 5 img
+ PC Desktop Workstation Intel Ultra 7 270K+ | TUF B860 WiFi7 | 32GB DDR | $ 1799.00 | 5 img
+ PC Desktop Workstation Intel Ultra 7 265KF | TUF B860 | 32GB DDR5 | 1T | $ 2099.00 | 1 img
+ IA Workstation AMD ThreadRipper + Dual GeForce RTX 5090 + 128GB RAM DD | $ 28900.00 | 4 img
+PCD0195 COMPUTADOR DESKTOP SPEEDMIND – AMD RYZEN 7 5700G – 16GB RAM – 500GB SS | $ 573.99 | 0 img
+ PC Early Streamer – Intel Core i5 – RTX 3050 6GB | $ 0.00 | 0 img
+ PC Early Streamer – Intel Core i5 | $ 0.00 | 0 img
+ PC Early Streamer – Intel Core i5 | $ 0.00 | 0 img
+PCD0153 MINI PC ASUS NUC 14 PRO – INTEL CORE ULTRA 5 125H – DDR5 – M.2 – WIFI/ | $ 601.99 | 1 img
+PCD0187 MINI PC ASUS NUC 15 PRO INTEL CORE ULTRA 5 225H – DDR5 – M.2 – WIFI/BT | $ 659.99 | 0 img
+PCD0048 MINI PC ASUS NUC 14 Essential – Intel N150 – 2xDDR5 – M.2/SATA | WIFI+ | $ 199.99 | 2 img
+PCD0058 MINI PC ASUS NUC 14 PRO – INTEL CORE 3 100U – 2xDDR5 – M.2 – WIFI6 + B | $ 467.99 | 0 img
+PCD0182 PC ASUS ROG G700F ULTRA 7 265KF – 32GB DDR5 – GEFORCE RTX 5070 12GB GD | $ 3699.99 | 1 img
+PCD0194 Torre CPU AMD RYZEN 5 8500G – Placa A620M – RAM 16GB DDR5 – 500GB SSD  | $ 673.99 | 0 img
+PCD0196 COMPUTADOR DESKTOP SPEEDMIND – INTEL CORE i7-12700 – 16GB RAM DDR5 – 5 | $ 909.99 | 0 img
+PCD0190 PC LENOVO LOQ 26ADR10 – R7 8745HX – 16GB – 1TB – RTX 5060 8GB (91DF003 | $ 1793.99 | 5 img
+ PC ASUS ROG G700TF-7265KF036X Core Ultra 7 265KF | RTX 5070 12GB | 32G | $ 3999.00 | 7 img
+ PC PBA AMD RYZEN 9 9950X3D | x870 | RTX 5090 32GB | RAM 64GB | SSD 2TB | $ 12895.00 | 2 img
+pc-r5-5600G-A520-16G-500G Torre CPU PC AMD Ryzen 5 5600G | 16GB DDR4 | SSD 500GB | Fuente + Case | $ 699.00 | 2 img
+ PC/Torre CPU Core i9-14900K, Z790, SSD 1TB, 32GB DDR5 + RTX 4070 TI SU | $ 3988.00 | 2 img
+ PC/Torre CPU Ryzen 7-8700G, A620, SSD 500GB, 16GB DDR5 | $ 1088.00 | 0 img
+HDD0568 Disco duro interno WD Red Pro 20TB para NAS | 3.5″ SATA | 7200 RPM (WD | $ 1497.99 | 1 img
+HDD0014 Disco duro interno WD Red Pro 18TB para NAS | 3.5″ SATA | 7200 RPM (WD | $ 537.99 | 1 img
+HDD0567 Disco duro interno WD Red Pro 10TB para NAS | 3.5″ SATA | 7200 RPM (WD | $ 929.99 | 1 img
+HDD0566 Disco duro interno WD Red Pro 8TB para NAS | 3.5″ SATA | 7200 RPM (WD8 | $ 759.99 | 1 img
+HDD0034 Disco duro interno WD Red Plus 6TB para NAS | 3.5″ SATA | 5400 RPM (WD | $ 339.99 | 1 img
+HDD0565 Disco duro interno WD Red Plus 10TB para NAS | 3.5″ SATA | 7200 RPM (W | $ 814.99 | 1 img
+HDD0564 Disco duro interno empresarial Synology HAS5320 24TB | 3.5″ SAS | 7200 | $ 1720.99 | 1 img
+HDD0563 Disco duro interno empresarial Synology HAS5310 12TB | 3.5″ SAS | 7200 | $ 1257.99 | 1 img
+HDD0562 Disco duro interno Synology HAT3310 Plus 12TB para NAS | 3.5″ SATA | 7 | $ 986.99 | 1 img
+HDD0561 Disco duro interno empresarial Synology HAS5310 20TB | 3.5″ SAS | 7200 | $ 1527.99 | 1 img
+HDD0560 Disco duro interno empresarial Synology HAT5310 16TB | 3.5″ SATA | 720 | $ 1353.99 | 1 img
+HDD0559 Disco duro interno empresarial Synology HAT5300 12TB | 3.5″ SATA | 720 | $ 1189.99 | 1 img
+HDD0558 Disco duro interno empresarial Synology HAT5320 8TB | 3.5″ SATA | 7200 | $ 1064.99 | 1 img
+HDD0557 Disco duro interno empresarial Synology HAT5310 20TB | 3.5″ SATA | 720 | $ 1469.99 | 1 img
+HDD0556 Disco duro interno empresarial Synology HAT5320 24TB | 3.5″ SATA | 720 | $ 1691.99 | 1 img
+HDD0555 Disco duro interno Synology HAT3300 Plus 6TB para NAS | 3.5″ SATA | 54 | $ 602.99 | 1 img
+HDD0043 Disco duro interno Synology HAT3320 Plus 20TB para NAS | 3.5″ SATA | 7 | $ 1124.99 | 1 img
+HDD0554 Disco duro interno Synology HAT3320 Plus 8TB para NAS | 3.5″ SATA | 72 | $ 767.99 | 1 img
+HDD0553 Disco duro interno Synology HAT3300 Plus 4TB para NAS | 3.5″ SATA | 54 | $ 477.99 | 1 img
+HDD0552 Disco duro interno Synology HAT3310 Plus 16TB para NAS | 3.5″ SATA | 7 | $ 1093.99 | 1 img
+HDD0086 Disco Duro WD Black 4TB 7200 RPM | $ 433.99 | 0 img
+HDD0105 Disco Duro WD Purple 4TB Videovigilancia | $ 352.99 | 1 img
+HDD0010 Disco Duro Synology HAT5320 4TB | 3.5″ SATA III | 7200 RPM | 512MB | E | $ 788.99 | 1 img
+HDD0017 DISCO DURO INTERNO TOSHIBA N300 16TB – SATA 7200RPM – 256MB CACHE – PA | $ 574.99 | 1 img
+HDD0030 Disco duro interno WD RED Plus 12TB 3.5″ 7200RPM para NAS (WD120EFBX) | $ 537.99 | 1 img
+HDD0117 Disco Duro interno WD RED PLUS 10TB WD101EFBX 7200RPM 3.5″ 256MB para  | $ 365.99 | 1 img
+HDD0281 DISCO DURO WD RED PLUS 8TB – NAS SATA 6GB/S – CACHE 256MB – 3.5″ – 564 | $ 374.99 | 1 img
+HDD0537 DISCO DURO WD PURPLE SURVEILLANCE 2TB SATA-III – 3.5″ SATA 6 GbS 128 M | $ 138.99 | 1 img
+HDD0530 DISCO DURO EXTERNO ADATA HD330 2.5 DURABLE 4TB – USB 3.2 – BLACK (AHD3 | $ 163.99 | 1 img
+HDD0033 DISCO DURO EXTERNO ADATA HM800 8TB – USB 3.2 GEN 1 + TURBOHDD – DESKTO | $ 321.99 | 1 img
+HDD0342 DISCO DURO EXTERNO ADATA HD710 PRO 2TB USB 3.0 AntiShock Negro/Rojo (A | $ 103.99 | 0 img
+HDD0228 Disco Duro externo ADATA HD710M PRO 2TB 2.5 USB 3.0 – CAMUFLAJE (AHD71 | $ 107.99 | 1 img
+HDD0532 DISCO DURO SEAGATE IRONWOLF 12TB 3.5 SATA 7200RPM (ST12000VN008) | $ 368.99 | 2 img
+HDD0313 DISCO DURO INTERNO WD RED PRO 12TB – 7200RPM – 256MB CACHE PARA NAS –  | $ 921.99 | 2 img
+HDD0317 Disco duro WD Purple 4TB 3.5 WD42PURZ Surveillance – Sata 6Gb/s | $ 378.99 | 1 img
+HDD0474 Disco Duro Server HP 861691-B21 1TB SATA 7200 RPM 3.5″ | $ 195.99 | 1 img
+HDD0308 Disco Duro HPE HDD 1TB SATA 7.2K LF 861686-B21 / 861686B21 | $ 127.99 | 1 img
+HDD0268 Disco Duro Externo Adata HD710 Pro 2.5, 1TB, USB 3.0, Negro (AHD710P-1 | $ 105.99 | 1 img
+HDD0512 DISCO DURO EXTERNO SEAGATE EXPANSION 8TB – USB 3.0 WITH RESCUE DATA RE | $ 227.99 | 4 img
+HDD0280 DISCO DURO EXTERNO ADATA HD710 PRO 2TB USB 3.0 ANTISHOCK NEGRO/AZUL (A | $ 103.99 | 4 img
+HDD0508 DISCO DURO EXTERNO ADATA HD710 PRO 2.5 – 2TB – USB 3.2 GEN 1 – ANTISHO | $ 103.99 | 4 img
+HDD0441 Disco Duro Seagate Barracuda 2TB – 3.5″ | $ 94.99 | 1 img
+HDD0101 Dusco Duro WD Purple 1TB – 3.5 – (WD10PURZ) | $ 141.99 | 2 img
+HDD0277 Dusco Duro WD Purple 2TB – 3.5″ | $ 117.99 | 1 img
+HDD0230 Dusco Duro WD Blue 1TB – 2.5″ | $ 81.99 | 1 img
+HDD0442 Dusco Duro externo Adata HD710 Pro 4TB Black | $ 221.99 | 2 img
+HDD0376 Dusco Duro externo Adata HD710 Pro 2TB Black | $ 147.99 | 2 img
+SSD0304 SSD interno Synology SAT5210 7TB para NAS | 2.5″ SATA (SAT5210-7000G) | $ 7911.99 | 1 img
+SSD0303 SSD interno Synology SAT5221 3.84TB para NAS | 2.5″ SATA (SAT5221-3840 | $ 4459.99 | 1 img
+SSD0302 SSD interno Synology SAT5221 960GB para NAS | 2.5″ SATA (SAT5221-960G) | $ 1720.99 | 1 img
+SSD0301 SSD interno Synology SAT5221 1.92TB para NAS | 2.5″ SATA (SAT5221-1920 | $ 3072.99 | 1 img
+SSD0300 SSD interno Synology SNV5420 1.6TB NVMe M.2 2280 para NAS | PCIe 3.0 x | $ 2804.99 | 1 img
+SSD0299 SSD interno Synology SNV5420 800GB NVMe M.2 2280 para NAS | PCIe 3.0 x | $ 1308.99 | 1 img
+SSD0298 SSD interno Synology SNV3410 400GB NVMe M.2 2280 para NAS | PCIe 3.0 x | $ 758.99 | 1 img
+SSD0074 SSD WD Green 500GB SATA 2.5″ | $ 126.99 | 0 img
+SSD0067 SSD Lexar NM610PRO 500GB 3000MB/s | $ 140.99 | 0 img
+HDD0167 SSD Crucial BX500 1TB SATA 2.5″ | $ 184.99 | 1 img
+SSD0075 SSD Synology SNV5420 400GB | M.2 2280 NVMe | 3000 MB/s | Enterprise (S | $ 826.99 | 1 img
+SSD0068 SSD Corsair MP600 MINI 2TB NVMe M.2 2230 | 7000MB/s lectura | 6200MB/s | $ 494.99 | 2 img
+SSD0219 SSD ADATA SU650 240GB SATA 2.5″ | 520MB/s lectura | 450MB/s escritura | $ 62.99 | 2 img
+SSD0072 SSD Kingston FURY Renegade G5 4TB | M.2 2280 NVMe PCIe 5.0 | Hasta 14. | $ 686.99 | 1 img
+SSD0064 SSD ACER SA100 240GB 2.5″ SATA III 6GB/S (SA100-240GB) | $ 74.99 | 1 img
+SSD0065 SSD ACER SA100 480GB 2.5″ SATA III 6GB/S (SA100-480GB) | $ 116.99 | 0 img
+SSD0063 SSD ADATA ULTIMATE SU800 256GB – SATA – 560/520Mps (ASU800NS38-256GT-C | $ 88.99 | 0 img
+SSD0071 SSD Adata XPG SX8200 Pro 512GB – M.2 PCI-E | $ 144.99 | 0 img
+SSD0244 SSD ADATA LEGEND 710 256GB M.2 2280 PCIE GEN 3X4 – 3D NAND – READ 2.40 | $ 110.99 | 0 img
+SSD0066 SSD WD GREEN SN350 500GB NVME M.2 2280 – 2400MB/S (WDS500G2G0C) | $ 124.99 | 0 img
+SSD0058 SSD WD GREEN SN350 1TB NVME M.2 2280 – READ 2400MB/S / WRITE 1850MB/S  | $ 198.99 | 1 img
+SSD0193 SSD EXTERNO KINGSTON XS1000 2TB USB 3.2 GEN 2 – 1050MB/S READ – 1000MB | $ 346.99 | 1 img
+SSD0062 SSD WD GREEN SN350 250GB NVME M.2 2280 – 2400MB/S (WDS250G2G0C) | $ 100.99 | 2 img
+SSD0174 SSD KINGSTON FURY RENEGADE 2TB M.2 NVME 2280 PCI-E 4.0 – 7300MB/S – 70 | $ 392.99 | 3 img
+SSD0186 SSD KINGSTON DATACENTER DC600M 960GB SATA 2.5″ – 560 MBS READ /530 MBS | $ 798.99 | 3 img
+SSD0127 SSD EXTERNO KINGSTON XS2000 1TB USB 3.2 GEN 2 – 2000MB/s – IP55 (SXS20 | $ 238.99 | 1 img
+SSD0190 SSD EXTERNO CORSAIR EX100U 2TB – 1600MB/S – USB TYPE-C GEN 2 X2 – 20 G | $ 284.99 | 1 img
+SSD0052 SSD WD GREEN SN3000 500GB M.2 2280 PCIE NVME – 5000MB/S READ – 4100/S  | $ 74.99 | 0 img
+SSD0125 SSD WD GREEN 1TB 2.5″ SATA III – 545 MB/s (WDS100T5G0A) | $ 168.99 | 1 img
+SSD0237 SSD WD BLUE SN580 2TB M.2 2280 PCIE NVME – 4150MB/S READ – 4150/S WRIT | $ 367.99 | 1 img
+SSD0050 SSD LENOVO LS800 – 960GB SATAIII (6Gbps) 2.5″ – 520MBS READ – 500MBS W | $ 118.99 | 0 img
+SSD0242 SSD KINGSTON NV2 4TB M.2 NVMe PCIe 4.0 3500/2800MB/s (SNV2S/4000G) | $ 470.99 | 0 img
+SSD0187 SSD KINGSTON DATACENTER DC600M 1920GB SATA 2.5″ – 3D TLC – 560 MBS REA | $ 1189.99 | 1 img
+SSD0055 SSD Externo ADATA SD810 1TB – USB-C 3.2 GEN 2X2 + USB-A – 2000MB/S REA | $ 132.99 | 0 img
+SSD0240 SSD EXTERNO KINGSTON XS1000R 1TB USB 3.2 GEN 2 – 1050MB/S READ – 1000M | $ 208.99 | 3 img
+SSD0297 SSD EXTERNO ADATA SE880 1TB – USB-C 3.2 GEN 2X2 + USB-A – 2000MB/S REA | $ 158.99 | 1 img
+SSD0245 SSD DELL 960GB SATA 6Gb/S 2.5» (345-BGSQ) HOT-PLUG READ INTENSIVE PARA | $ 794.99 | 0 img
+SSD0234 SSD CORSAIR MP700 PRO 1TB NVME PCIE GEN5 M.2 – 11700MB/S READ – 9600MB | $ 248.99 | 1 img
+SSD0057 SSD CORSAIR MP600 CORE XT 1TB NVME PCIE GEN4 M.2 – 5000MB/S READ – 440 | $ 124.99 | 0 img
+SSD0054 SSD ADATA SU650 1TB SATA 2.5″ (ASU650SS-1TT-R) | $ 149.99 | 1 img
+SSD0043 SSD ADATA SU650 960GB SATA 2.5″ – 520MB/s READ – 450MB/s WRITE (ASU650 | $ 84.99 | 0 img
+SSD0061 SSD ADATA SU650 256GB – SATA 2.5 – READ 520MB/S – WRITE 450MB/S – BLAC | $ 68.99 | 0 img
+SSD0224 SSD ADATA SD880 2TB – USB-C 3.2 GEN 2X2 – 2000MB/S WRITE – 2000MB/S RE | $ 286.99 | 1 img
+SSD0223 SSD Externo ADATA SD810 2TB – USB-C 3.2 GEN 2×2 + USB-A – 2000MB/S REA | $ 236.99 | 1 img
+SSD0218 SSD ADATA SD620 – 1TB READ 550MB/S – WRITE 460MB/S – USB 3.2 GEN 2 – B | $ 112.99 | 1 img
+SSD0221 SSD ADATA LEGEND 900 2TB M.2 2280 PCIE GEN 4X4 – 3D NAND – READ 7.000M | $ 222.99 | 1 img
+SSD0205 SSD ADATA LEGEND 900 1TB M.2 2280 PCIE GEN 4X4 – 3D NAND – READ 7.000M | $ 292.99 | 1 img
+SSD0220 SSD ADATA LEGEND 710 2TB M.2 2280 PCIE GEN 3X4 – 3D NAND – READ 2.400M | $ 218.99 | 1 img
+SSD0217 SSD ADATA LEGEND 710 1TB M.2 2280 PCIE GEN 3X4 – 3D NAND – READ 2.400M | $ 182.99 | 1 img
+SSD0145 SSD WD Green SN350 2TB – M.2 2280 – NVMe ( WDS200T3G0C) | $ 249.99 | 1 img
+SSD0216 SSD KINGSTON NV3 500GB – M.2 2280 NVMe (SNV3S/500G) | $ 124.99 | 3 img
+SSD0215 SSD KINGSTON NV3 2TB 2000GB | M.2 2280 PCIe NVMe (SNV3S/2000G) | $ 408.99 | 3 img
+SSD0248 SSD KINGSTON NV3 2TB 2000GB | M.2 2230 PCIe NVMe (SNV3SM3/2T0) | $ 296.99 | 2 img
+SSD0231 SSD KINGSTON KC3000 2TB/2048GB – M.2 NVME 2280 – 7000MB/S WRITE – 7000 | $ 376.99 | 1 img
+SSD0202 SSD ADATA LEGEND 710 512GB M.2 2280 PCIE GEN 3X4 – 3D NAND – READ 2.40 | $ 86.99 | 1 img
+SSD0247 SSD KINGSTON FURY RENEGADE G5 2TB 2048GB – PCI-E 5.0 – M.2 NVME 2280 – | $ 352.99 | 3 img
+SSD0246 SSD KINGSTON FURY RENEGADE G5 1TB 1024GB – PCIe 5. M.2 NVME 2280 – 142 | $ 316.99 | 2 img
+SSD0051 SSD KINGSTON NV3 4TB 4000GB M.2 2280 NVMe PCIe 4.0 | $ 656.99 | 2 img
+SSD0226 SSD KINGSTON NV3 1TB 1000GB – M.2 2280 NVMe  (SNV3S/1000G) | $ 212.99 | 3 img
+SSD0039 SSD KINGSTON NV3 1TB 1000GB | M.2 2230 PCIe NVMe (SNV3SM3/1T0) | $ 236.99 | 2 img
+SSD0124 SSD WD BLUE SN570 500GB 2280 M.2 PCIe NVMe – 3500MB/s (WDS500G3B0C) | $ 144.99 | 1 img
+SSD0204 SSD KINGSTON DATACENTER DC600M 480GB SATA 2.5″ – 560 MBS READ /530 MBS | $ 298.99 | 1 img
+SSD0192 SSD EXTERNO KINGSTON XS1000 1TB USB 3.2 GEN 2 – 1050MB/S READ – 1000MB | $ 176.99 | 1 img
+SSD0177 SSD EXTERNO CORSAIR EX100U 1TB – 1600MB/S – USB TYPE-C GEN 2 X2 – 20 G | $ 178.99 | 1 img
+SSD0212 SSD CORSAIR MP600 ELITE 2TB NVME PCIE GEN4X4 M.2 – 7000MB/S READ – 650 | $ 274.99 | 1 img
+SSD0211 SSD CORSAIR MP600 ELITE 1TB NVME PCIE GEN4X4 M.2 – 7000MB/S READ – 650 | $ 146.99 | 1 img
+SSD0206 SSD Externo ADATA SD810 2TB – USB-C 3.2 GEN 2X2 + USB-A – 2000MB/S REA | $ 207.99 | 3 img
+SSD0126 SSD WD GREEN 480GB 2.5″ SATA III – 545 MB/s (WDS480G3G0A) | $ 44.99 | 2 img
+SSD0159 SSD KINGSTON NV2 1TB 1000GB M.2 NVMe PCIe 4.0 3500/2100MB/s (SNV2S/100 | $ 162.99 | 3 img
+SSD0171 SSD KINGSTON FURY RENEGADE 2TB M.2 NVME 2280 PCI-E 4.0 – WITH HEATSINK | $ 406.99 | 2 img
+SSD0172 SSD KINGSTON FURY RENEGADE 1TB M.2 NVME 2280 PCI-E 4.0 – WITH HEATSINK | $ 208.99 | 2 img
+SSD0029 SSD EXTERNO KINGSTON XS2000 2TB Type-C USB 3.2 GEN 2 – 2000MB/s – IP55 | $ 318.99 | 2 img
+SSD0045 SSD Corsair Force MP600 500GB – M.2 PCI-E 4.0 | $ 130.99 | 3 img
+SSD0016 SSD M.2 NVMe Kingston OM8PC3512F 512GB | $ 98.99 | 4 img
+SSD0014 SSD M.2 NVMe Kingston Fury Renegade 1TB (SFYRS/1000G) | $ 168.99 | 1 img
+SSD0137 SSD M.2 NVMe Kingston KC3000 512GB (SKC3000S/512G) | $ 236.99 | 1 img
+SSD0136 SSD M.2 NVMe Kingston KC3000 1TB (SKC3000S/1024G) | $ 312.99 | 1 img
+SSD0049 SSD Kingston A400 960GB SATA- (SA400S37/960G) | $ 214.99 | 1 img
+SSD0048 SSD Kingston A400 480GB – (SA400S37/480G) | $ 134.99 | 1 img
+SSD0047 SSD Kingston A400 240GB – (SA400S37/240G) | $ 84.99 | 1 img
+SSD0070 SSD M.2 NVMe XPG Spectrix S20G 500GB RGB – (ASPECTRIXS20G-500G-C) | $ 136.99 | 1 img
