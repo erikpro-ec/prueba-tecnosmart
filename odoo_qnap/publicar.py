@@ -39,6 +39,11 @@ def main():
     ws=openpyxl.load_workbook(xl)['Productos']; H=[c.value for c in ws[1]]; ix={h:i for i,h in enumerate(H)}
     usadas={x['default_code'] for x in call('product.product','search_read',{'domain':[['default_code','=ilike','SRV%']],'fields':['default_code'],'context':{'active_test':False}})}
     ent=call('product.catalog.product.entry','read',{'ids':[ENTRY_REF],'fields':['company_id','language_code']})[0]
+    mapa={}
+    nums=[int(m.group(1)) for c in usadas|{r[ix['Referencia Odoo (SRV)']] for r in ws.iter_rows(min_row=2,values_only=True)} if (m:=re.fullmatch(r'SRV(\d+)',c or ''))]
+    cont=[max(nums)]
+    def siguiente():
+        cont[0]+=1; return f'SRV{cont[0]:04d}'
     bk={};lim=int(a[a.index('--limite')+1]) if '--limite' in a else 10**6;hechos=0
     for row in ws.iter_rows(min_row=2,values_only=True):
         ref=row[ix['Referencia Odoo (SRV)']]
@@ -64,6 +69,12 @@ def main():
         if not aplica: continue
         tid=call('product.template','create',{'vals_list':[v]})[0]; bk[ref]=tid
         galeria(tid,ref,v,row,ix,ent)
-        if publicar: print('  action_woo_publish ->',call('product.template','action_woo_publish',{'ids':[tid]}))
+        if publicar:
+            for intento in range(40):
+                try: print('  action_woo_publish ->',call('product.template','action_woo_publish',{'ids':[tid]})); break
+                except RuntimeError as ex:
+                    if 'SKU' not in str(ex): raise
+                    nuevo=siguiente(); call('product.template','write',{'ids':[tid],'vals':{'default_code':nuevo}}); print('  SKU',ref,'ya ocupado en la tienda ->',nuevo); bk[ref]=tid; ref=nuevo; mapa[v['default_code']]=nuevo
+    if mapa: json.dump(mapa,open('mapa_sku.json','a'));print('SKU cambiados:',mapa)
     if aplica and bk: json.dump(bk,open(f'backup_qnap_{date.today():%Y%m%d}_{len(bk)}.json','w'),indent=1)
 main()
