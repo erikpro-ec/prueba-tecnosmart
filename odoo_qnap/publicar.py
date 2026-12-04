@@ -9,7 +9,7 @@ from decimal import Decimal,ROUND_HALF_UP
 import openpyxl
 from PIL import Image
 URL='https://newerp.tecnosmart.com.ec/json/2/';DB='newerp_tecnosmart_com_ec'
-BR={'QNAP':(71,621),'Synology':(50,622)};CATEG=50;MARCA=71;TAX_V=5;TAX_C=30;TERM_MARCA=621;TERM_CATEG=21;TERM_ETIQ=[129,135];ENTRY_REF=41
+BR={'QNAP':(71,621),'Synology':(50,622),'UGREEN':(98,694)};CATEG=50;MARCA=71;TAX_V=5;TAX_C=30;TERM_MARCA=621;TERM_CATEG=21;TERM_ETIQ=[129,135];ENTRY_REF=41
 def call(model,method,body):
     r=subprocess.run(['curl','-s','-m','120','-X','POST',URL+f'{model}/{method}','-H','X-Odoo-Database: '+DB,'-H','Content-Type: application/json','--data-binary','@-'],input=json.dumps(body),capture_output=True,text=True)
     d=json.loads(r.stdout)
