@@ -99,7 +99,7 @@ def productos(aplica,lim,solo):
         v={'name':html.unescape(p['name']),'slug':p['slug'],'type':'simple','status':'draft','sku':p['sku'],'regular_price':precio(p),
            'description':p['description'],'short_description':p['short_description'],
            'categories':[{'id':M['cat'][str(c['id'])]} for c in p['categories']],'tags':[{'id':M['tag'][t['name']]} for t in p['tags'] if t['name'] in M['tag']],
-           'brands':[{'id':M['brand'][b['name']]} for b in p['brands'] if b['name'] in M['brand']],
+           'brands':[{'id':M['brand'][b['name']]} for b in (p['brands'] or ([{'name':'UGREEN'}] if 'UGREEN' in p['name'] else [])) if b['name'] in M['brand']],
            'images':[{'src':i['src'],'alt':i.get('alt','')} for i in p['images']],'attributes':at,
            'manage_stock':False,'stock_status':'instock' if p['is_in_stock'] else 'outofstock','weight':p['weight'] or ''}
         print(p['sku'],v['name'][:70],'| $',v['regular_price'],'|',len(v['images']),'img')
