@@ -9,7 +9,7 @@ from decimal import Decimal,ROUND_HALF_UP
 import openpyxl
 from PIL import Image
 URL='https://newerp.tecnosmart.com.ec/json/2/';DB='newerp_tecnosmart_com_ec'
-CATEG=50;MARCA=71;TAX_V=5;TAX_C=30;TERM_MARCA=621;TERM_CATEG=21;TERM_ETIQ=[129,135];ENTRY_REF=41
+BR={'QNAP':(71,621),'Synology':(50,622)};CATEG=50;MARCA=71;TAX_V=5;TAX_C=30;TERM_MARCA=621;TERM_CATEG=21;TERM_ETIQ=[129,135];ENTRY_REF=41
 def call(model,method,body):
     r=subprocess.run(['curl','-s','-m','120','-X','POST',URL+f'{model}/{method}','-H','X-Odoo-Database: '+DB,'-H','Content-Type: application/json','--data-binary','@-'],input=json.dumps(body),capture_output=True,text=True)
     d=json.loads(r.stdout)
@@ -39,7 +39,7 @@ def main():
     ws=openpyxl.load_workbook(xl)['Productos']; H=[c.value for c in ws[1]]; ix={h:i for i,h in enumerate(H)}
     usadas={x['default_code'] for x in call('product.product','search_read',{'domain':[['default_code','=ilike','SRV%']],'fields':['default_code'],'context':{'active_test':False}})}
     ent=call('product.catalog.product.entry','read',{'ids':[ENTRY_REF],'fields':['company_id','language_code']})[0]
-    bk={}
+    bk={};lim=int(a[a.index('--limite')+1]) if '--limite' in a else 10**6;hechos=0
     for row in ws.iter_rows(min_row=2,values_only=True):
         ref=row[ix['Referencia Odoo (SRV)']]
         if solo and ref not in solo: continue
@@ -51,13 +51,15 @@ def main():
         if ref in usadas or row[ix['¿Existe en Odoo?']]=='Sí': print(ref,'YA EXISTE -> se omite'); continue
         peso=row[ix['Peso (kg)']]; pb=row[ix['Precio B&H USD (ref.)']]
         if peso is None: print(ref,'SIN PESO -> se omite (completar peso)'); continue
+        if hechos>=lim: break
+        hechos+=1
         costo=round(peso*6+pb*0.11+pb,2); precio=r1(costo*1.3)
         li=[re.sub(r'<[^>]+>','',x) for x in re.findall(r'<li>(.*?)</li>',row[ix['Descripción larga web (HTML)']])]
         v={'name':row[ix['Nombre Odoo']],'default_code':ref,'categ_id':CATEG,'type':'consu','is_storable':True,'tracking':'serial','sale_ok':True,'purchase_ok':True,
-           'taxes_id':[[6,0,[TAX_V]]],'supplier_taxes_id':[[6,0,[TAX_C]]],'product_brand_id':MARCA,'standard_price':costo,'list_price':precio,'weight':peso,
+           'taxes_id':[[6,0,[TAX_V]]],'supplier_taxes_id':[[6,0,[TAX_C]]],'product_brand_id':BR[row[ix['Marca']]][0],'standard_price':costo,'list_price':precio,'weight':peso,
            'description_sale':row[ix['Descripción corta']],'catalog_editorial_title':row[ix['Título Web']],
            'catalog_editorial_description_short':'<p>'+'<br>\n'.join(row[ix['Descripción corta']].split('\n'))+'</p>','catalog_editorial_description_long':row[ix['Descripción larga web (HTML)']],
-           'catalog_editorial_marca_ids':[[6,0,[TERM_MARCA]]],'catalog_editorial_categoria_ids':[[6,0,[TERM_CATEG]]],'catalog_editorial_etiqueta_ids':[[6,0,TERM_ETIQ]]}
+           'catalog_editorial_marca_ids':[[6,0,[BR[row[ix['Marca']]][1]]]],'catalog_editorial_categoria_ids':[[6,0,[TERM_CATEG]]],'catalog_editorial_etiqueta_ids':[[6,0,TERM_ETIQ]]}
         print(ref,v['name'][:70],'| costo',costo,'| precio',precio)
         if not aplica: continue
         tid=call('product.template','create',{'vals_list':[v]})[0]; bk[ref]=tid

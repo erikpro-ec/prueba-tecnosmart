@@ -24,6 +24,7 @@ wb=openpyxl.load_workbook(XL);ws=wb['Productos'];H=[c.value for c in ws[1]];ix={
 out={}
 for row in ws.iter_rows(min_row=2):
     g=lambda k:row[ix[k]].value
+    if g('Marca')!='QNAP': continue
     ref=g('Referencia Odoo (SRV)'); m=re.search(r'/product/([^/]+)/specs',g('Link especificaciones oficiales QNAP') or '')
     q,chk=spec(m.group(1)) if m else ({},set())
     jbod=g('Categoría web')=='Expansión JBOD / DAS'; title=g('Título Web'); model=re.search(r'QNAP (\S+)',title).group(1)
@@ -94,7 +95,11 @@ for row in ws.iter_rows(min_row=2):
     L.append('<h4>Especificaciones técnicas</h4><ul>'+''.join(S)+'</ul>')
     L.append('<h4>Ideal para</h4><ul>'+''.join(f"<li>{x}</li>" for x in (['Ampliar la capacidad de un NAS o servidor existente','Archivo y respaldo de gran volumen','Edición de video y bibliotecas multimedia','Crecer por etapas sin migrar datos'] if jbod else ['Respaldo centralizado de PCs, servidores y equipos móviles','Servidor de archivos compartidos y nube privada para tu equipo','Videovigilancia, bibliotecas multimedia y copias de seguridad en la nube','Virtualización y contenedores' if tot>=4 else 'Fotos, videos y archivos personales con acceso remoto']))+'</ul>')
     L.append('<h4>Garantía y servicio</h4><ul><li>Equipo nuevo con garantía del fabricante.</li><li>Los discos no están incluidos: elige la capacidad que necesitas (compatibilidad en la lista oficial de QNAP).</li><li>Asesoría de instalación y configuración en TECNOSMART Guayaquil; envíos a todo Ecuador.</li></ul>')
-    larga=''.join(L); n=len(re.findall(r'<li>|<p>',larga)); out[ref]=(corta,larga,n)
+    edm=g('Imagen EDM QNAP (URL)') if 'Imagen EDM QNAP (URL)' in ix else None
+    pre=''
+    if edm: pre+=f'<p style="text-align:center"><img src="{edm}" alt="{title.split(" | ")[0]} - información comercial QNAP" style="max-width:100%;height:auto"/></p>'
+    pre+='<p>[embed width="960" height="540"]https://www.youtube.com/watch?v=Sxnz4cipUsc[/embed]</p>'
+    larga=pre+''.join(L); n=len(re.findall(r'<li>|<p>',larga)); out[ref]=(corta,larga,n)
     row[ix['Descripción corta']].value=corta; row[ix['Descripción larga web (HTML)']].value=larga
 wb['Instrucciones'].append(['Descripción corta = viñetas (una por línea) con medida de bahía 3.5/2.5". Descripción larga >= 20 líneas con specs oficiales de qnap.com.'])
 wb.save(XL)
