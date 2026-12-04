@@ -56,7 +56,7 @@ def main():
         v={'name':row[ix['Nombre Odoo']],'default_code':ref,'categ_id':CATEG,'type':'consu','is_storable':True,'tracking':'serial','sale_ok':True,'purchase_ok':True,
            'taxes_id':[[6,0,[TAX_V]]],'supplier_taxes_id':[[6,0,[TAX_C]]],'product_brand_id':MARCA,'standard_price':costo,'list_price':precio,'weight':peso,
            'description_sale':row[ix['Descripción corta']],'catalog_editorial_title':row[ix['Título Web']],
-           'catalog_editorial_description_short':'<p>'+'<br>\n'.join(li[:8])+'</p>','catalog_editorial_description_long':row[ix['Descripción larga web (HTML)']],
+           'catalog_editorial_description_short':'<p>'+'<br>\n'.join(row[ix['Descripción corta']].split('\n'))+'</p>','catalog_editorial_description_long':row[ix['Descripción larga web (HTML)']],
            'catalog_editorial_marca_ids':[[6,0,[TERM_MARCA]]],'catalog_editorial_categoria_ids':[[6,0,[TERM_CATEG]]],'catalog_editorial_etiqueta_ids':[[6,0,TERM_ETIQ]]}
         print(ref,v['name'][:70],'| costo',costo,'| precio',precio)
         if not aplica: continue
