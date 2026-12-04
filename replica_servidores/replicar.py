@@ -96,7 +96,7 @@ def productos(aplica,lim,solo):
         for a in p['attributes']:
             if a['taxonomy']=='pa_brand' and M.get('attr_brand'): at.append({'id':M['attr_brand'],'visible':True,'variation':False,'options':[t['name'] for t in a['terms']]})
             else: at.append({'name':a['name'],'visible':True,'variation':False,'options':[t['name'] for t in a['terms']]})
-        v={'name':html.unescape(p['name']),'slug':p['slug'],'type':'simple','status':'publish','sku':p['sku'],'regular_price':precio(p),
+        v={'name':html.unescape(p['name']),'slug':p['slug'],'type':'simple','status':'draft','sku':p['sku'],'regular_price':precio(p),
            'description':p['description'],'short_description':p['short_description'],
            'categories':[{'id':M['cat'][str(c['id'])]} for c in p['categories']],'tags':[{'id':M['tag'][t['name']]} for t in p['tags'] if t['name'] in M['tag']],
            'brands':[{'id':M['brand'][b['name']]} for b in p['brands'] if b['name'] in M['brand']],
