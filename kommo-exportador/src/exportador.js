@@ -8,7 +8,7 @@
   'use strict';
   if (window.__TSKX) { window.__TSKX.show(); return; }
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var DB_NAME = 'tsk_kommo_export';
   var UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
   var nativeFetch = window.fetch.bind(window);
@@ -809,7 +809,7 @@
       '<div class="hint">Sesión: ' + esc(phaseTxt) + esc(prog) + ' · Plantilla de mensajes: ' + (S.template ? '✔' : 'pendiente') + ' · Ya descargadas antes: ' + Object.keys(S.exported).filter(function (k) { return k.indexOf('g:') !== 0; }).length + '</div>' +
       statusHtml();
     if (S.running) {
-      html += '<button class="b w" id="stop">Pausar</button><p class="hint">Mantén esta pestaña abierta y la pantalla encendida. Si se interrumpe, vuelve a abrir Kommo, ejecuta el marcador y toca «Continuar».</p>';
+      html += '<button class="b w" id="stop">Pausar</button><p class="hint">Mantén esta pestaña abierta y la pantalla encendida. Si se interrumpe, vuelve a abrir Kommo, ejecuta el marcador y toca «Continuar sesión».</p>';
     } else {
       if (job && job.phase !== 'done') html += '<button class="b" id="cont">Continuar sesión</button>';
       if (job && job.phase === 'select') html += '<button class="b s" id="sel">Elegir orígenes</button>';
@@ -842,7 +842,7 @@
       '<h4>Primera interacción (opcional)</h4><div class="row"><div><label>Desde</label><input type="date" id="firstFrom" value="' + c.firstFrom + '"></div><div><label>Hasta</label><input type="date" id="firstTo" value="' + c.firstTo + '"></div></div>' +
       '<h4>Última interacción (opcional)</h4><div class="row"><div><label>Desde</label><input type="date" id="lastFrom" value="' + c.lastFrom + '"></div><div><label>Hasta</label><input type="date" id="lastTo" value="' + c.lastTo + '"></div></div>' +
       '<h4>Actividad a revisar</h4><div class="row"><div><label>Buscar chats desde</label><input type="date" id="scanFrom" value="' + c.scanFrom + '"></div><div><label>Hasta (vacío = hoy)</label><input type="date" id="scanTo" value="' + c.scanTo + '"></div></div>' +
-      '<div class="hint">Debe cubrir tus rangos de fechas. Más meses = escaneo más largo.</div>' +
+      '<div class="hint">Se ajusta solo a tus filtros: 30 días antes de «primera interacción» (para detectar clientes que ya habían escrito antes) o el inicio de «última interacción». Más meses = escaneo más largo.</div>' +
       '<h4>Ritmo (anti-bloqueo)</h4><div class="row"><div><label>Máx. conversaciones</label><input type="number" id="maxConv" value="' + c.maxConv + '"></div><div><label>Pausa cada</label><input type="number" id="batchSize" value="' + c.batchSize + '"></div><div><label>Minutos pausa</label><input type="number" id="pauseMin" step="0.5" value="' + c.pauseMin + '"></div></div>' +
       '<div class="row"><div><label>Espera mín. (s)</label><input type="number" id="delayMin" value="' + c.delayMin + '"></div><div><label>Espera máx. (s)</label><input type="number" id="delayMax" value="' + c.delayMax + '"></div></div>' +
       '<label class="ck"><input type="checkbox" id="images"' + (c.images ? ' checked' : '') + '> Descargar imágenes (ZIP aparte)</label>' +
@@ -850,6 +850,13 @@
       '<div class="hint">Los orígenes (WhatsApp, Instagram, etc.) se eligen después del escaneo, con el conteo de cada uno.</div>' +
       '<button class="b" id="go">Escanear actividad</button><button class="b s" id="back">Volver</button>');
     on('#back', function () { S.view = 'home'; render(); });
+    function autoScan() {
+      var f = q('#firstFrom').value, l = q('#lastFrom').value, c = [];
+      if (f) c.push(dateInputToTs(f) - 30 * DAY);
+      if (l) c.push(dateInputToTs(l));
+      if (c.length) q('#scanFrom').value = tsToDateInput(Math.min.apply(null, c));
+    }
+    ['#firstFrom', '#lastFrom'].forEach(function (id) { q(id).addEventListener('change', autoScan); });
     on('#go', function () {
       var cfg = {};
       Object.keys(DEFAULT_CFG).forEach(function (k) {
