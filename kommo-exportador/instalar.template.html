@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar exportador Kommo · TECNOSMART</title>
+<style>
+  :root { --azul: #1F4E79; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, Roboto, sans-serif; color: #1a1a1a; background: #f4f6f9; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; color: var(--azul); margin: 8px 0 4px; }
+  h2 { font-size: 17px; color: var(--azul); margin: 28px 0 8px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 12px 0; }
+  ol { padding-left: 22px; } li { margin: 8px 0; }
+  button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: var(--azul); color: #fff; font-size: 16px; font-weight: 600; }
+  textarea { width: 100%; height: 90px; font: 11px monospace; border: 1px solid #ccc; border-radius: 8px; padding: 8px; margin-top: 10px; }
+  .ok { color: #0a7a35; font-weight: 600; min-height: 1.5em; }
+  .note { font-size: 14px; color: #555; }
+  code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Exportador de conversaciones Kommo</h1>
+  <p class="note">Herramienta interna de TECNOSMART. Funciona en Chrome Android y en Chrome de computadora. Los datos no salen de tu teléfono.</p>
+
+  <h2>1 · Copia el marcador</h2>
+  <div class="card">
+    <button id="copy">Copiar código del marcador ({{SIZE}})</button>
+    <p class="ok" id="msg"></p>
+    <textarea id="code" readonly>{{BOOKMARKLET}}</textarea>
+    <p class="note">Si el botón no copia: mantén presionado el cuadro, «Seleccionar todo» y «Copiar».</p>
+  </div>
+
+  <h2>2 · Crea el marcador en Chrome Android (una sola vez)</h2>
+  <div class="card"><ol>
+    <li>En esta misma página toca <b>⋮</b> y luego la <b>estrella ☆</b>. Se crea un marcador de esta página.</li>
+    <li>Toca <b>⋮ › Favoritos</b>, mantén presionado el marcador nuevo y toca <b>Editar</b>.</li>
+    <li>En <b>Nombre</b> escribe <code>KX</code>.</li>
+    <li>En <b>URL</b> borra todo y <b>pega</b> el código copiado (empieza con <code>javascript:</code>). Guarda.</li>
+  </ol></div>
+
+  <h2>3 · Úsalo dentro de Kommo</h2>
+  <div class="card"><ol>
+    <li>Abre <b>crmtecnosmart.kommo.com/chats/</b> e inicia sesión.</li>
+    <li>Toca la barra de direcciones, escribe <code>KX</code> y toca el resultado con el ícono de estrella (el marcador). <b>No</b> presiones «Ir»: eso haría una búsqueda en Google.</li>
+    <li>Aparece el panel azul. Toca <b>«Nueva descarga…»</b>, ajusta los filtros y toca <b>«Escanear actividad»</b>.</li>
+    <li>Cuando te lo pida, <b>abre cualquier chat</b> de la lista. Así la herramienta aprende cómo leer mensajes.</li>
+    <li>Elige los orígenes (WhatsApp, Instagram…) y toca <b>«Descargar conversaciones»</b>.</li>
+    <li>Al terminar, toca <b>«Exportar XLSX + imágenes»</b>. Los archivos quedan en <i>Descargas</i>.</li>
+  </ol>
+  <p class="note">Si se corta (llamada, batería, cerraste Chrome): vuelve a Kommo, toca <code>KX</code> y luego <b>«Continuar sesión»</b>. Mantén la pantalla encendida mientras descarga.</p></div>
+</main>
+<script>
+  document.getElementById('copy').onclick = async function () {
+    var t = document.getElementById('code'), m = document.getElementById('msg');
+    try { await navigator.clipboard.writeText(t.value); m.textContent = '✔ Copiado. Sigue con el paso 2.'; }
+    catch (e) { t.focus(); t.select(); try { document.execCommand('copy'); m.textContent = '✔ Copiado. Sigue con el paso 2.'; } catch (e2) { m.textContent = 'Copia manualmente desde el cuadro.'; } }
+  };
+</script>
+</body>
+</html>
