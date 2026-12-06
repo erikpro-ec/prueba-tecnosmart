@@ -8,10 +8,14 @@
   'use strict';
   if (window.__TSKX) { window.__TSKX.show(); return; }
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.2.0';
   var DB_NAME = 'tsk_kommo_export';
   var UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-  var nativeFetch = window.fetch.bind(window);
+  var rawFetch = window.fetch.bind(window);
+  function nativeFetch(url, opts, ms) { // fetch con tiempo límite: una conexión colgada en el celular ya no congela el proceso
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms || 45000);
+    return rawFetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(function () { clearTimeout(t); });
+  }
   var DAY = 86400;
 
   /* ------------------------------------------------------------------ utilidades */
@@ -107,6 +111,7 @@
     running: false, stopReq: false, logs: [], status: '', view: 'home', wake: null, countdown: ''
   };
   function log(msg) {
+    S.lastBeat = Date.now();
     var line = new Date().toTimeString().slice(0, 8) + ' ' + msg;
     S.logs.push(line); if (S.logs.length > 300) S.logs.shift();
     try { console.log('[TSKX]', msg); } catch (e) {}
@@ -126,12 +131,20 @@
   async function waitWithCountdown(sec, label) {
     for (var i = sec; i > 0; i--) {
       checkStop();
-      S.countdown = label + ' ' + Math.floor(i / 60) + ':' + pad(i % 60);
+      S.countdown = label + ' ' + Math.floor(i / 60) + ':' + pad(i % 60); S.lastBeat = Date.now();
       renderStatus();
       await sleep(1000);
     }
     S.countdown = ''; renderStatus();
   }
+  setInterval(function () {
+    var el = shadow && shadow.querySelector('#beat');
+    if (!el) return;
+    if (!S.running) { el.textContent = ''; return; }
+    var s = Math.round((Date.now() - (S.lastBeat || Date.now())) / 1000);
+    el.textContent = s < 90 ? '● activo' : '⚠ sin avance hace ' + Math.floor(s / 60) + ' min ' + (s % 60) + ' s: ¿pantalla apagada o Kommo en segundo plano? Si sigue así, toca Pausar y luego Continuar sesión.';
+    el.style.color = s < 90 ? '#0a7a35' : '#b3261e';
+  }, 3000);
   async function api(path) {
     for (var attempt = 0; attempt < 7; attempt++) {
       checkStop();
@@ -140,7 +153,7 @@
       try {
         r = await nativeFetch(location.origin + path, { credentials: 'include', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
       } catch (e) {
-        log('Red inestable, reintento en 20 s…'); await waitWithCountdown(20, 'Reintento en'); continue;
+        log((e && e.name === 'AbortError' ? 'Kommo no respondió en 45 s' : 'Red inestable') + ', reintento en 20 s…'); await waitWithCountdown(20, 'Reintento en'); continue;
       }
       if (r.status === 204) return null;
       if (r.status === 404) return null;
@@ -158,7 +171,7 @@
   }
 
   /* ------------------------------------------------------------------ captura de la petición de mensajes (amojo) */
-  function isMsgUrl(url) { UUID_RE.lastIndex = 0; return UUID_RE.test(url) && /messag|history/i.test(url); }
+  function isMsgUrl(url) { return /messag|history|amojo|\/chats?\b|talk/i.test(String(url)); }
   function headersToObj(h) {
     var o = {};
     if (!h) return o;
@@ -169,26 +182,48 @@
     } catch (e) {}
     return o;
   }
-  function onCapture(url, method, headers, text, status, cred) {
-    if (status !== 200 || String(method || 'GET').toUpperCase() !== 'GET') return;
-    var json; try { json = JSON.parse(text); } catch (e) { return; }
-    var arr = findMsgArray(json);
-    if (!arr) return;
+  S.seen = [];
+  function onCapture(url, method, headers, text, status, cred, body) {
+    method = String(method || 'GET').toUpperCase();
+    body = typeof body === 'string' ? body : '';
+    var json; try { json = JSON.parse(text); } catch (e) { json = null; }
+    var arr = json && findMsgArray(json);
+    S.seen.push({ u: String(url).replace(UUID_RE, '<uuid>').slice(0, 200), m: method, st: status, msgs: arr ? arr.length : -1, keys: json && typeof json === 'object' ? Object.keys(json).slice(0, 12) : null, bodyKeys: body ? body.replace(UUID_RE, '<uuid>').slice(0, 160) : '' });
+    if (S.seen.length > 40) S.seen.shift();
+    if (status !== 200 || !arr || (method !== 'GET' && method !== 'POST')) return;
     var abs = new URL(url, location.href).href;
-    var uuids = abs.match(UUID_RE) || [];
+    var uuids = (abs + ' ' + body).match(UUID_RE) || [];
     var chatId = null;
     for (var i = uuids.length - 1; i >= 0; i--) {
       if (!S.amojoId || uuids[i].toLowerCase() !== String(S.amojoId).toLowerCase()) { chatId = uuids[i]; break; }
     }
     if (!chatId) return;
-    var idx = abs.lastIndexOf(chatId);
-    var tpl = abs.slice(0, idx) + '{CHAT_ID}' + abs.slice(idx + chatId.length);
+    var tpl = abs.split(chatId).join('{CHAT_ID}');
+    var bodyTpl = body ? body.split(chatId).join('{CHAT_ID}') : '';
+    if (tpl === abs && bodyTpl === body) return;
     var sample = arr.slice(0, 5);
-    S.template = { url: tpl, headers: headers, cred: cred || 'include', capturedAt: nowS(), sampleChat: chatId, sample: sample, count: arr.length };
+    S.template = { url: tpl, method: method, body: bodyTpl, headers: headers, cred: cred || 'include', capturedAt: nowS(), sampleChat: chatId, sample: sample, count: arr.length };
     kvSet('template', S.template);
     log('✔ Plantilla de mensajes capturada (' + arr.length + ' mensajes en el chat abierto).');
-    if (S.view === 'capture' || S.view === 'home') { S.view = 'home'; render(); }
+    if (S.view === 'capture' || S.view === 'home' || S.view === 'hidden') { S.view = S.running ? 'run' : 'home'; render(); }
     if (S.waitingTemplate) { var w = S.waitingTemplate; S.waitingTemplate = null; w.res(); }
+  }
+  var probed = {};
+  async function probeResources() { // por si Kommo usa una referencia a fetch guardada antes de que cargáramos
+    var list = [];
+    try { list = performance.getEntriesByType('resource'); } catch (e) { return; }
+    for (var i = list.length - 1; i >= 0 && i > list.length - 150; i--) {
+      var u = list[i].name;
+      if (probed[u] || !/xmlhttprequest|fetch/.test(list[i].initiatorType)) continue;
+      UUID_RE.lastIndex = 0;
+      if (!UUID_RE.test(u) || !/messag|history|chat/i.test(u)) continue;
+      probed[u] = 1;
+      try {
+        var r = await nativeFetch(u, { credentials: 'include' }, 15000);
+        onCapture(u, 'GET', {}, await r.text(), r.status, 'include', '');
+        if (S.template) return;
+      } catch (e) {}
+    }
   }
   function installInterceptor() {
     if (window.__tskxHooked) return;
@@ -202,7 +237,8 @@
           var h = Object.assign({}, headersToObj(input && input.headers), headersToObj(init && init.headers));
           var m = (init && init.method) || (input && input.method) || 'GET';
           var cr = (init && init.credentials) || (input && input.credentials) || 'same-origin';
-          p.then(function (r) { r.clone().text().then(function (t) { onCapture(url, m, h, t, r.status, cr); }); }).catch(function () {});
+          var bd = (init && typeof init.body === 'string') ? init.body : '';
+          p.then(function (r) { r.clone().text().then(function (t) { onCapture(url, m, h, t, r.status, cr, bd); }); }).catch(function () {});
         }
       } catch (e) {}
       return p;
@@ -210,11 +246,12 @@
     var XO = XMLHttpRequest.prototype.open, XS = XMLHttpRequest.prototype.send, XH = XMLHttpRequest.prototype.setRequestHeader;
     XMLHttpRequest.prototype.open = function (m, u) { this.__tsk = { m: m, u: String(u), h: {} }; return XO.apply(this, arguments); };
     XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__tsk) this.__tsk.h[k] = v; return XH.apply(this, arguments); };
-    XMLHttpRequest.prototype.send = function () {
+    XMLHttpRequest.prototype.send = function (bd) {
       var x = this, c = x.__tsk;
+      if (c) c.b = typeof bd === 'string' ? bd : '';
       if (c && isMsgUrl(c.u)) {
         x.addEventListener('load', function () {
-          try { var t = (x.responseType === '' || x.responseType === 'text') ? x.responseText : (x.responseType === 'json' ? JSON.stringify(x.response) : ''); onCapture(c.u, c.m, c.h, t, x.status, x.withCredentials ? 'include' : 'same-origin'); } catch (e) {}
+          try { var t = (x.responseType === '' || x.responseType === 'text') ? x.responseText : (x.responseType === 'json' ? JSON.stringify(x.response) : ''); onCapture(c.u, c.m, c.h, t, x.status, x.withCredentials ? 'include' : 'same-origin', c.b); } catch (e) {}
         });
       }
       return XS.apply(this, arguments);
@@ -299,8 +336,14 @@
   /* ------------------------------------------------------------------ descarga de mensajes de un chat usando la plantilla */
   async function fetchChatMessages(chatId) {
     var tpl = S.template;
-    var base = new URL(tpl.url.replace('{CHAT_ID}', chatId));
+    var base = new URL(tpl.url.split('{CHAT_ID}').join(chatId));
     var p = base.searchParams;
+    // la paginación puede venir en la URL o en el cuerpo JSON (peticiones POST)
+    var bodyObj = null;
+    if (tpl.body && (tpl.method || 'GET') !== 'GET') { try { bodyObj = JSON.parse(tpl.body.split('{CHAT_ID}').join(chatId)); } catch (e) { bodyObj = null; } }
+    if (bodyObj && typeof bodyObj === 'object' && !p.has('offset') && !p.has('page')) {
+      p = { has: function (k) { return k in bodyObj; }, get: function (k) { return bodyObj[k]; }, set: function (k, v) { bodyObj[k] = typeof bodyObj[k] === 'number' ? Number(v) : v; } };
+    } else bodyObj = null;
     var mode = p.has('offset') ? 'offset' : (p.has('page') ? 'page' : 'single');
     var limit = Number(p.get('limit')) || 0;
     var offset = 0, page = Number(p.get('page')) || 1;
@@ -313,7 +356,9 @@
       var r;
       try {
         var h = Object.assign({}, tpl.headers); delete h['content-length'];
-        r = await nativeFetch(base.href, { headers: h, credentials: tpl.cred || 'include' });
+        var opt = { headers: h, credentials: tpl.cred || 'include', method: tpl.method || 'GET' };
+        if (tpl.body && opt.method !== 'GET') opt.body = bodyObj ? JSON.stringify(bodyObj) : tpl.body.split('{CHAT_ID}').join(chatId);
+        r = await nativeFetch(base.href, opt);
       } catch (e) { log('Red inestable al leer chat; reintento en 20 s'); await waitWithCountdown(20, 'Reintento en'); n--; continue; }
       if (r.status === 401 || r.status === 403) { var te = new Error('La plantilla de mensajes venció. Abre cualquier chat en Kommo para renovarla.'); te.template = true; throw te; }
       if (r.status === 429 || r.status >= 500) { log('Pausa pedida por Kommo (' + r.status + ')'); await waitWithCountdown(90, 'Kommo pidió pausa:'); n--; continue; }
@@ -398,43 +443,65 @@
     S.amojoId = S.job.refs.amojoId;
   }
 
+  // Semanas fijas (lunes 00:00 hora local) para que el caché sirva entre sesiones
+  function weekStart(ts) { var d = new Date(ts * 1000); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return Math.floor(d.getTime() / 1000); }
+  function nextWeek(ws) { return weekStart(ws + 7 * DAY + 4 * 3600); }
+  function addEvents(groups, evs, from, to) {
+    evs.forEach(function (e) { // e = [ts, entrante 1/0, entity_type, entity_id, origen, talk_id]
+      var t = e[0]; if (t < from || t > to) return;
+      var o = originLabel(e[4]), key = (e[2] || 'x') + ':' + e[3] + ':' + o;
+      var g = groups[key] || (groups[key] = { key: key, et: e[2], eid: e[3], origin: o, originRaw: e[4] || '', first: 0, last: 0, inc: 0, out: 0, talks: [] });
+      if (!g.first || t < g.first) g.first = t;
+      if (t > g.last) g.last = t;
+      if (e[1]) g.inc++; else g.out++;
+      if (e[5] && g.talks.indexOf(e[5]) < 0) g.talks.push(e[5]);
+    });
+  }
   async function phaseScan() {
     var cfg = S.job.cfg, sc = S.job.scan;
     var from = dateInputToTs(cfg.scanFrom) || (nowS() - 180 * DAY);
     var to = dateInputToTs(cfg.scanTo, true) || nowS();
-    if (!sc.winStart) { sc.winStart = from; sc.page = 1; }
-    var groups = (await kvGet('groups')) || {};
-    while (sc.winStart <= to) {
+    var cover = (await kvGet('evcover')) || {};
+    if (!sc.win) { sc.win = weekStart(from); sc.page = 1; sc.events = 0; sc.reused = 0; await kvSet('evbuf', []); }
+    while (sc.win <= to) {
       checkStop();
-      var winEnd = Math.min(sc.winStart + 7 * DAY - 1, to);
-      var q = '/api/v4/events?limit=100&page=' + sc.page +
+      var winEnd = nextWeek(sc.win) - 1;
+      if (cover[sc.win]) {                      // semana ya descargada en una sesión anterior
+        var cached = (await kvGet('ev:' + sc.win)) || [];
+        sc.events += cached.length; sc.reused++;
+        sc.win = nextWeek(sc.win); sc.page = 1;
+        S.status = 'Escaneando: ' + fmtDate(Math.min(sc.win, to)).slice(0, 10) + ' · ' + sc.events + ' eventos · ' + sc.reused + ' semanas reutilizadas';
+        renderStatus(); await saveJob(); continue;
+      }
+      var qEnd = Math.min(winEnd, nowS());
+      var r = await api('/api/v4/events?limit=100&page=' + sc.page +
         '&filter[type]=incoming_chat_message,outgoing_chat_message' +
-        '&filter[created_at][from]=' + sc.winStart + '&filter[created_at][to]=' + winEnd;
-      var r = await api(q);
+        '&filter[created_at][from]=' + sc.win + '&filter[created_at][to]=' + qEnd);
       var evs = (r && r._embedded && r._embedded.events) || [];
+      var buf = (await kvGet('evbuf')) || [];
       evs.forEach(function (ev) {
         var talk = deepFind(ev.value_after || ev, ['talk_id']);
         var orig = deepFind(ev.value_after || ev, ['origin', 'source']);
-        var key = (ev.entity_type || 'x') + ':' + ev.entity_id + ':' + originLabel(orig);
-        var g = groups[key] || (groups[key] = { key: key, et: ev.entity_type, eid: ev.entity_id, origin: originLabel(orig), originRaw: orig || '', first: 0, last: 0, inc: 0, out: 0, talks: [] });
-        var t = ev.created_at;
-        if (!g.first || t < g.first) g.first = t;
-        if (t > g.last) g.last = t;
-        if (/incoming/.test(ev.type)) g.inc++; else g.out++;
-        if (talk && g.talks.indexOf(talk) < 0) g.talks.push(talk);
+        buf.push([ev.created_at, /incoming/.test(ev.type) ? 1 : 0, ev.entity_type, ev.entity_id, orig || '', talk || null]);
       });
-      sc.events = (sc.events || 0) + evs.length;
-      if (r && r._links && r._links.next && evs.length) sc.page++;
-      else { sc.winStart = winEnd + 1; sc.page = 1; }
-      sc.groups = Object.keys(groups).length;
-      S.status = 'Escaneando actividad: ' + fmtDate(Math.min(sc.winStart, to)).slice(0, 10) + ' · ' + sc.events + ' eventos · ' + sc.groups + ' conversaciones';
+      sc.events += evs.length;
+      if (r && r._links && r._links.next && evs.length) { sc.page++; await kvSet('evbuf', buf); }
+      else {
+        await kvSet('ev:' + sc.win, buf);
+        if (winEnd < nowS() - 3600) { cover[sc.win] = 1; await kvSet('evcover', cover); } // semana cerrada: queda en caché
+        await kvSet('evbuf', []);
+        sc.win = nextWeek(sc.win); sc.page = 1;
+      }
+      S.status = 'Escaneando: ' + fmtDate(Math.min(sc.win, to)).slice(0, 10) + ' · ' + sc.events + ' eventos' + (sc.reused ? ' · ' + sc.reused + ' semanas reutilizadas' : '');
       renderStatus();
-      await kvSet('groups', groups);
       await saveJob();
     }
+    var groups = {};
+    for (var w = weekStart(from); w <= to; w = nextWeek(w)) addEvents(groups, (await kvGet('ev:' + w)) || [], from, to);
+    await kvSet('groups', groups);
     S.job.phase = 'select';
     await saveJob();
-    log('Escaneo completo: ' + sc.events + ' eventos, ' + Object.keys(groups).length + ' conversaciones.');
+    log('Escaneo completo: ' + sc.events + ' eventos, ' + Object.keys(groups).length + ' conversaciones' + (sc.reused ? ' (' + sc.reused + ' semanas tomadas de sesiones anteriores)' : '') + '.');
   }
 
   /* ------------------------------------------------------------------ fase 2: selección (origen + prefiltros) */
@@ -468,8 +535,13 @@
       S.status = 'Conversación ' + (job.cursor + 1) + ' de ' + job.queue.length + ' · válidas ' + job.ok + '/' + cfg.maxConv;
       renderStatus();
       var talks = g.talks.slice(-3).reverse(), chatIds = {}, info = null;
+      var tmap = (await kvGet('talkmap')) || {};
       for (var i = 0; i < talks.length; i++) {
-        var t = await api('/api/v4/talks/' + talks[i]);
+        var t = tmap[talks[i]];
+        if (!t) {
+          t = await api('/api/v4/talks/' + talks[i]);
+          if (t && t.chat_id) { tmap[talks[i]] = { chat_id: t.chat_id, contact_id: t.contact_id, entity_id: t.entity_id, entity_type: t.entity_type }; await kvSet('talkmap', tmap); }
+        }
         if (t && t.chat_id) { chatIds[t.chat_id] = 1; if (!info) info = t; }
       }
       var ids = Object.keys(chatIds);
@@ -477,15 +549,21 @@
       for (var j = 0; j < ids.length; j++) {
         var cid = ids[j];
         if (cfg.excludeExported && S.exported[cid] && S.exported[cid].job !== job.id) continue;
-        var existing = await chatGet(cid);
-        if (existing && existing.job === job.id) continue;
-        var msgs = await fetchChatMessages(cid);
+        job.inJob = job.inJob || {};
+        if (job.inJob[cid]) continue;
+        var existing = await chatGet(cid), reused = false, msgs;
+        if (existing && existing.fetchedAt >= g.last + 60) { msgs = existing.msgs; reused = true; } // sin mensajes nuevos desde la última descarga
+        else {
+          msgs = await fetchChatMessages(cid);
+          if (existing) { var old = {}; existing.msgs.forEach(function (m) { if (m.id && m.file) old[m.id] = m.file; }); msgs.forEach(function (m) { if (old[m.id]) m.file = old[m.id]; }); }
+        }
         var chat = {
-          chat_id: cid, job: job.id, group: g.key, origin: g.origin, originRaw: g.originRaw,
+          chat_id: cid, group: g.key, origin: g.origin, originRaw: g.originRaw,
           contact_id: info && info.contact_id, entity_id: info && info.entity_id, entity_type: info && info.entity_type,
           lead_id: g.et === 'lead' ? g.eid : (info && info.entity_type === 'lead' ? info.entity_id : null),
-          msgs: msgs, fetchedAt: nowS()
+          msgs: msgs, fetchedAt: reused ? existing.fetchedAt : nowS()
         };
+        job.inJob[cid] = 1;
         countAuthors([chat], job.ac); job.nChats++;
         var st = chatStats(chat, buildClassifier(job.ac, job.nChats, staffNames));
         chat.provisional = passesFinal(st, cfg);
@@ -494,11 +572,12 @@
           if (cfg.images) await downloadImages(chat);
         }
         await chatSet(cid, chat);
-        log((chat.provisional ? '✔ ' : '· ') + g.origin + ' · ' + msgs.length + ' msgs · cliente(texto) ' + st.cliText + (chat.provisional ? '' : ' → no cumple'));
-        job.processed++;
+        log((reused ? '♻ ' : '') + (chat.provisional ? '✔ ' : '· ') + g.origin + ' · ' + msgs.length + ' msgs · cliente(texto) ' + st.cliText + (chat.provisional ? '' : ' → no cumple'));
+        if (reused) S.lastWasReuse = true; else job.processed++;
       }
       job.cursor++;
       await saveJob();
+      if (S.lastWasReuse) { S.lastWasReuse = false; continue; }
       if (job.processed && job.processed >= (job.nextPause || cfg.batchSize)) {
         job.nextPause = job.processed + cfg.batchSize; await saveJob();
         log('Pausa de lote (' + cfg.pauseMin + ' min) para no saturar Kommo.');
@@ -516,7 +595,7 @@
     var n = 0;
     for (var i = 0; i < chat.msgs.length; i++) {
       var m = chat.msgs[i];
-      if (!m.img || !m.media) continue;
+      if (!m.img || !m.media || m.file) continue;
       checkStop();
       var key = chat.chat_id + '_' + (m.id || i);
       try {
@@ -527,7 +606,7 @@
           var b = await r.blob();
           var ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '').slice(0, 4) || 'jpg';
           m.file = 'imagenes/' + chat.chat_id.replace(/-/g, '').slice(-10) + '_' + (m.id || i).toString().replace(/[^\w-]/g, '').slice(-24) + '.' + ext;
-          await imgSet(key, { name: m.file, blob: b, chat: chat.chat_id, job: chat.job });
+          await imgSet(key, { name: m.file, blob: b, chat: chat.chat_id });
           n++;
         } else m.fileErr = 'no se pudo descargar';
       } catch (e) { m.fileErr = 'no se pudo descargar'; }
@@ -654,7 +733,8 @@
     var job = S.job, cfg = job.cfg;
     S.running = true; S.stopReq = false; render();
     try {
-      var chats = (await allOf('chats')).filter(function (c) { return c.job === job.id; });
+      var inJob = job.inJob || {};
+      var chats = (await allOf('chats')).filter(function (c) { return inJob[c.chat_id]; });
       if (!chats.length) { alert('Aún no hay conversaciones descargadas.'); return; }
       var staffNames = job.refs.users.map(function (u) { return u.name; });
       var classify = buildClassifier(countAuthors(chats), chats.length, staffNames);
@@ -702,7 +782,7 @@
       log('✔ XLSX generado (' + Math.round(xlsx.size / 1024) + ' KB).');
       if (cfg.images) {
         var keepIds = {}; keep.forEach(function (c) { keepIds[c.chat_id] = 1; });
-        var imgs = (await allOf('imgs')).filter(function (im) { return im.job === job.id && keepIds[im.chat]; });
+        var imgs = (await allOf('imgs')).filter(function (im) { return keepIds[im.chat]; });
         if (imgs.length) {
           S.status = 'Comprimiendo ' + imgs.length + ' imágenes…'; renderStatus();
           await sleep(1500);
@@ -748,7 +828,7 @@
   }
 
   async function startNew(cfg) {
-    await clearStore('chats'); await clearStore('imgs'); await kvDel('groups');
+    await kvDel('groups'); // el caché de eventos, chats e imágenes se conserva para reutilizarlo
     S.job = { id: 'J' + Date.now(), created: nowS(), cfg: cfg, phase: 'scan', scan: {}, queue: [], cursor: 0, ok: 0, processed: 0, origins: [] };
     await kvSet('cfg', cfg);
     await saveJob();
@@ -770,6 +850,7 @@
       '.row{display:flex;gap:8px}.row>div{flex:1}.ck{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.ck input{width:20px;height:20px}' +
       '.st{background:#f3f6fa;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}.cd{color:#b35c00;font-weight:600}' +
       '.lg{background:#111;color:#cfe;font:12px/1.35 monospace;padding:8px;border-radius:8px;max-height:150px;overflow:auto;white-space:pre-wrap;margin-top:8px}' +
+      '.big{background:#fff4d6;border:2px solid #e0a100;border-radius:12px;padding:12px;margin:6px 0 10px}.big label{font-size:16px;font-weight:700;color:#7a4b00;margin:0 0 6px}.big input{font-size:22px!important;font-weight:700;padding:10px!important;border:2px solid #e0a100!important}' +
       'h4{margin:12px 0 4px;font-size:14px;color:#1F4E79}.hint{font-size:12px;color:#666}.org{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}';
   }
   function mount() {
@@ -781,21 +862,31 @@
   function q(sel) { return shadow.querySelector(sel); }
   function on(sel, fn) { var el = q(sel); if (el) el.addEventListener('click', fn); }
   function statusHtml() {
-    return '<div class="st" id="st">' + esc(S.status || '—') + (S.countdown ? '<div class="cd">' + esc(S.countdown) + '</div>' : '') + '</div>';
+    return '<div class="st" id="st">' + esc(S.status || '—') + (S.countdown ? '<div class="cd">' + esc(S.countdown) + '</div>' : '') + '<div class="hint" id="beat"></div></div>';
   }
-  function renderStatus() { var el = q('#st'); if (el) el.outerHTML = statusHtml(); }
+  function renderStatus() { S.lastBeat = Date.now(); var el = q('#st'); if (el) el.outerHTML = statusHtml(); }
   function renderLog() { var el = q('#lg'); if (el) { el.textContent = S.logs.slice(-60).join('\n'); el.scrollTop = 1e9; } }
   function header(t) { return '<div class="hd"><b>' + esc(t) + '</b><button class="x" id="min">▾</button></div>'; }
 
   function render() {
     if (!shadow) return;
+    if (S.waitingTemplate && (S.view === 'home' || S.view === 'run')) S.view = 'capture';
     var v = S.view, job = S.job;
     if (v === 'hidden') { h('<button class="b" id="show" style="position:fixed;right:12px;bottom:12px;width:auto;padding:10px 14px;border-radius:24px">TSK Kommo</button>'); q('.p').style.cssText = 'background:none;box-shadow:none;padding:0;left:auto;width:auto'; on('#show', function () { S.view = 'home'; render(); }); return; }
     if (v === 'capture') {
       h(header('Paso necesario: abrir un chat') +
         '<p>Para leer los mensajes uso la misma conexión que usa Kommo. <b>Toca cualquier conversación de la lista de chats</b> (en esta misma pestaña). En cuanto se cargue, la herramienta continúa sola.</p>' +
         '<p class="hint">Si no estás en la sección Chats, ve a <b>' + esc(location.host) + '/chats/</b> desde el menú de Kommo, sin recargar la página.</p>' +
-        '<button class="b s" id="hide">Ocultar panel para tocar el chat</button><button class="b w" id="cancel">Cancelar</button>' + '<div class="lg" id="lg"></div>');
+        '<div class="st" id="capwait">Esperando que abras un chat…</div>' +
+        '<button class="b s" id="hide">Ocultar panel para tocar el chat</button><button class="b s" id="diag2">Diagnóstico (si no avanza)</button><button class="b w" id="cancel">Cancelar</button>' + '<div class="lg" id="lg"></div>');
+      on('#diag2', diagnose);
+      var t0 = Date.now(), iv = setInterval(function () {
+        var el = q('#capwait'); if (!el || S.view !== 'capture') return clearInterval(iv);
+        var sec = Math.round((Date.now() - t0) / 1000);
+        S.lastBeat = Date.now();
+        if (sec % 9 < 3) probeResources();
+        if (sec > 60) el.innerHTML = '⚠ Ya pasaron ' + sec + ' s. Abre otro chat distinto, deslízate hacia arriba dentro del chat para cargar mensajes antiguos o recarga la página y vuelve a tocar KX. Si sigue igual, toca «Diagnóstico» y envíame el archivo.';
+      }, 3000);
       on('#hide', function () { S.view = 'hidden'; render(); });
       on('#cancel', function () { var w = S.waitingTemplate; S.waitingTemplate = null; S.view = 'home'; if (w) { var e = new Error('STOP'); e.stop = true; w.rej(e); } else render(); });
       renderLog(); return;
@@ -818,7 +909,8 @@
         '<button class="b s" id="cap">' + (S.template ? 'Renovar' : 'Capturar') + ' plantilla de mensajes</button>' +
         '<button class="b s" id="diag">Diagnóstico (para soporte)</button>' +
         '<button class="b s" id="reg">Respaldar registro de descargadas</button>' +
-        '<button class="b s" id="imp">Importar registro de descargadas</button>';
+        '<button class="b s" id="imp">Importar registro de descargadas</button>' +
+        '<button class="b s" id="clr">Borrar caché (liberar espacio)</button>';
     }
     html += '<div class="lg" id="lg"></div><div class="hint">v' + VERSION + ' · los datos no salen de este teléfono</div>';
     h(html);
@@ -832,18 +924,27 @@
     on('#diag', diagnose);
     on('#reg', function () { downloadBlob(new Blob([JSON.stringify(S.exported)], { type: 'application/json' }), 'kommo_registro_descargadas.json'); });
     on('#imp', importRegistry);
+    on('#clr', async function () {
+      if (S.job && S.job.phase !== 'done' && !confirm('Hay una sesión sin terminar; también se descartará. ¿Continuar?')) return;
+      if (!confirm('Se borran los eventos, chats e imágenes guardados en este teléfono. El registro de conversaciones ya exportadas se conserva. ¿Borrar?')) return;
+      await clearStore('chats'); await clearStore('imgs');
+      var keys = await idb('kv', 'readonly', function (st) { return st.getAllKeys(); });
+      for (var i = 0; i < keys.length; i++) if (/^(ev:|evcover|evbuf|groups|talkmap|crmcache|job)/.test(keys[i])) await kvDel(keys[i]);
+      S.job = null; log('Caché borrado.'); render();
+    });
     renderLog();
   }
 
   function renderConfig() {
     var c = Object.assign({}, DEFAULT_CFG, S.cfg || {});
     h(header('Nueva descarga') +
+      '<div class="big"><label for="maxConv">¿Cuántas conversaciones descargar?</label><input type="number" id="maxConv" min="1" value="' + c.maxConv + '"><div class="hint">Se detiene al juntar esta cantidad de conversaciones que cumplan todos los filtros.</div></div>' +
       '<h4>Mensajes de texto del cliente</h4><div class="row"><div><label>Mínimo</label><input type="number" id="minText" min="0" value="' + c.minText + '"></div><div><label>Máximo</label><input type="number" id="maxText" min="0" value="' + c.maxText + '"></div></div>' +
       '<h4>Primera interacción (opcional)</h4><div class="row"><div><label>Desde</label><input type="date" id="firstFrom" value="' + c.firstFrom + '"></div><div><label>Hasta</label><input type="date" id="firstTo" value="' + c.firstTo + '"></div></div>' +
       '<h4>Última interacción (opcional)</h4><div class="row"><div><label>Desde</label><input type="date" id="lastFrom" value="' + c.lastFrom + '"></div><div><label>Hasta</label><input type="date" id="lastTo" value="' + c.lastTo + '"></div></div>' +
       '<h4>Actividad a revisar</h4><div class="row"><div><label>Buscar chats desde</label><input type="date" id="scanFrom" value="' + c.scanFrom + '"></div><div><label>Hasta (vacío = hoy)</label><input type="date" id="scanTo" value="' + c.scanTo + '"></div></div>' +
       '<div class="hint">Se ajusta solo a tus filtros: 30 días antes de «primera interacción» (para detectar clientes que ya habían escrito antes) o el inicio de «última interacción». Más meses = escaneo más largo.</div>' +
-      '<h4>Ritmo (anti-bloqueo)</h4><div class="row"><div><label>Máx. conversaciones</label><input type="number" id="maxConv" value="' + c.maxConv + '"></div><div><label>Pausa cada</label><input type="number" id="batchSize" value="' + c.batchSize + '"></div><div><label>Minutos pausa</label><input type="number" id="pauseMin" step="0.5" value="' + c.pauseMin + '"></div></div>' +
+      '<h4>Ritmo (anti-bloqueo)</h4><div class="row"><div><label>Pausa cada (conversaciones)</label><input type="number" id="batchSize" value="' + c.batchSize + '"></div><div><label>Minutos pausa</label><input type="number" id="pauseMin" step="0.5" value="' + c.pauseMin + '"></div></div>' +
       '<div class="row"><div><label>Espera mín. (s)</label><input type="number" id="delayMin" value="' + c.delayMin + '"></div><div><label>Espera máx. (s)</label><input type="number" id="delayMax" value="' + c.delayMax + '"></div></div>' +
       '<label class="ck"><input type="checkbox" id="images"' + (c.images ? ' checked' : '') + '> Descargar imágenes (ZIP aparte)</label>' +
       '<label class="ck"><input type="checkbox" id="excludeExported"' + (c.excludeExported ? ' checked' : '') + '> Excluir conversaciones descargadas en sesiones anteriores</label>' +
@@ -925,6 +1026,7 @@
       if (tid) { var t = await api('/api/v4/talks/' + tid); out.talk = t ? Object.keys(t) : null; out.talkHasChat = !!(t && t.chat_id); }
     } catch (e) { out.error = e.message; }
     out.template = S.template ? { url: S.template.url.replace(UUID_RE, '<uuid>'), headerNames: Object.keys(S.template.headers || {}), count: S.template.count, sampleKeys: (S.template.sample || []).map(function (m) { return Object.keys(m); }), sampleNormalized: (S.template.sample || []).map(function (m) { var n = normalizeMsg(m); n.text = n.text.slice(0, 15) + '…'; n.media = n.media ? 'sí' : ''; return n; }) } : null;
+    out.seen = S.seen;
     try { out.resources = performance.getEntriesByType('resource').map(function (r) { return r.name.replace(UUID_RE, '<uuid>').split('?')[0]; }).filter(function (u) { return /amojo|messag|talk|chat/i.test(u); }).slice(-30); } catch (e) {}
     downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), 'kommo_diagnostico.json');
     S.status = 'Diagnóstico descargado (no incluye tokens ni textos completos).'; render();
