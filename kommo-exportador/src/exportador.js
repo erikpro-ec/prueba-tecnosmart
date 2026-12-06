@@ -8,7 +8,7 @@
   'use strict';
   if (window.__TSKX) { window.__TSKX.show(); return; }
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var DB_NAME = 'tsk_kommo_export';
   var UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
   var rawFetch = window.fetch.bind(window);
@@ -145,7 +145,7 @@
     el.textContent = s < 90 ? '● activo' : '⚠ sin avance hace ' + Math.floor(s / 60) + ' min ' + (s % 60) + ' s: ¿pantalla apagada o Kommo en segundo plano? Si sigue así, toca Pausar y luego Continuar sesión.';
     el.style.color = s < 90 ? '#0a7a35' : '#b3261e';
   }, 3000);
-  async function api(path) {
+  async function api(path, soft403) {
     for (var attempt = 0; attempt < 7; attempt++) {
       checkStop();
       await throttle();
@@ -157,6 +157,7 @@
       }
       if (r.status === 204) return null;
       if (r.status === 404) return null;
+      if (r.status === 403 && soft403) return { __forbidden: true };
       if (r.status === 401 || r.status === 403) { var ae = new Error('Kommo rechazó el acceso (' + r.status + '). Verifica que sigas con sesión iniciada.'); ae.auth = true; throw ae; }
       if (r.status === 429 || r.status >= 500) {
         var w = Math.min(600, 45 * Math.pow(2, attempt));
@@ -191,6 +192,9 @@
     S.seen.push({ u: String(url).replace(UUID_RE, '<uuid>').slice(0, 200), m: method, st: status, msgs: arr ? arr.length : -1, keys: json && typeof json === 'object' ? Object.keys(json).slice(0, 12) : null, bodyKeys: body ? body.replace(UUID_RE, '<uuid>').slice(0, 160) : '' });
     if (S.seen.length > 40) S.seen.shift();
     if (status !== 200 || !arr || (method !== 'GET' && method !== 'POST')) return;
+    if (/\/ajax\/v2\/talks|inbox\/list|\/templates|\/leads\/\d+\/chats|\/read\b/.test(url)) return; // listados de chats, no historial
+    var good = arr.slice(0, 10).map(normalizeMsg).filter(function (m) { return m.ts > 0 && (m.text || m.media || m.aid); }).length;
+    if (good < Math.max(1, Math.ceil(Math.min(arr.length, 10) / 2))) return;
     var abs = new URL(url, location.href).href;
     var uuids = (abs + ' ' + body).match(UUID_RE) || [];
     var chatId = null;
@@ -225,6 +229,56 @@
       } catch (e) {}
     }
   }
+  function noteAmojo(url, headers, cred) {
+    try {
+      var u = new URL(url, location.href);
+      if (!/amojo\./.test(u.host)) return;
+      var h = {}; for (var k in headers) if (!/content-type|content-length/i.test(k)) h[k] = headers[k];
+      var st = u.searchParams.get('stand');
+      var had = !!S.amojoAuth;
+      S.amojoAuth = { origin: u.origin, headers: h, cred: cred || 'include', stand: st || (S.amojoAuth && S.amojoAuth.stand) || 'v16', at: nowS() };
+      if (!had) { log('Credenciales del servidor de chats detectadas.'); if (S.waitingTemplate) autoProbe(); }
+    } catch (e) {}
+  }
+  // Prueba direcciones conocidas del historial de amojo con las credenciales que usa la propia pantalla de Kommo
+  S.probes = [];
+  async function sampleChatId() {
+    var job = S.job; if (!job || !job.queue) return null;
+    var tmap = (await kvGet('talkmap')) || {};
+    for (var i = job.cursor || 0; i < Math.min(job.queue.length, (job.cursor || 0) + 8); i++) {
+      var talks = job.queue[i].talks.slice(-2);
+      for (var j = 0; j < talks.length; j++) {
+        if (tmap[talks[j]]) return tmap[talks[j]].chat_id;
+        var t = await api('/api/v4/talks/' + talks[j], true);
+        if (t && t.chat_id) { tmap[talks[j]] = { chat_id: t.chat_id, contact_id: t.contact_id, entity_id: t.entity_id, entity_type: t.entity_type }; await kvSet('talkmap', tmap); return t.chat_id; }
+      }
+    }
+    return null;
+  }
+  async function autoProbe() {
+    if (S.probing || S.template || !S.amojoAuth || !S.amojoId) return;
+    S.probing = true;
+    try {
+      var cid = await sampleChatId();
+      if (!cid) return;
+      var a = S.amojoAuth, A = S.amojoId, st = a.stand;
+      var cands = [
+        a.origin + '/messages/' + A + '/merge?stand=' + st + '&offset=0&limit=50&chat_id%5B%5D=' + cid + '&get_tags=true&lang=es',
+        a.origin + '/v1/chats/' + A + '/' + cid + '/messages?with_video=true&stand=' + st + '&offset=0&limit=50',
+        a.origin + '/v2/chats/' + A + '/' + cid + '/messages?stand=' + st + '&offset=0&limit=50',
+        a.origin + '/messages/' + A + '/' + cid + '?stand=' + st + '&offset=0&limit=50'
+      ];
+      for (var i = 0; i < cands.length && !S.template; i++) {
+        var r = null, txt = '';
+        try { r = await nativeFetch(cands[i], { headers: a.headers, credentials: a.cred }, 20000); txt = await r.text(); } catch (e) {}
+        var keys = null; try { var j = JSON.parse(txt); keys = Object.keys(j).slice(0, 10); } catch (e) {}
+        S.probes.push({ u: cands[i].replace(UUID_RE, '<uuid>'), st: r ? r.status : 'error', keys: keys, len: txt.length });
+        if (r && r.ok) onCapture(cands[i], 'GET', a.headers, txt, r.status, a.cred, '');
+        await sleep(1500);
+      }
+      if (!S.template) log('No encontré el historial con las direcciones conocidas. Envíame el diagnóstico.');
+    } finally { S.probing = false; }
+  }
   function installInterceptor() {
     if (window.__tskxHooked) return;
     window.__tskxHooked = true;
@@ -233,6 +287,7 @@
       var p = of.apply(this, arguments);
       try {
         var url = typeof input === 'string' ? input : (input && input.url) || String(input);
+        if (/amojo\./.test(url)) noteAmojo(url, Object.assign({}, headersToObj(input && input.headers), headersToObj(init && init.headers)), (init && init.credentials) || 'include');
         if (isMsgUrl(url)) {
           var h = Object.assign({}, headersToObj(input && input.headers), headersToObj(init && init.headers));
           var m = (init && init.method) || (input && input.method) || 'GET';
@@ -249,6 +304,7 @@
     XMLHttpRequest.prototype.send = function (bd) {
       var x = this, c = x.__tsk;
       if (c) c.b = typeof bd === 'string' ? bd : '';
+      if (c && /amojo\./.test(c.u)) noteAmojo(c.u, c.h, x.withCredentials ? 'include' : 'same-origin');
       if (c && isMsgUrl(c.u)) {
         x.addEventListener('load', function () {
           try { var t = (x.responseType === '' || x.responseType === 'text') ? x.responseText : (x.responseType === 'json' ? JSON.stringify(x.response) : ''); onCapture(c.u, c.m, c.h, t, x.status, x.withCredentials ? 'include' : 'same-origin', c.b); } catch (e) {}
@@ -528,6 +584,11 @@
       S.view = 'run'; render();
     }
     var staffNames = job.refs.users.map(function (u) { return u.name; });
+    if (job.tplUrl !== S.template.url) {
+      if (job.tplUrl || job.processed) log('Plantilla de mensajes nueva: se reinicia la cola para leer los chats con ella.');
+      job.cursor = 0; job.ok = 0; job.processed = 0; job.nextPause = 0; job.inJob = {}; job.ac = {}; job.nChats = 0;
+      job.tplUrl = S.template.url; await saveJob();
+    }
     job.ac = job.ac || {}; job.nChats = job.nChats || 0;
     while (job.cursor < job.queue.length && job.ok < cfg.maxConv) {
       checkStop();
@@ -539,7 +600,8 @@
       for (var i = 0; i < talks.length; i++) {
         var t = tmap[talks[i]];
         if (!t) {
-          t = await api('/api/v4/talks/' + talks[i]);
+          t = await api('/api/v4/talks/' + talks[i], true);
+          if (t && t.__forbidden) { t = null; job.forbidden = (job.forbidden || 0) + 1; log('  Kommo no permite leer el talk ' + talks[i] + ' (403); se omite.'); }
           if (t && t.chat_id) { tmap[talks[i]] = { chat_id: t.chat_id, contact_id: t.contact_id, entity_id: t.entity_id, entity_type: t.entity_type }; await kvSet('talkmap', tmap); }
         }
         if (t && t.chat_id) { chatIds[t.chat_id] = 1; if (!info) info = t; }
@@ -552,7 +614,7 @@
         job.inJob = job.inJob || {};
         if (job.inJob[cid]) continue;
         var existing = await chatGet(cid), reused = false, msgs;
-        if (existing && existing.fetchedAt >= g.last + 60) { msgs = existing.msgs; reused = true; } // sin mensajes nuevos desde la última descarga
+        if (existing && existing.tplUrl === S.template.url && existing.fetchedAt >= g.last + 60) { msgs = existing.msgs; reused = true; } // sin mensajes nuevos desde la última descarga
         else {
           msgs = await fetchChatMessages(cid);
           if (existing) { var old = {}; existing.msgs.forEach(function (m) { if (m.id && m.file) old[m.id] = m.file; }); msgs.forEach(function (m) { if (old[m.id]) m.file = old[m.id]; }); }
@@ -561,7 +623,7 @@
           chat_id: cid, group: g.key, origin: g.origin, originRaw: g.originRaw,
           contact_id: info && info.contact_id, entity_id: info && info.entity_id, entity_type: info && info.entity_type,
           lead_id: g.et === 'lead' ? g.eid : (info && info.entity_type === 'lead' ? info.entity_id : null),
-          msgs: msgs, fetchedAt: reused ? existing.fetchedAt : nowS()
+          msgs: msgs, fetchedAt: reused ? existing.fetchedAt : nowS(), tplUrl: S.template.url
         };
         job.inJob[cid] = 1;
         countAuthors([chat], job.ac); job.nChats++;
@@ -876,6 +938,7 @@
     if (v === 'capture') {
       h(header('Paso necesario: abrir un chat') +
         '<p>Para leer los mensajes uso la misma conexión que usa Kommo. <b>Toca cualquier conversación de la lista de chats</b> (en esta misma pestaña). En cuanto se cargue, la herramienta continúa sola.</p>' +
+        '<p class="hint">Si después de 1 minuto no avanza, abre la <b>tarjeta de un lead</b> que tenga chat (Leads › cualquier lead) y desplázate por su historial.</p>' +
         '<p class="hint">Si no estás en la sección Chats, ve a <b>' + esc(location.host) + '/chats/</b> desde el menú de Kommo, sin recargar la página.</p>' +
         '<div class="st" id="capwait">Esperando que abras un chat…</div>' +
         '<button class="b s" id="hide">Ocultar panel para tocar el chat</button><button class="b s" id="diag2">Diagnóstico (si no avanza)</button><button class="b w" id="cancel">Cancelar</button>' + '<div class="lg" id="lg"></div>');
@@ -884,7 +947,7 @@
         var el = q('#capwait'); if (!el || S.view !== 'capture') return clearInterval(iv);
         var sec = Math.round((Date.now() - t0) / 1000);
         S.lastBeat = Date.now();
-        if (sec % 9 < 3) probeResources();
+        if (sec % 9 < 3) { probeResources(); autoProbe(); }
         if (sec > 60) el.innerHTML = '⚠ Ya pasaron ' + sec + ' s. Abre otro chat distinto, deslízate hacia arriba dentro del chat para cargar mensajes antiguos o recarga la página y vuelve a tocar KX. Si sigue igual, toca «Diagnóstico» y envíame el archivo.';
       }, 3000);
       on('#hide', function () { S.view = 'hidden'; render(); });
@@ -1027,6 +1090,9 @@
     } catch (e) { out.error = e.message; }
     out.template = S.template ? { url: S.template.url.replace(UUID_RE, '<uuid>'), headerNames: Object.keys(S.template.headers || {}), count: S.template.count, sampleKeys: (S.template.sample || []).map(function (m) { return Object.keys(m); }), sampleNormalized: (S.template.sample || []).map(function (m) { var n = normalizeMsg(m); n.text = n.text.slice(0, 15) + '…'; n.media = n.media ? 'sí' : ''; return n; }) } : null;
     out.seen = S.seen;
+    out.amojoAuth = S.amojoAuth ? { origin: S.amojoAuth.origin, headerNames: Object.keys(S.amojoAuth.headers), cred: S.amojoAuth.cred, stand: S.amojoAuth.stand } : null;
+    if (!S.template && S.amojoAuth) await autoProbe();
+    out.probes = S.probes;
     try { out.resources = performance.getEntriesByType('resource').map(function (r) { return r.name.replace(UUID_RE, '<uuid>').split('?')[0]; }).filter(function (u) { return /amojo|messag|talk|chat/i.test(u); }).slice(-30); } catch (e) {}
     downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), 'kommo_diagnostico.json');
     S.status = 'Diagnóstico descargado (no incluye tokens ni textos completos).'; render();
@@ -1050,7 +1116,9 @@
     if (!/kommo\.com|amocrm\.(ru|com)/.test(location.host)) { alert('Abre primero tu cuenta de Kommo (crmtecnosmart.kommo.com) y luego toca el marcador.'); return; }
     installInterceptor();
     mount();
-    S.cfg = await kvGet('cfg'); S.job = await kvGet('job'); S.template = await kvGet('template'); S.exported = (await kvGet('exported')) || {};
+    S.cfg = await kvGet('cfg'); S.job = await kvGet('job'); S.template = await kvGet('template');
+    if (S.template && /\/ajax\/v2\/talks|inbox\/list|\/templates/.test(S.template.url)) { S.template = null; await kvDel('template'); log('Se descartó la plantilla anterior (no era el historial de mensajes).'); }
+    S.amojoAuth = null; S.exported = (await kvGet('exported')) || {};
     if (S.job && S.job.refs) S.amojoId = S.job.refs.amojoId;
     if (S.template && nowS() - S.template.capturedAt > 6 * 3600) log('La plantilla de mensajes tiene más de 6 h; si falla, se pedirá renovarla.');
     S.status = S.job ? 'Sesión guardada encontrada. Puedes continuar donde quedó.' : 'Listo. Toca «Nueva descarga».';
