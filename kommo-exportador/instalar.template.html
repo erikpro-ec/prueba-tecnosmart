@@ -25,26 +25,40 @@
   <h1>Exportador de conversaciones Kommo</h1>
   <p class="note">Herramienta interna de TECNOSMART. Funciona en Chrome Android y en Chrome de computadora. Los datos no salen de tu teléfono.</p>
 
-  <h2>1 · Copia el marcador</h2>
+  <h2>0 · Prueba rápida: ¿Chrome ejecuta marcadores?</h2>
   <div class="card">
-    <button id="copy">Copiar código del marcador ({{SIZE}})</button>
-    <p class="ok" id="msg"></p>
-    <textarea id="code" readonly>{{BOOKMARKLET}}</textarea>
-    <p class="note">Si el botón no copia: mantén presionado el cuadro, «Seleccionar todo» y «Copiar».</p>
+    <button data-t="test">Copiar marcador de prueba</button>
+    <p class="ok" id="m-test"></p>
+    <textarea id="test" readonly>javascript:alert('KX funciona en '+location.host)</textarea>
+    <p class="note">Crea un marcador llamado <code>KXTEST</code> con este código (pasos del punto 2). En Kommo, escribe <code>KXTEST</code> y toca la sugerencia que muestra la <b>estrella</b> y el texto <code>javascript:</code>. Debe salir un aviso. Si no sale, el problema está en cómo se abre el marcador y no en el exportador.</p>
   </div>
 
-  <h2>2 · Crea el marcador en Chrome Android (una sola vez)</h2>
+  <h2>1 · Copia el marcador del exportador</h2>
+  <div class="card">
+    <button data-t="loader">Copiar marcador corto (recomendado)</button>
+    <p class="ok" id="m-loader"></p>
+    <textarea id="loader" readonly>{{LOADER}}</textarea>
+    <p class="note">Ocupa unas 400 letras y descarga el exportador completo cada vez que lo tocas, así que siempre usas la última versión.</p>
+    <details><summary class="note">Plan B: marcador completo ({{SIZE}}), por si Kommo bloquea la descarga</summary>
+      <button data-t="code" style="margin-top:10px">Copiar marcador completo</button>
+      <p class="ok" id="m-code"></p>
+      <textarea id="code" readonly>{{BOOKMARKLET}}</textarea>
+      <p class="note">En Android a veces se recorta al pegarlo. Funciona mejor en Chrome de computadora.</p>
+    </details>
+  </div>
+
+  <h2>2 · Crea el marcador en Chrome Android</h2>
   <div class="card"><ol>
-    <li>En esta misma página toca <b>⋮</b> y luego la <b>estrella ☆</b>. Se crea un marcador de esta página.</li>
+    <li>Si ya creaste <code>KX</code>, <b>bórralo</b>: ⋮ › Favoritos › mantén presionado › Eliminar.</li>
+    <li>En esta página toca <b>⋮</b> y luego la <b>estrella ☆</b>.</li>
     <li>Toca <b>⋮ › Favoritos</b>, mantén presionado el marcador nuevo y toca <b>Editar</b>.</li>
-    <li>En <b>Nombre</b> escribe <code>KX</code>.</li>
-    <li>En <b>URL</b> borra todo y <b>pega</b> el código copiado (empieza con <code>javascript:</code>). Guarda.</li>
+    <li>En <b>Nombre</b> escribe <code>KX</code>. En <b>URL</b> borra todo y pega el código. Revisa que empiece con <code>javascript:</code>; Chrome a veces se lo quita al pegar, y entonces hay que escribirlo a mano. Guarda.</li>
   </ol></div>
 
   <h2>3 · Úsalo dentro de Kommo</h2>
   <div class="card"><ol>
     <li>Abre <b>crmtecnosmart.kommo.com/chats/</b> e inicia sesión.</li>
-    <li>Toca la barra de direcciones, escribe <code>KX</code> y toca el resultado con el ícono de estrella (el marcador). <b>No</b> presiones «Ir»: eso haría una búsqueda en Google.</li>
+    <li>Toca la barra de direcciones, escribe <code>KX</code> y espera la lista de sugerencias. Toca la que tiene el ícono de <b>estrella</b> y muestra <code>javascript:…</code> debajo. <b>No</b> toques la sugerencia con la lupa ni presiones «Ir» en el teclado: eso haría una búsqueda en Google.</li>
     <li>Aparece el panel azul. Toca <b>«Nueva descarga…»</b>, ajusta los filtros y toca <b>«Escanear actividad»</b>.</li>
     <li>Cuando te lo pida, <b>abre cualquier chat</b> de la lista. Así la herramienta aprende cómo leer mensajes.</li>
     <li>Elige los orígenes (WhatsApp, Instagram…) y toca <b>«Descargar conversaciones»</b>.</li>
@@ -53,11 +67,13 @@
   <p class="note">Si se corta (llamada, batería, cerraste Chrome): vuelve a Kommo, toca <code>KX</code> y luego <b>«Continuar sesión»</b>. Mantén la pantalla encendida mientras descarga.</p></div>
 </main>
 <script>
-  document.getElementById('copy').onclick = async function () {
-    var t = document.getElementById('code'), m = document.getElementById('msg');
-    try { await navigator.clipboard.writeText(t.value); m.textContent = '✔ Copiado. Sigue con el paso 2.'; }
-    catch (e) { t.focus(); t.select(); try { document.execCommand('copy'); m.textContent = '✔ Copiado. Sigue con el paso 2.'; } catch (e2) { m.textContent = 'Copia manualmente desde el cuadro.'; } }
-  };
+  document.querySelectorAll('button[data-t]').forEach(function (btn) {
+    btn.onclick = async function () {
+      var id = btn.dataset.t, t = document.getElementById(id), m = document.getElementById('m-' + id);
+      try { await navigator.clipboard.writeText(t.value); m.textContent = '✔ Copiado.'; }
+      catch (e) { t.focus(); t.select(); try { document.execCommand('copy'); m.textContent = '✔ Copiado.'; } catch (e2) { m.textContent = 'Copia manualmente desde el cuadro.'; } }
+    };
+  });
 </script>
 </body>
 </html>
