@@ -37,7 +37,7 @@
   <div class="card">
     <button data-t="loader">Copiar marcador corto (recomendado)</button>
     <p class="ok" id="m-loader"></p>
-    <textarea id="loader" readonly>javascript:(function(){if(window.__TSKX){window.__TSKX.show();return}var u='https://cdn.jsdelivr.net/gh/erikpro-ec/prueba-tecnosmart@ccr-bc5aa87f-4w1lhz/kommo-exportador/dist/exportador.min.js';var s=document.createElement('script');s.src=u;s.onerror=function(){fetch(u).then(function(r){return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('KX: no se pudo cargar el exportador ('+e.message+')')})};document.body.appendChild(s)})()</textarea>
+    <textarea id="loader" readonly>javascript:(function(){if(window.__TSKX){window.__TSKX.show();return}var u='https://cdn.jsdelivr.net/gh/erikpro-ec/prueba-tecnosmart@ccr-bc5aa87f-4w1lhz/kommo-exportador/dist/exportador.min.js';var s=document.createElement('script');s.src=u+'?t='+Date.now();s.onerror=function(){fetch(u).then(function(r){return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('KX: no se pudo cargar el exportador ('+e.message+')')})};document.body.appendChild(s)})()</textarea>
     <p class="note">Ocupa unas 400 letras y descarga el exportador completo cada vez que lo tocas, así que siempre usas la última versión.</p>
     <details><summary class="note">Plan B: marcador completo (47 KB), por si Kommo bloquea la descarga</summary>
       <button data-t="code" style="margin-top:10px">Copiar marcador completo</button>
