@@ -61,17 +61,26 @@ def wp(m,u,b=None):
         try: return json.loads(subprocess.run(a,capture_output=True,text=True).stdout)
         except Exception: pass
     return []
+import os
+PEND='/tmp/claude-0/s/749394754547/scratchpad/aud/pendientes.json'
+pend=set(json.load(open(PEND))) if os.path.exists(PEND) else {'SRV0102'}
+def publica(tid,ref):
+    r=subprocess.run(['curl','-s','-m','280','-X','POST','https://newerp.tecnosmart.com.ec/json/2/product.template/action_woo_publish','-H','X-Odoo-Database: newerp_tecnosmart_com_ec','-H','Content-Type: application/json','-d',json.dumps({'ids':[tid]})],capture_output=True,text=True)
+    if r.stdout.strip()!='true' and 'True' not in r.stdout and r.stdout.strip()!='true': pend.add(ref);print('  publicación woo pendiente',ref,r.stdout[:80])
+    else: pend.discard(ref)
+    json.dump(sorted(pend),open(PEND,'w'))
 n=0;import collections;C=collections.Counter()
 for ref,slug in rows:
     t=call('product.template','search_read',{'domain':[('default_code','=',ref)],'fields':['id','catalog_editorial_description_long','description_sale']})[0]
     L,S,ch=arregla(ref,slug,t['catalog_editorial_description_long'],t['description_sale'] or '')
     for c in ch: C[c]+=1
+    if ref in pend and AP: publica(t['id'],ref)
     if not [c for c in ch if c!='sin ficha'] or (L==t['catalog_editorial_description_long'] and S==t['description_sale']): continue
     n+=1
     if not AP: continue
     corta='<p>'+'<br>\n'.join(map(html.escape,S.split('\n')[1:]))+'</p>'
     call('product.template','write',{'ids':[t['id']],'vals':{'catalog_editorial_description_long':L,'description_sale':S,'catalog_editorial_description_short':corta}})
-    call('product.template','action_woo_publish',{'ids':[t['id']]})
+    publica(t['id'],ref)
     d=wp('GET',W+f'?sku={ref}&status=any&_fields=id')
     if d: wp('PUT',W+f"/{d[0]['id']}",{'description':L,'short_description':corta})
     print(ref,ch,flush=True)
