@@ -108,6 +108,7 @@ def productos(aplica,lim,solo):
         if r.get('id'): M['prod'][str(p['id'])]=r['id']
         else: print('  ERROR',str(r)[:200])
         json.dump(M,open(MAPA,'w'),indent=1,ensure_ascii=False)
-a=sys.argv
-if a[1]=='taxonomia': taxonomia('--aplica' in a)
-else: productos('--aplica' in a,int(a[a.index('--limite')+1]) if '--limite' in a else 10**6,set(a[a.index('--solo')+1].split(',')) if '--solo' in a else None)
+if __name__=='__main__':
+  a=sys.argv
+  if a[1]=='taxonomia': taxonomia('--aplica' in a)
+  else: productos('--aplica' in a,int(a[a.index('--limite')+1]) if '--limite' in a else 10**6,set(a[a.index('--solo')+1].split(',')) if '--solo' in a else None)
