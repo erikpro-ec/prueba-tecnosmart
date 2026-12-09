@@ -306,3 +306,10 @@ body.tab-todos .supplier { display: none; }
 .prov-cell.xpc { color: #1d5fa8; }
 @media (max-width: 760px) { .word-xpc { font-size: 18px; } }
 .tag.test { background: var(--warn-soft); color: var(--warn); display: block; width: fit-content; margin: 3px 0 0; }
+
+/* Megamicro y sucursales Tecnomega */
+.word-megamicro { font: 800 19px/1 system-ui, sans-serif; letter-spacing: .03em; color: #0a7a3d; }
+.word-megamicro.sm { font-size: 16px; }
+.prov-cell.megamicro { color: #0a7a3d; }
+.sub.suc { display: block; white-space: normal; max-width: 210px; margin-left: auto; font-size: 11px; line-height: 1.3; }
+@media (max-width: 760px) { .word-megamicro { font-size: 15px; } .sub.suc { max-width: none; } }

@@ -8,7 +8,8 @@ const SNAP_CFG = {
   tecnomega: { nombre: "Tecnomega", via: "tm" },
   intcomex: { nombre: "Intcomex", via: "ix", pruebas: true }, // ambiente TEST de Intcomex: precios y stock no reales
   idc: { nombre: "IDC", via: "idc" },
-  xpc: { nombre: "XPC", via: "xpc", pruebas: true }, // API de PRUEBAS de XPC: precios y stock no reales
+  xpc: { nombre: "XPC", via: "xpc" },
+  megamicro: { nombre: "Megamicro", via: "mm" }, // stock de su bodega de Quito
 };
 const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_ACT = "ts_last_activity";
 const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
@@ -126,6 +127,7 @@ async function localCall(b) {
     try { return { ok: true, items: await decryptCopia(file, L.tm), actualizado: file.actualizado }; }
     catch { return { ok: false, error: "El token de Tecnomega no abre su copia. Revíselo en 🔑 Llaves." }; }
   }
+  if (b.a === "mm") return { ok: false, error: "Megamicro necesita el servidor de Compras." };
   if (b.a === "ix") return { ok: false, error: "Intcomex necesita el servidor de Compras." };
   if (b.a === "xpc") return { ok: false, error: "XPC necesita el servidor de Compras (su API usa HTTP sin cifrar). Se activará al publicarlo." };
   return { ok: false, error: "Esta función necesita el servidor de Compras." };
@@ -475,6 +477,7 @@ const ENTREGAS = {
   intcomex: [["retiro", "Retiro en Intcomex (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   idc: [["retiro", "Retiro en IDC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   xpc: [["retiro", "Retiro en XPC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
+  megamicro: [["retiro", "Retiro en Megamicro Quito (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
 };
 
 function selectProv(prov) {
@@ -566,12 +569,31 @@ async function search(page, append = false) {
   } catch (err) { setMsg($("#searchMsg"), err.message, "error"); }
 }
 
+/* Tecnomega: stock por sucursal (consulta en vivo vía servidor, se completa después de mostrar los resultados) */
+const TM_SUC = { s3: "Matriz", s2: "Quito Sur", g1: "GYE Norte", g2: "GYE Sur" };
+const SUC_CACHE = {};
+function sucTxt(codigo) {
+  const v = SUC_CACHE[codigo];
+  if (!v || !v.suc) return "";
+  return Object.entries(TM_SUC).map(([k, n]) => `${n} ${String(v.suc[k] || "—").replace(">=", "≥").replace("<", "<")}`).join(" · ");
+}
+async function cargarSucursales() {
+  if (!AUTH.url) return;
+  const celdas = [...document.querySelectorAll("[data-tmsuc]")];
+  const pend = [...new Set(celdas.map((c) => c.dataset.tmsuc).filter((k) => !(k in SUC_CACHE)))].slice(0, 30);
+  if (pend.length) {
+    try { const d = await gas({ a: "tmsku", skus: pend }); if (d.ok) Object.assign(SUC_CACHE, d.items); } catch { return; }
+  }
+  for (const c of celdas) { const t = sucTxt(c.dataset.tmsuc); if (t) c.textContent = t; }
+}
+const sucSpan = (p) => (p.prov === "tecnomega" ? el("span", { class: "sub suc", "data-tmsuc": p.codigo }, sucTxt(p.codigo) || (AUTH.url ? "sucursales…" : "")) : null);
+
 function stockCells(p) {
   if (isSnap(p.prov)) {
     const tip = p.prov === "tecnomega" ? "Tecnomega solo informa si hay 5 o más, o menos de 5" : `Unidades disponibles informadas por ${SNAP_CFG[p.prov].nombre} (todas sus bodegas)`;
     return [
       el("td", { class: "num col-gye stock-txt" + (p.pocos ? " stock-low" : "") + (p.stock_n === 0 ? " stock-0" : ""), title: tip },
-        p.stock_txt.replace(">=", "≥ ").replace("<", "< ")),
+        p.stock_txt.replace(">=", "≥ ").replace("<", "< "), sucSpan(p)),
       el("td", { class: "num col-uio" }, "—"),
     ];
   }
@@ -624,6 +646,7 @@ function renderResults(list, append) {
   }
   $("#results").hidden = tb.children.length === 0;
   labelCells($("#results"));
+  cargarSucursales();
 }
 
 /* ---------- carrito (uno por proveedor) ---------- */
@@ -646,7 +669,7 @@ function entregaTipo() { return $("#entrega").value.split(":")[0]; }
 function lineWarning(l) {
   if (l.encontrado === false) return "Ya no está en el inventario del proveedor";
   if (l.prov === "tecnomega") return l.pocos && l.cantidad >= 5 ? "Tecnomega reporta menos de 5: confirme stock" : "";
-  if (l.prov === "intcomex" || l.prov === "idc" || l.prov === "xpc") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
+  if (l.prov === "intcomex" || l.prov === "idc" || l.prov === "xpc" || l.prov === "megamicro") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
   const tipo = entregaTipo();
   if (tipo === "retiro_gye" && l.cantidad > l.gye_mostrador) return `Mostrador GYE solo tiene ${l.gye_mostrador}`;
   if (tipo === "retiro_uio" && l.cantidad > l.uio_mostrador) return `Mostrador UIO solo tiene ${l.uio_mostrador}`;
@@ -725,6 +748,7 @@ async function refreshCart(verbose) {
     for (const l of state.cart) {
       const v = d.items[l.codigo];
       byCode[l.codigo] = v ? snapProducto("tecnomega", { c: l.codigo, n: l.nombre, sku: l.sku, pn: l.pn, l: l.categoria, m: l.marca, st: v.st, p: v.p }) : null;
+      if (v) SUC_CACHE[l.codigo] = v;
     }
   } else if (isSnap()) {
     const prov = state.prov;
@@ -915,7 +939,7 @@ function selectTab(tab) {
 }
 
 /* ---------- búsqueda en todos los mayoristas ---------- */
-const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC", xpc: "XPC" };
+const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC", xpc: "XPC", megamicro: "Megamicro" };
 // Orden por categoría: equipos primero, luego escáneres, periféricos/componentes, accesorios, consumibles y repuestos
 const CAT_GRUPOS = [
   ["Equipos", /\b(IMPRESOR|MULTIFUNCI|PLOTTER|LAPTOP|NOTEBOOK|PORTATIL|COMPUTADOR|DESKTOP|ALL IN ONE|TODO EN UNO|AIO|WORKSTATION|SERVIDOR|MONITOR|PROYECTOR|TELEVISOR|TV|TABLET|TABLETA|CELULAR|SMARTPHONE|CONSOLA)/],
@@ -1011,7 +1035,7 @@ function renderAll(page, append = false) {
         PROV_NOMBRE[p.prov].toUpperCase(), SNAP_CFG[p.prov] && SNAP_CFG[p.prov].pruebas ? el("span", { class: "tag test" }, "PRUEBAS") : null),
       codeCell(p),
       el("td", { class: "pname" }, p.nombre || "", promo, el("small", {}, [p.marca, p.categoria].filter(Boolean).join(" · "))),
-      el("td", { class: "num stock-txt" + (stockNum(p) === 0 ? " stock-0" : p.pocos ? " stock-low" : "") }, stockTxt(p)),
+      el("td", { class: "num stock-txt" + (stockNum(p) === 0 ? " stock-0" : p.pocos ? " stock-low" : "") }, stockTxt(p), sucSpan(p)),
       ...priceCells(p),
       el("td", { class: "num" }, qty),
       el("td", {}, btn),
@@ -1019,6 +1043,7 @@ function renderAll(page, append = false) {
   }
   tb.dataset.ultimo = ultimo || "";
   labelCells($("#allResults"));
+  cargarSucursales();
   $("#allResults").hidden = false;
   const shown = Math.min(page * 100, list.length);
   setMsg($("#allMsg"), `${list.length} producto(s) en total · mostrando ${shown}. Toque “Agregar” para sumarlo al pedido de ese proveedor.`);

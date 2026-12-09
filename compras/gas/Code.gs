@@ -28,7 +28,9 @@ var CX_BASE = "https://www.cartimex.com/api/v1";
 var TM_FEED = "https://www.tecnomega.com/sync/AREA01.php?token=";
 var TM_SKU = "https://www.tecnomega.com/sync/AREA01_stockActual.php?token=";
 var IDC_URL = "https://infinytek.ec/api/productos_stock_pvp4/productos?limit=5000";
-var XPC_BASE_DEF = "http://190.57.190.196:83/api"; // ambiente de PRUEBAS documentado por XPC; cambie con la propiedad XPC_URL
+var XPC_BASE_DEF = "http://190.57.190.196:20200/api"; // PRODUCCIÓN de XPC (pruebas era :83); cambie con XPC_URL
+var MM_URL = "https://megamicroec.com:9173/Identity/serviceExterno";
+var TM_SUCURSALES = { s3: "Matriz", s2: "Quito Sur", g1: "GYE Norte", g2: "GYE Sur" }; // ambiente de PRUEBAS documentado por XPC; cambie con la propiedad XPC_URL
 
 /* ------------------------------------------------------------------ utilidades */
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -102,6 +104,7 @@ function doPost(e) {
     if (b.a === "idc") return out_(idc_());
     if (b.a === "xpc") return out_(xpc_());
     if (b.a === "ix") return out_(intcomex_());
+    if (b.a === "mm") return out_(megamicro_());
     return out_({ ok: false, error: "Acción no válida" });
   } catch (err) {
     return out_({ ok: false, status: (err && err.http) || 500, error: (err && err.error) || String(err) });
@@ -206,17 +209,28 @@ function tecnomega_() {
   return { ok: true, items: items };
 }
 
-// Precio y stock al momento por código de Tecnomega (para confirmar antes de pedir). Máx. 20 códigos.
+// Precio y stock al momento por código de Tecnomega, total y por sucursal (s3 Matriz, s2 Quito Sur, g1 GYE Norte, g2 GYE Sur).
+// Máx. 30 códigos por consulta (5 llamadas por código, en paralelo). Se guarda 5 min en caché por código.
 function tecnomegaSku_(b) {
-  var skus = (b.skus || []).map(String).filter(function (s) { return /^[A-Za-z0-9\-_.\/]{3,40}$/.test(s); }).slice(0, 20);
-  var tok = encodeURIComponent(llave_("TECNOMEGA_TOKEN"));
-  var resp = UrlFetchApp.fetchAll(skus.map(function (s) { return { url: TM_SKU + tok + "&sku=" + encodeURIComponent(s), muteHttpExceptions: true }; }));
-  var out = {};
-  skus.forEach(function (s, i) {
-    try { var d = JSON.parse(resp[i].getContentText()); out[s] = Array.isArray(d) && d[0] ? { p: Number(d[0].priceD) || 0, st: String(d[0].stock || "") } : null; }
-    catch (x) { out[s] = null; } // "No se a creado el codigo"
+  var skus = (b.skus || []).map(String).filter(function (s) { return /^[A-Za-z0-9\-_.\/]{3,40}$/.test(s); }).slice(0, 30);
+  var tok = encodeURIComponent(llave_("TECNOMEGA_TOKEN")), out = {}, pend = [];
+  skus.forEach(function (s) { var c = cache_().get("tmsku:" + s); if (c) out[s] = JSON.parse(c); else pend.push(s); });
+  var sucs = Object.keys(TM_SUCURSALES), reqs = [];
+  pend.forEach(function (s) { // Tecnomega exige la sucursal: el total se calcula con las 4
+    sucs.forEach(function (k) { reqs.push({ url: TM_SKU + tok + "&sku=" + encodeURIComponent(s) + "&sucursal=" + k, muteHttpExceptions: true }); });
   });
-  return { ok: true, items: out };
+  var resp = reqs.length ? UrlFetchApp.fetchAll(reqs) : [];
+  var leer = function (r) { try { var d = JSON.parse(r.getContentText()); return Array.isArray(d) && d[0] ? { p: Number(d[0].priceD) || 0, st: String(d[0].stock || "").trim() } : null; } catch (x) { return null; } };
+  pend.forEach(function (s, i) {
+    var suc = {}, precio = 0, hay = false;
+    sucs.forEach(function (k, j) { var v = leer(resp[i * sucs.length + j]); if (v) { hay = true; suc[k] = v.st; if (v.p) precio = v.p; } else suc[k] = ""; });
+    var vals = sucs.map(function (k) { return suc[k]; });
+    var total = vals.indexOf(">=5") >= 0 ? ">=5" : vals.filter(function (v) { return v === "<5"; }).length >= 2 ? ">=2" : vals.indexOf("<5") >= 0 ? "<5" : "0";
+    var tot = hay && precio ? { p: precio, st: total, suc: suc } : null; // null = código no existe
+    out[s] = tot;
+    cache_().put("tmsku:" + s, JSON.stringify(tot), CACHE_LISTAS);
+  });
+  return { ok: true, items: out, sucursales: TM_SUCURSALES };
 }
 
 function idc_() {
@@ -273,6 +287,28 @@ function xpc_() {
   }).filter(function (x) { return x.c && x.p > 0; });
   cachePut_("xpc", JSON.stringify(items));
   props_().setProperty("XPC_ULTIMA", new Date().toISOString());
+  return { ok: true, items: items };
+}
+
+/* Megamicro: un POST devuelve todos los productos publicados con stock de su bodega de Quito (precio sin IVA). */
+function megamicro_() {
+  var hit = cacheGet_("mm");
+  if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
+  var r = UrlFetchApp.fetch(MM_URL, { method: "post", contentType: "application/json", muteHttpExceptions: true,
+    payload: JSON.stringify({ codigoCaja: Number(props_().getProperty("MM_CAJA") || 13), banLiqOfeDes: 0, precioIncluyeIva: false,
+      usrCodigo: llave_("MM_USUARIO"), token: llave_("MM_TOKEN") }) });
+  if (r.getResponseCode() !== 200) return { ok: false, status: 502, error: "Megamicro respondió " + r.getResponseCode() };
+  var raw = JSON.parse(r.getContentText());
+  if (!Array.isArray(raw)) raw = raw.data || raw.result || raw.productos || raw.items || [];
+  var num = function (v) { return Number(String(v == null ? "" : v).replace(",", ".")) || 0; };
+  var items = raw.map(function (p) {
+    var img = ((p.imagenes || [])[0] || {}).src || "";
+    return { c: String(p.skU_Mayorista || p.sku_Mayorista || "").trim(), pn: String(p.skU_Fabrica || p.skU_Mayorista || "").trim(),
+      n: String(p.nombre || p.descripcion || "").trim(), m: String(p.marca || "").trim(), l: String(p["categoría"] || p.categoria || "").trim(),
+      st: num(p.inventario), p: num(p.precio), peso: num(p.peso) || null, img: /^https:\/\//.test(img) ? img : "" };
+  }).filter(function (x) { return x.c && x.p > 0; });
+  cachePut_("mm", JSON.stringify(items));
+  props_().setProperty("MM_ULTIMA", new Date().toISOString());
   return { ok: true, items: items };
 }
 
@@ -334,7 +370,8 @@ function estado_() {
     intcomex: { ultima: props_().getProperty("IX_ULTIMA") || null, productos: Number(props_().getProperty("IX_TOTAL") || 0), activador_horario: trig > 0, error: props_().getProperty("IX_ERROR") || null },
     tecnomega: { ultima: props_().getProperty("TM_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
     idc: { ultima: props_().getProperty("IDC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
-    xpc: { ultima: props_().getProperty("XPC_ULTIMA") || null, modo: "en vivo con caché de 5 min" } };
+    xpc: { ultima: props_().getProperty("XPC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
+    megamicro: { ultima: props_().getProperty("MM_ULTIMA") || null, modo: "en vivo con caché de 5 min" } };
 }
 
 /** Ejecute UNA vez desde el editor: sincroniza Intcomex ahora y programa la actualización cada hora. */
@@ -381,10 +418,11 @@ function log_(evento, email, nombre) {
 /** Ejecute esta función una vez desde el editor: autoriza permisos, crea la hoja y revisa las llaves. */
 function probar() {
   secret_();
-  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN", "XPC_USUARIO", "XPC_CLAVE"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
+  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN", "XPC_USUARIO", "XPC_CLAVE", "MM_USUARIO", "MM_TOKEN"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
   try { estado.push("Cartimex: " + JSON.stringify(cartimex_({ method: "GET", path: "/cuenta" }, { email: "", nombre: "", apellido: "" }).status)); } catch (x) { estado.push("Cartimex: " + (x.error || x)); }
   try { estado.push("Tecnomega: " + (tecnomega_().items || []).length + " productos"); } catch (x) { estado.push("Tecnomega: " + (x.error || x)); }
   try { estado.push("IDC: " + (idc_().items || []).length + " productos"); } catch (x) { estado.push("IDC: " + (x.error || x)); }
+  try { estado.push("Megamicro: " + (megamicro_().items || []).length + " productos"); } catch (x) { estado.push("Megamicro: " + (x.error || x)); }
   try { estado.push("XPC (" + xpcBase_() + "): " + (xpc_().items || []).length + " productos"); } catch (x) { estado.push("XPC: " + (x.error || x)); }
   log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", estado.join(" · "));
   enviarCorreo_(Session.getActiveUser().getEmail(), "Compras Tecnosmart: servidor instalado",

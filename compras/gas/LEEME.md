@@ -17,7 +17,7 @@ Este script es el **único lugar donde viven las llaves de los proveedores**. Ad
    | `IDC_TOKEN` | token de IDC (`stock_precio_…`) |
    | `XPC_USUARIO` | usuario de la API de XPC (pruebas: el de su documentación) |
    | `XPC_CLAVE` | clave de la API de XPC |
-   | `XPC_URL` | (opcional) dirección de la API de XPC si cambia; por defecto la de PRUEBAS `http://190.57.190.196:83/api` |
+   | `XPC_URL` | (opcional) por defecto la de PRODUCCIÓN `http://190.57.190.196:20200/api`. Si antes puso la de pruebas (:83), bórrela |
    | `REMITENTE` | (opcional) `compras@tecnosmart.com.ec`, ver más abajo |
 3. En el editor elija la función **`probar`** ▸ **Ejecutar** y autorice los permisos.
    Le llega un correo con el estado de cada llave (Cartimex 200, Tecnomega e IDC con su número de productos).
@@ -31,6 +31,13 @@ Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ 
 2. En el editor ejecute **`instalarIntcomex`** una vez: descarga catálogo + precios (~1–2 min) a un archivo de su Drive
    y programa la actualización **cada hora** (límite de Intcomex).
 3. Producción (`IWS_ENV=prod`) exige IP fija registrada en Intcomex: Google no la tiene; requerirá el VPS.
+
+## Megamicro
+Propiedades: `MM_USUARIO` (usrCodigo) y `MM_TOKEN` (token). Opcional `MM_CAJA` (por defecto 13).
+Devuelve los productos publicados en su tienda con stock de su bodega de **Quito**; precios sin IVA.
+
+## Tecnomega por sucursal
+La consulta por código usa las 4 sucursales (s3 Matriz, s2 Quito Sur, g1 GYE Norte, g2 GYE Sur) y calcula el total con ellas.
 
 ## XPC Mayoristas
 - El servidor se autentica con `XPC_USUARIO`/`XPC_CLAVE`, guarda el token mientras sea válido y lo renueva solo si vence.
