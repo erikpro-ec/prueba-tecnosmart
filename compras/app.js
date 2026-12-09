@@ -491,13 +491,17 @@ function selectProv(prov) {
   $("#supplierPill").replaceChildren(prov === "cartimex"
     ? el("img", { src: "cartimex-logo.png", alt: "Cartimex", class: "cx-logo" })
     : el("span", { class: "word-" + prov + " sm" }, nombre.toUpperCase()));
-  document.querySelector("#results .col-gye").textContent = snap ? "Stock" : "GYE";
-  document.querySelector("#cart .col-gye").textContent = snap ? "Stock" : "GYE";
+  const tm = prov === "tecnomega";
+  document.body.classList.toggle("prov-tm", tm);
+  for (const t of ["#results", "#cart"]) {
+    document.querySelector(t + " .col-gye").textContent = tm ? "GYE Norte" : snap ? "Stock" : "GYE";
+    document.querySelector(t + " .col-uio").textContent = tm ? "Otras" : "UIO";
+  }
   $("#ordersCard").hidden = snap;
   $("#notaHint").hidden = snap;
   $("#tmEmailField").hidden = !snap;
   $("#submitOrder").textContent = snap ? "Preparar correo de pedido" : "Subir orden a Cartimex";
-  $("#tLabel").colSpan = snap ? 6 : 7;
+  $("#tLabel").colSpan = snap && !tm ? 6 : 7;
   if (snap) {
     $("#tmEmailLabel").textContent = `Correo de su vendedor en ${nombre} (se recuerda en este equipo)`;
     $("#tmEmailHint").textContent = `${nombre} aún no recibe pedidos desde este portal: el pedido se arma como correo (con copia a bodega y gerencia) o WhatsApp.`;
@@ -575,20 +579,42 @@ const SUC_CACHE = {};
 function sucTxt(codigo) {
   const v = SUC_CACHE[codigo];
   if (!v || !v.suc) return "";
-  return Object.entries(TM_SUC).map(([k, n]) => `${n} ${String(v.suc[k] || "—").replace(">=", "≥").replace("<", "<")}`).join(" · ");
+  const t = tmColumnas(codigo);
+  return t ? `GYE Norte ${t.gye} · Otras ${t.otras}` : "";
+}
+const fmtSt = (v) => String(v || "").replace(">=", "≥ ").replace("<", "< ");
+function tmColumnas(codigo) { // GYE Norte (g1) y Otras = Matriz (s3) + Quito Sur (s2) + GYE Sur (g2)
+  const v = SUC_CACHE[codigo];
+  if (!v || !v.suc) return null;
+  const otras = ["s3", "s2", "g2"].map((k) => v.suc[k] || "0");
+  const menos = otras.filter((x) => x === "<5").length;
+  const o = otras.includes(">=5") ? "≥ 5" : menos > 1 ? `< 5 ×${menos}` : menos ? "< 5" : "0";
+  return { gye: fmtSt(v.suc.g1 || "0"), otras: o, detalle: `Matriz ${fmtSt(v.suc.s3)} · Quito Sur ${fmtSt(v.suc.s2)} · GYE Sur ${fmtSt(v.suc.g2)}` };
 }
 async function cargarSucursales() {
   if (!AUTH.url) return;
   const celdas = [...document.querySelectorAll("[data-tmsuc]")];
-  const pend = [...new Set(celdas.map((c) => c.dataset.tmsuc).filter((k) => !(k in SUC_CACHE)))].slice(0, 30);
+  const cols = [...document.querySelectorAll("[data-tmcol]")].map((c) => c.dataset.tmcol);
+  const pend = [...new Set(celdas.map((c) => c.dataset.tmsuc).concat(cols).filter((k) => !(k in SUC_CACHE)))].slice(0, 20);
   if (pend.length) {
     try { const d = await gas({ a: "tmsku", skus: pend }); if (d.ok) Object.assign(SUC_CACHE, d.items); } catch { return; }
   }
   for (const c of celdas) { const t = sucTxt(c.dataset.tmsuc); if (t) c.textContent = t; }
+  for (const c of document.querySelectorAll("[data-tmcol]")) {
+    const t = tmColumnas(c.dataset.tmcol); if (!t) continue;
+    if (c.dataset.col === "gye") c.textContent = t.gye; else { c.textContent = t.otras; c.title = t.detalle; }
+  }
 }
 const sucSpan = (p) => (p.prov === "tecnomega" ? el("span", { class: "sub suc", "data-tmsuc": p.codigo }, sucTxt(p.codigo) || (AUTH.url ? "sucursales…" : "")) : null);
 
 function stockCells(p) {
+  if (p.prov === "tecnomega") {
+    const t = tmColumnas(p.codigo);
+    return [
+      el("td", { class: "num col-gye stock-txt", "data-tmcol": p.codigo, "data-col": "gye", title: "Sucursal GYE Norte" }, t ? t.gye : "…"),
+      el("td", { class: "num col-uio stock-txt", "data-tmcol": p.codigo, "data-col": "otras", title: t ? t.detalle : "Matriz + Quito Sur + GYE Sur" }, t ? t.otras : "…"),
+    ];
+  }
   if (isSnap(p.prov)) {
     const tip = p.prov === "tecnomega" ? "Tecnomega solo informa si hay 5 o más, o menos de 5" : `Unidades disponibles informadas por ${SNAP_CFG[p.prov].nombre} (todas sus bodegas)`;
     return [
@@ -708,6 +734,7 @@ function renderCart() {
     ));
   });
   labelCells($("#cart"));
+  if (state.prov === "tecnomega") cargarSucursales();
   const has = state.cart.length > 0;
   $("#cart").hidden = !has; $("#orderForm").hidden = !has; $("#cartEmpty").hidden = has;
   $("#cartCount").textContent = String(state.cart.reduce((a, l) => a + l.cantidad, 0));

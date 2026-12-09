@@ -185,7 +185,7 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .95em; }
 .tm-setup .hint { margin: 0 0 10px; font-size: 14px; }
 .stock-txt { font-weight: 600; }
 .stock-low { color: var(--warn); }
-body.prov-snap .col-uio { display: none; }
+body.prov-snap:not(.prov-tm) .col-uio { display: none; }
 
 /* ---------- app instalable ---------- */
 .brandbar-inner { flex-wrap: wrap; }
