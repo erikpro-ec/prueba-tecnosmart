@@ -333,7 +333,7 @@ function ixGet_(ruta) {
 }
 function sincronizarIntcomex() {
   try { return sincronizarIntcomex_(); }
-  catch (e) { props_().setProperty("IX_ERROR", new Date().toISOString() + " " + String(e && e.message || e).slice(0, 300)); throw e; }
+  catch (e) { props_().setProperty("IX_ERROR", new Date().toISOString() + " " + String((e && (e.error || e.message)) || e).slice(0, 300)); throw e; }
 }
 function sincronizarIntcomex_() {
   var r = UrlFetchApp.fetch(ixGet_("getcatalog?locale=es&format=json").url, ixGet_("getcatalog?locale=es&format=json"));
