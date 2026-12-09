@@ -57,7 +57,10 @@ def arregla(ref,slug,L,S):
 rows=json.load(open(D+'rows.json'));W='https://servidores.ec/wp-json/wc/v3/products'
 def wp(m,u,b=None):
     a=['curl','-s','-m','90','-X',m,u,'-H','Content-Type: application/json']+(['--data-binary',json.dumps(b)] if b else [])
-    return json.loads(subprocess.run(a,capture_output=True,text=True).stdout)
+    for _ in range(3):
+        try: return json.loads(subprocess.run(a,capture_output=True,text=True).stdout)
+        except Exception: pass
+    return []
 n=0;import collections;C=collections.Counter()
 for ref,slug in rows:
     t=call('product.template','search_read',{'domain':[('default_code','=',ref)],'fields':['id','catalog_editorial_description_long','description_sale']})[0]
