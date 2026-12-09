@@ -290,6 +290,14 @@ function xpc_() {
   return { ok: true, items: items };
 }
 
+// Megamicro puede envolver la lista (p. ej. {data: [...]}, {result: {productos: [...]}} o un texto JSON): se busca el arreglo de productos
+function mmLista_(v, nivel) {
+  if (nivel > 4 || v == null) return null;
+  if (typeof v === "string") { try { return mmLista_(JSON.parse(v), nivel + 1); } catch (x) { return null; } }
+  if (Array.isArray(v)) return v.length && typeof v[0] === "object" && ("skU_Mayorista" in v[0] || "nombre" in v[0] || "precio" in v[0]) ? v : (v.length ? null : v);
+  if (typeof v === "object") { for (var k in v) { var l = mmLista_(v[k], nivel + 1); if (l) return l; } }
+  return null;
+}
 /* Megamicro: un POST devuelve todos los productos publicados con stock de su bodega de Quito (precio sin IVA). */
 function megamicro_() {
   var hit = cacheGet_("mm");
@@ -298,8 +306,10 @@ function megamicro_() {
     payload: JSON.stringify({ codigoCaja: Number(props_().getProperty("MM_CAJA") || 13), banLiqOfeDes: 0, precioIncluyeIva: false,
       usrCodigo: llave_("MM_USUARIO"), token: llave_("MM_TOKEN") }) });
   if (r.getResponseCode() !== 200) return { ok: false, status: 502, error: "Megamicro respondió " + r.getResponseCode() };
-  var raw = JSON.parse(r.getContentText());
-  if (!Array.isArray(raw)) raw = raw.data || raw.result || raw.productos || raw.items || [];
+  var resp = JSON.parse(r.getContentText());
+  var raw = mmLista_(resp, 0);
+  if (!raw) return { ok: false, status: 502, error: "Megamicro: no encontré la lista de productos. Campos recibidos: " +
+    (resp && typeof resp === "object" ? Object.keys(resp).join(", ") : typeof resp) + " · " + r.getContentText().slice(0, 200) };
   var num = function (v) { return Number(String(v == null ? "" : v).replace(",", ".")) || 0; };
   var items = raw.map(function (p) {
     var img = ((p.imagenes || [])[0] || {}).src || "";
