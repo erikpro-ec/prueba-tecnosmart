@@ -1,0 +1,125 @@
+<!-- Formulario "Cotiza tu proyecto" - SERVIDORES.EC
+     Pegar en un bloque HTML (Elementor / Gutenberg "HTML personalizado").
+     Configura las 2 variables de CONFIG al final. -->
+<div id="sec-form-wrap">
+<style>
+#sec-form-wrap{--azul:#0B2545;--cian:#13C4E3;--gris:#5b6472;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e3e8ef;border-radius:14px;box-shadow:0 6px 24px rgba(11,37,69,.08)}
+#sec-form-wrap h2{color:var(--azul);margin:0 0 4px;font-size:1.5rem}
+#sec-form-wrap p.sub{color:var(--gris);margin:0 0 20px}
+#sec-form-wrap .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#sec-form-wrap .full{grid-column:1/-1}
+#sec-form-wrap label{display:block;font-size:.85rem;font-weight:600;color:var(--azul);margin-bottom:4px}
+#sec-form-wrap input,#sec-form-wrap select,#sec-form-wrap textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfd6e0;border-radius:8px;font-size:.95rem;font-family:inherit}
+#sec-form-wrap input:focus,#sec-form-wrap select:focus,#sec-form-wrap textarea:focus{outline:2px solid var(--cian);border-color:var(--cian)}
+#sec-form-wrap .chk{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--gris)}
+#sec-form-wrap .chk input{width:auto;margin-top:2px}
+#sec-form-wrap button{width:100%;padding:14px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer}
+#sec-form-wrap button:hover{filter:brightness(.95)}
+#sec-form-wrap .nota{font-size:.8rem;color:var(--gris);text-align:center;margin-top:8px}
+@media(max-width:600px){#sec-form-wrap .grid{grid-template-columns:1fr}#sec-form-wrap{padding:18px}}
+</style>
+
+<h2>Cotiza tu proyecto</h2>
+<p class="sub">Cuéntanos qué necesitas. Un asesor te responde por WhatsApp con disponibilidad, precio y plazo.</p>
+
+<form id="sec-form" novalidate>
+ <div class="grid">
+  <div><label for="f-nombre">Nombre y apellido *</label><input id="f-nombre" required></div>
+  <div><label for="f-empresa">Empresa / institución *</label><input id="f-empresa" required></div>
+  <div><label for="f-cargo">Cargo</label><input id="f-cargo" placeholder="Ej.: Jefe de TI"></div>
+  <div><label for="f-ciudad">Ciudad *</label><input id="f-ciudad" required></div>
+  <div><label for="f-wa">WhatsApp *</label><input id="f-wa" type="tel" required placeholder="09XXXXXXXX"></div>
+  <div><label for="f-mail">Correo corporativo *</label><input id="f-mail" type="email" required></div>
+
+  <div><label for="f-tipo">¿Qué necesitas? *</label>
+   <select id="f-tipo" required>
+    <option value="">Selecciona…</option>
+    <option>Servidor (rack / torre)</option>
+    <option>NAS / almacenamiento / backups</option>
+    <option>Redes y networking (switches, Wi-Fi, firewall)</option>
+    <option>UPS / protección eléctrica</option>
+    <option>Workstation / PC / IA</option>
+    <option>Proyecto integral (varios)</option>
+    <option>Soporte / implementación</option>
+   </select></div>
+  <div><label for="f-cliente">Tipo de compra *</label>
+   <select id="f-cliente" required>
+    <option value="">Selecciona…</option>
+    <option>Empresa privada</option>
+    <option>Sector público / compras públicas</option>
+    <option>Profesional independiente</option>
+   </select></div>
+
+  <div><label for="f-presu">Presupuesto estimado *</label>
+   <select id="f-presu" required>
+    <option value="">Selecciona…</option>
+    <option>Menos de $1.000</option>
+    <option>$1.000 – $3.000</option>
+    <option>$3.000 – $10.000</option>
+    <option>$10.000 – $30.000</option>
+    <option>Más de $30.000</option>
+    <option>Aún no definido</option>
+   </select></div>
+  <div><label for="f-plazo">¿Para cuándo lo necesitas? *</label>
+   <select id="f-plazo" required>
+    <option value="">Selecciona…</option>
+    <option>Urgente (hasta 7 días)</option>
+    <option>2 a 3 semanas</option>
+    <option>1 a 2 meses</option>
+    <option>Proyecto planificado (más de 2 meses)</option>
+    <option>Solo estoy cotizando</option>
+   </select></div>
+
+  <div class="full"><label for="f-detalle">Detalle del requerimiento *</label>
+   <textarea id="f-detalle" rows="4" required placeholder="Ej.: NAS de 8 bahías, 40 TB útiles, backup de 25 usuarios. Modelo o enlace si lo tienes."></textarea></div>
+
+  <div class="full chk"><input id="f-lopdp" type="checkbox" required>
+   <label for="f-lopdp" style="font-weight:400;color:inherit">Acepto que SERVIDORES.EC use mis datos para responder esta cotización, según la Ley Orgánica de Protección de Datos Personales.</label></div>
+
+  <div class="full"><button type="submit">Enviar y continuar por WhatsApp</button>
+   <div class="nota">Horario: lunes a viernes. Fuera de horario te respondemos el siguiente día hábil.</div></div>
+ </div>
+</form>
+
+<script>
+(function(){
+ /* ===== CONFIG ===== */
+ var WHATSAPP = "593985085101";   // Número principal conectado a Kommo (sin + ni espacios)
+ var WEBHOOK  = "";               // Opcional: URL de webhook (Kommo / Make / Zapier) para guardar el lead. Vacío = no se usa
+ /* ================== */
+
+ var f = document.getElementById("sec-form");
+ function v(id){ return (document.getElementById(id).value || "").trim(); }
+
+ f.addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!f.checkValidity()){ f.reportValidity(); return; }
+
+  var d = {
+   nombre:v("f-nombre"), empresa:v("f-empresa"), cargo:v("f-cargo"), ciudad:v("f-ciudad"),
+   whatsapp:v("f-wa"), correo:v("f-mail"), tipo:v("f-tipo"), tipo_compra:v("f-cliente"),
+   presupuesto:v("f-presu"), plazo:v("f-plazo"), detalle:v("f-detalle"),
+   pagina:location.href, origen:"servidores.ec - formulario"
+  };
+
+  if(WEBHOOK){
+   try{ fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),keepalive:true}); }catch(err){}
+  }
+
+  var msg =
+   "Hola SERVIDORES.EC, quiero cotizar un proyecto:%0A%0A" +
+   "*Nombre:* " + encodeURIComponent(d.nombre) + "%0A" +
+   "*Empresa:* " + encodeURIComponent(d.empresa) + (d.cargo ? " ("+encodeURIComponent(d.cargo)+")" : "") + "%0A" +
+   "*Ciudad:* " + encodeURIComponent(d.ciudad) + "%0A" +
+   "*Necesito:* " + encodeURIComponent(d.tipo) + "%0A" +
+   "*Tipo de compra:* " + encodeURIComponent(d.tipo_compra) + "%0A" +
+   "*Presupuesto:* " + encodeURIComponent(d.presupuesto) + "%0A" +
+   "*Plazo de entrega:* " + encodeURIComponent(d.plazo) + "%0A" +
+   "*Detalle:* " + encodeURIComponent(d.detalle) + "%0A" +
+   "*Correo:* " + encodeURIComponent(d.correo);
+
+  window.location.href = "https://wa.me/" + WHATSAPP + "?text=" + msg;
+ });
+})();
+</script>
+</div>
