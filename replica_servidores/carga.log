@@ -1,0 +1,31 @@
+simple T160271_6315P116 Servidor Dell PowerEdge T160 Torre compacta | Xeon 6 6315P 4 | 3646.50 |img 1
+simple T160271_6333P116 Servidor Dell PowerEdge T160 Torre compacta | Xeon 6 6333P 6 | 3720.20 |img 1
+crea categoría Discos SSD para servidor bajo 147
+simple 345-BJSM Disco SSD Dell 480GB SATA Read Intensive con adaptador 3.5"  | 489.50 |img 0
+simple T360272_6353P132 Servidor Dell PowerEdge T360 Torre | Xeon 6 6353P 8C | 32GB  | 7166.50 |img 1
+simple 345-BDQM Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5"  | 660.00 |img 0
+simple 345-BGSY Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5"  | 660.00 |img 0
+crea categoría Servicios bajo 0
+crea categoría Instalación bajo 310
+simple 885-7739 Servicio Dell ProDeploy para servidores PowerEdge Serie T (t | 1063.70 |img 0
+simple 885-2181 Servicio Dell ProDeploy para servidores PowerEdge Serie R 1U | 1097.80 |img 0
+crea categoría Licencias de administración bajo 290
+simple 528-CTIE Licencia iDRAC9 Enterprise 16G para servidores Dell PowerEdg | 1006.50 |img 0
+crea categoría Sistemas operativos bajo 290
+simple SO033MSF59 Windows Server 2025 Standard 16 núcleos Español (OEM) para s | 1100.00 |img 0
+crea categoría Servidores Rack bajo 38
+simple R360272_6333P132 Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6333P 6C | 32G | 6011.50 |img 1
+simple R360272_6353P132 Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6353P 8C | 32G | 9005.70 |img 1
+simple R360271_6357P132 Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6357P 8C | 32G | 8299.50 |img 1
+simple 345-BDZZ Disco SSD Dell 480GB SATA Read Intensive 2.5" hot-plug para  | 495.00 |img 0
+simple R470271_6505P132 Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6505P 12C | 32 | 10303.70 |img 1
+simple R470272_6505P132 Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6505P 12C | 32 | 11621.50 |img 1
+simple R470272_6511P432 Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6511P 16C | 12 | 15714.60 |img 1
+simple R470272_6511P264 Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6511P 16C | 12 | 19552.50 |img 1
+simple R570271_6511P132 Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6511P 16C | 32 | 11011.00 |img 1
+simple R570272_6511P132 Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6511P 16C | 32 | 12100.00 |img 1
+simple R570272_6521P264 Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6521P 24C | 12 | 22214.50 |img 1
+simple R570273_6731P264 Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6731P 32C | 12 | 24986.50 |img 1
+simple 885-2179 Servicio Dell ProDeploy Plus para servidores PowerEdge Serie | 2354.00 |img 0
+crea categoría Redes bajo 0
+crea categoría Tarjetas de red para servidor bajo 319

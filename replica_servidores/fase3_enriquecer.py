@@ -3,7 +3,13 @@ SOLO escribe en servidores.ec. Uso: python3 -I fase3_enriquecer.py [--aplica] [-
 import sys,json,re,html,io,subprocess,textwrap
 from PIL import Image,ImageDraw,ImageFont
 B='https://servidores.ec/wp-json/'
-def curl(a,inp=None):return subprocess.run(['curl','-s','-m','150']+a,capture_output=True,input=inp).stdout
+import time
+def curl(a,inp=None):
+    for i in range(5):
+        o=subprocess.run(['curl','-s','-m','150']+a,capture_output=True,input=inp).stdout
+        if o.strip()[:1] in (b'{',b'['):return o
+        time.sleep(4*(i+1))
+    return b'{}'
 def jget(p):
     try:return json.loads(curl([B+p]))
     except Exception:return None
