@@ -1,8 +1,22 @@
 <?php
 /**
- * Plugin Name: SERVIDORES.EC - Cotizacion (WhatsApp, precios +IVA, ficha de producto)
+ * Plugin Name: SERVIDORES.EC - Cotizacion (WhatsApp, precios Desde + IVA, ficha de producto)
  * Sube este archivo a wp-content/mu-plugins/. Para quitarlo, borralo.
  */
+const SEC_WA = '593985085101';
+// Precio: "Desde $X + IVA" en todo el sitio; sin precio => "Precio a cotizar".
+add_filter('woocommerce_get_price_html', function ($html, $product) {
+    if ($html === '' || $html === null) { return '<span class="sec-desde">Precio a cotizar</span>'; }
+    if (strpos($html, 'sec-desde') !== false) { return $html; }
+    return '<span class="sec-desde" style="font-size:.8em;font-weight:600">Desde </span>' . $html;
+}, 20, 2);
+// Ficha de producto: invitacion a conversar por WhatsApp ANTES del precio.
+add_action('woocommerce_single_product_summary', function () {
+    global $product;
+    if (!$product) { return; }
+    $txt = 'Hola, quiero cotizar: ' . $product->get_name() . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' ' . get_permalink($product->get_id());
+    echo '<p class="sec-conversemos" style="margin:0 0 6px;font-weight:600;color:#0B2545">¿Dudas sobre este equipo? <a href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="color:#128045;text-decoration:underline">Conversemos por WhatsApp</a></p>';
+}, 9);
 add_action('wp_footer', function () {
     if (is_admin()) { return; }
     echo <<<'SECFRONT'
