@@ -29,3 +29,74 @@ simple R570273_6731P264 Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6731P 32C 
 simple 885-2179 Servicio Dell ProDeploy Plus para servidores PowerEdge Serie | 2354.00 |img 0
 crea categoría Redes bajo 0
 crea categoría Tarjetas de red para servidor bajo 319
+simple 540-BDID Tarjeta de red Dell Broadcom 57414 Dual Port 10/25GbE SFP28  | 1023.00 |img 0
+simple 345-BBYZ Disco SSD Dell 960GB SAS Read Intensive 2.5" hot-plug para s | 775.50 |img 0
+simple 345-BFWQ Disco SSD Dell 1.92TB SAS Read Intensive 2.5" hot-plug para  | 1287.00 |img 0
+crea categoría Almacenamiento empresarial (SAN/NAS) bajo 147
+simple PS500 Almacenamiento Dell PowerStore 500 All-Flash NVMe | Bloque,  | sin precio |img 0
+crea categoría Garantías Dell bajo 310
+simple N_PET2_N1_N3 Upgrade/extensión de garantía Dell PowerEdge T160 | De básic | 437.80 |img 1
+simple N_PET2_N1_N5 Upgrade/extensión de garantía Dell PowerEdge T160 | De básic | 786.50 |img 1
+simple N_PET2_N3_N5 Upgrade/extensión de garantía Dell PowerEdge T160 | De básic | 349.80 |img 1
+simple N_PET2_N3_P3 Upgrade/extensión de garantía Dell PowerEdge T160 | De básic | 436.70 |img 1
+simple N_PET4_P1_P3 Upgrade/extensión de garantía Dell PowerEdge T360 | De ProSu | 616.00 |img 1
+simple N_PET4_P1_P5 Upgrade/extensión de garantía Dell PowerEdge T360 | De ProSu | 1601.60 |img 1
+simple N_PET4_P3_P4H3 Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSu | 821.70 |img 1
+simple N_PET4_P3_P5 Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSu | 986.70 |img 1
+simple N_PET4_P4H3_P4H5 Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSu | 1642.30 |img 1
+simple N_PET16A_P3_P4H3 Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSu | 2632.30 |img 1
+simple N_PET16A_P3_P5 Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSu | 3158.10 |img 1
+simple N_PET16A_P3_P4H5 Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSu | 7894.70 |img 1
+simple N_PET15A_P3_P4H3 Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSu | 2395.80 |img 1
+simple N_PET15A_P3_P5 Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSu | 2876.50 |img 1
+simple N_PET15A_P3_P4H5 Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSu | 7187.40 |img 1
+crea categoría Ciberseguridad bajo 0
+crea categoría Antivirus para hogar y profesionales bajo 330
+simple KL8559DDAFS Kaspersky Who Calls | 1 dispositivo | Suscripción 1 año | 5 |img 2
+simple KL1956DDAFS Kaspersky Password Manager | 1 usuario | Suscripción 1 año | 17 |img 2
+simple KL1962DDAFS Kaspersky Safe Kids | 1 usuario | Suscripción 1 año | 18 |img 2
+simple KL1987DDEFS Kaspersky VPN Secure Connection | 5 dispositivos | Suscripci | 30 |img 2
+variable KL1041DDCF Kaspersky Standard | 3 dispositivos | Suscripción 1 año | sin precio |img 2
+variable KL1041DDEF Kaspersky Standard | 5 dispositivos | Suscripción 1 año | sin precio |img 2
+variable KL1041DDKF Kaspersky Standard | 10 dispositivos | Suscripción 1 año | sin precio |img 2
+simple KL1041DDADS Kaspersky Standard | 1 dispositivo | Suscripción 2 años | 61 |img 2
+simple KL1041DDCDS Kaspersky Standard | 3 dispositivos | Suscripción 2 años | 85 |img 2
+simple KL1041DDEDS Kaspersky Standard | 5 dispositivos | Suscripción 2 años | 109 |img 2
+simple KL1041DDKDS Kaspersky Standard | 10 dispositivos | Suscripción 2 años | 153 |img 2
+variable KL1042DDCF Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | sin precio |img 2
+variable KL1042DDEF Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | sin precio |img 2
+variable KL1042DDKF Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manage | sin precio |img 2
+simple KL1042DDADS Kaspersky Plus | 1 dispositivo + 1 cuenta Password Manager | | 85 |img 2
+simple KL1042DDCDS Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | 109 |img 2
+simple KL1042DDEDS Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | 133 |img 2
+simple KL1042DDKDS Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manage | 173 |img 2
+variable KL1047DDAF Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manage | sin precio |img 2
+variable KL1047DDCF Kaspersky Premium | 3 dispositivos + 2 cuentas Password Mana | sin precio |img 2
+variable KL1047DDEF Kaspersky Premium | 5 dispositivos + 3 cuentas Password Mana | sin precio |img 2
+variable KL1047DDKF Kaspersky Premium | 10 dispositivos + 5 cuentas Password Man | sin precio |img 2
+variable KL1047DDNF Kaspersky Premium | 20 dispositivos + 10 cuentas Password Ma | sin precio |img 2
+simple KL1047DDADS Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manage | 97 |img 2
+simple KL1047DDCDS Kaspersky Premium | 3 dispositivos + 2 cuentas Password Mana | 121 |img 2
+simple KL1047DDEDS Kaspersky Premium | 5 dispositivos + 3 cuentas Password Mana | 145 |img 2
+simple KL1047DDKDS Kaspersky Premium | 10 dispositivos + 5 cuentas Password Man | 185 |img 2
+simple KL1047DDNDS Kaspersky Premium | 20 dispositivos + 10 cuentas Password Ma | 282 |img 2
+crea categoría Seguridad para empresas bajo 330
+variable KL4541DDEF Kaspersky Small Office Security 8 | 5 equipos + 5 móviles +  | sin precio |img 2
+variable KL4541DDKF Kaspersky Small Office Security 8 | 10 equipos + 10 móviles  | sin precio |img 2
+variable KL4541DDMF Kaspersky Small Office Security 8 | 15 equipos + 15 móviles  | sin precio |img 2
+variable KL4541DDNF Kaspersky Small Office Security 8 | 20 equipos + 20 móviles  | sin precio |img 2
+variable KL4541DDPF Kaspersky Small Office Security 8 | 25 equipos + 25 móviles  | sin precio |img 2
+variable KL4541DDQF Kaspersky Small Office Security 8 | 50 equipos + 50 móviles  | sin precio |img 2
+variable KL4541DDED Kaspersky Small Office Security 8 | 5 equipos + 5 móviles +  | sin precio |img 2
+variable KL4541DDKD Kaspersky Small Office Security 8 | 10 equipos + 10 móviles  | sin precio |img 2
+variable KL4541DDMD Kaspersky Small Office Security 8 | 15 equipos + 15 móviles  | sin precio |img 2
+variable KL4541DDND Kaspersky Small Office Security 8 | 20 equipos + 20 móviles  | sin precio |img 2
+variable KL4541DDPD Kaspersky Small Office Security 8 | 25 equipos + 25 móviles  | sin precio |img 2
+variable KL4541DDQD Kaspersky Small Office Security 8 | 50 equipos + 50 móviles  | sin precio |img 2
+variable KL4541DDET Kaspersky Small Office Security 8 | 5 equipos + 5 móviles +  | sin precio |img 2
+variable KL4541DDKT Kaspersky Small Office Security 8 | 10 equipos + 10 móviles  | sin precio |img 2
+variable KL4541DDMT Kaspersky Small Office Security 8 | 15 equipos + 15 móviles  | sin precio |img 2
+variable KL4541DDNT Kaspersky Small Office Security 8 | 20 equipos + 20 móviles  | sin precio |img 2
+variable KL4541DDPT Kaspersky Small Office Security 8 | 25 equipos + 25 móviles  | sin precio |img 2
+variable KL4541DDQT Kaspersky Small Office Security 8 | 50 equipos + 50 móviles  | sin precio |img 2
+creados 88 | sin imagen: ['345-BJSM', '345-BDQM', '345-BGSY', '885-7739', '885-2181', '528-CTIE', 'SO033MSF59', '345-BDZZ', '885-2179', '540-BDID', '345-BBYZ', '345-BFWQ', 'PS500']

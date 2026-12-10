@@ -1,0 +1,147 @@
+tipo,sku,titulo,precio_sin_iva,categoria,id_servidores,imagen_oficial
+simple,T160271_6315P116,Servidor Dell PowerEdge T160 Torre compacta | Xeon 6 6315P 4C | 16GB DDR5 | 2TB HDD | Garantía 1 año básica,3646.50,Servidores > Servidores Torre,2852,sí
+simple,T160271_6333P116,Servidor Dell PowerEdge T160 Torre compacta | Xeon 6 6333P 6C | 16GB DDR5 | 2TB HDD | Garantía 3 años básica,3720.20,Servidores > Servidores Torre,2853,sí
+simple,345-BJSM,"Disco SSD Dell 480GB SATA Read Intensive con adaptador 3.5"" para servidor PowerEdge | 345-BJSM",489.50,Almacenamiento > Discos SSD para servidor,2855,no
+simple,T360272_6353P132,Servidor Dell PowerEdge T360 Torre | Xeon 6 6353P 8C | 32GB DDR5 | 2TB HDD | Garantía 1 año ProSupport,7166.50,Servidores > Servidores Torre,2858,sí
+simple,345-BDQM,"Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5"" para servidor PowerEdge | 345-BDQM",660.00,Almacenamiento > Discos SSD para servidor,2859,no
+simple,345-BGSY,"Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5"" para servidor PowerEdge | 345-BGSY",660.00,Almacenamiento > Discos SSD para servidor,2860,no
+simple,885-7739,Servicio Dell ProDeploy para servidores PowerEdge Serie T (torre) | 885-7739,1063.70,Servicios > Instalación,2862,no
+simple,885-2181,Servicio Dell ProDeploy para servidores PowerEdge Serie R 1U/2U (rack) | 885-2181,1097.80,Servicios > Instalación,2863,no
+simple,528-CTIE,Licencia iDRAC9 Enterprise 16G para servidores Dell PowerEdge | 528-CTIE,1006.50,Software > Licencias de administración,2864,no
+simple,SO033MSF59,Windows Server 2025 Standard 16 núcleos Español (OEM) para servidor Dell | SO033MSF59,1100.00,Software > Sistemas operativos,2865,no
+simple,R360272_6333P132,Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6333P 6C | 32GB DDR5 | 2TB HDD | Garantía 3 años ProSupport,6011.50,Servidores > Servidores Rack,2867,sí
+simple,R360272_6353P132,Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6353P 8C | 32GB DDR5 | 960GB SSD | Garantía 3 años ProSupport,9005.70,Servidores > Servidores Rack,2868,sí
+simple,R360271_6357P132,Servidor Dell PowerEdge R360 Rack 1U | Xeon 6 6357P 8C | 32GB DDR5 | 2x 480GB SSD | Garantía 3 años ProSupport,8299.50,Servidores > Servidores Rack,2869,sí
+simple,345-BDZZ,"Disco SSD Dell 480GB SATA Read Intensive 2.5"" hot-plug para servidor PowerEdge | 345-BDZZ",495.00,Almacenamiento > Discos SSD para servidor,2871,no
+simple,R470271_6505P132,Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6505P 12C | 32GB DDR5 | 480GB SSD | Garantía 3 años ProSupport,10303.70,Servidores > Servidores Rack,2875,sí
+simple,R470272_6505P132,Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6505P 12C | 32GB DDR5 | 960GB SSD | Garantía 3 años ProSupport,11621.50,Servidores > Servidores Rack,2876,sí
+simple,R470272_6511P432,Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6511P 16C | 128GB DDR5 (4x32GB) | 960GB SSD | Garantía 3 años ProSupport,15714.60,Servidores > Servidores Rack,2877,sí
+simple,R470272_6511P264,Servidor Dell PowerEdge R470 Rack 1U | Xeon 6 6511P 16C | 128GB DDR5 (2x64GB) | 960GB SSD | Garantía 3 años ProSupport,19552.50,Servidores > Servidores Rack,2878,sí
+simple,R570271_6511P132,Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6511P 16C | 32GB DDR5 | 480GB SSD | Garantía 3 años ProSupport,11011.00,Servidores > Servidores Rack,2882,sí
+simple,R570272_6511P132,Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6511P 16C | 32GB DDR5 | 960GB SSD | Garantía 3 años ProSupport,12100.00,Servidores > Servidores Rack,2883,sí
+simple,R570272_6521P264,Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6521P 24C | 128GB DDR5 (2x64GB) | 2x 960GB SSD | Garantía 3 años ProSupport,22214.50,Servidores > Servidores Rack,2884,sí
+simple,R570273_6731P264,Servidor Dell PowerEdge R570 Rack 2U | Xeon 6 6731P 32C | 128GB DDR5 (2x64GB) | 2x 960GB SSD | Garantía 3 años ProSupport,24986.50,Servidores > Servidores Rack,2886,sí
+simple,885-2179,Servicio Dell ProDeploy Plus para servidores PowerEdge Serie R 1U/2U (rack) | 885-2179,2354.00,Servicios > Instalación,2887,no
+simple,540-BDID,Tarjeta de red Dell Broadcom 57414 Dual Port 10/25GbE SFP28 PCIe Low Profile | 540-BDID,1023.00,Redes > Tarjetas de red para servidor,2889,no
+simple,345-BBYZ,"Disco SSD Dell 960GB SAS Read Intensive 2.5"" hot-plug para servidor PowerEdge | 345-BBYZ",775.50,Almacenamiento > Discos SSD para servidor,2890,no
+simple,345-BFWQ,"Disco SSD Dell 1.92TB SAS Read Intensive 2.5"" hot-plug para servidor PowerEdge | 345-BFWQ",1287.00,Almacenamiento > Discos SSD para servidor,2892,no
+simple,PS500,"Almacenamiento Dell PowerStore 500 All-Flash NVMe | Bloque, archivo y vVols",a cotizar,Almacenamiento > Almacenamiento empresarial (SAN/NAS),2894,no
+simple,N_PET2_N1_N3,Upgrade/extensión de garantía Dell PowerEdge T160 | De básica 1 año (siguiente día hábil) a básica 3 años (siguiente día hábil),437.80,Servicios > Garantías Dell,2896,sí
+simple,N_PET2_N1_N5,Upgrade/extensión de garantía Dell PowerEdge T160 | De básica 1 año (siguiente día hábil) a básica 5 años (siguiente día hábil),786.50,Servicios > Garantías Dell,2897,sí
+simple,N_PET2_N3_N5,Upgrade/extensión de garantía Dell PowerEdge T160 | De básica 3 años (siguiente día hábil) a básica 5 años (siguiente día hábil),349.80,Servicios > Garantías Dell,2898,sí
+simple,N_PET2_N3_P3,Upgrade/extensión de garantía Dell PowerEdge T160 | De básica 3 años (siguiente día hábil) a ProSupport 3 años (siguiente día hábil),436.70,Servicios > Garantías Dell,2900,sí
+simple,N_PET4_P1_P3,Upgrade/extensión de garantía Dell PowerEdge T360 | De ProSupport 1 año (siguiente día hábil) a ProSupport 3 años (siguiente día hábil),616.00,Servicios > Garantías Dell,2901,sí
+simple,N_PET4_P1_P5,Upgrade/extensión de garantía Dell PowerEdge T360 | De ProSupport 1 año (siguiente día hábil) a ProSupport 5 años (siguiente día hábil),1601.60,Servicios > Garantías Dell,2902,sí
+simple,N_PET4_P3_P4H3,Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSupport 3 años (siguiente día hábil) a ProSupport 3 años (4 horas),821.70,Servicios > Garantías Dell,2903,sí
+simple,N_PET4_P3_P5,Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSupport 3 años (siguiente día hábil) a ProSupport 5 años (siguiente día hábil),986.70,Servicios > Garantías Dell,2905,sí
+simple,N_PET4_P4H3_P4H5,Upgrade/extensión de garantía Dell PowerEdge R360 | De ProSupport 3 años (4 horas) a ProSupport 5 años (4 horas),1642.30,Servicios > Garantías Dell,2906,sí
+simple,N_PET16A_P3_P4H3,Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSupport 3 años (siguiente día hábil) a ProSupport 3 años (4 horas),2632.30,Servicios > Garantías Dell,2907,sí
+simple,N_PET16A_P3_P5,Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSupport 3 años (siguiente día hábil) a ProSupport 5 años (siguiente día hábil),3158.10,Servicios > Garantías Dell,2908,sí
+simple,N_PET16A_P3_P4H5,Upgrade/extensión de garantía Dell PowerEdge R470 | De ProSupport 3 años (siguiente día hábil) a ProSupport 5 años (4 horas),7894.70,Servicios > Garantías Dell,2910,sí
+simple,N_PET15A_P3_P4H3,Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSupport 3 años (siguiente día hábil) a ProSupport 3 años (4 horas),2395.80,Servicios > Garantías Dell,2911,sí
+simple,N_PET15A_P3_P5,Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSupport 3 años (siguiente día hábil) a ProSupport 5 años (siguiente día hábil),2876.50,Servicios > Garantías Dell,2912,sí
+simple,N_PET15A_P3_P4H5,Upgrade/extensión de garantía Dell PowerEdge R570 | De ProSupport 3 años (siguiente día hábil) a ProSupport 5 años (4 horas),7187.40,Servicios > Garantías Dell,2913,sí
+simple,KL8559DDAFS,Kaspersky Who Calls | 1 dispositivo | Suscripción 1 año,5,Ciberseguridad > Antivirus para hogar y profesionales,2920,sí
+simple,KL1956DDAFS,Kaspersky Password Manager | 1 usuario | Suscripción 1 año,17,Ciberseguridad > Antivirus para hogar y profesionales,2923,sí
+simple,KL1962DDAFS,Kaspersky Safe Kids | 1 usuario | Suscripción 1 año,18,Ciberseguridad > Antivirus para hogar y profesionales,2926,sí
+simple,KL1987DDEFS,Kaspersky VPN Secure Connection | 5 dispositivos | Suscripción 1 año,30,Ciberseguridad > Antivirus para hogar y profesionales,2929,sí
+variable,KL1041DDCF,Kaspersky Standard | 3 dispositivos | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2934,sí
+variation,KL1041DDCFS,Kaspersky Standard | 3 dispositivos | Suscripción 1 año,43,(variación),2935,sí
+variation,KL1041DDCFR,Kaspersky Standard | 3 dispositivos | Suscripción 1 año,34,(variación),2937,sí
+variable,KL1041DDEF,Kaspersky Standard | 5 dispositivos | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2938,sí
+variation,KL1041DDEFS,Kaspersky Standard | 5 dispositivos | Suscripción 1 año,55,(variación),2939,sí
+variation,KL1041DDEFR,Kaspersky Standard | 5 dispositivos | Suscripción 1 año,44,(variación),2941,sí
+variable,KL1041DDKF,Kaspersky Standard | 10 dispositivos | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2942,sí
+variation,KL1041DDKFS,Kaspersky Standard | 10 dispositivos | Suscripción 1 año,77,(variación),2943,sí
+variation,KL1041DDKFR,Kaspersky Standard | 10 dispositivos | Suscripción 1 año,62,(variación),2944,sí
+simple,KL1041DDADS,Kaspersky Standard | 1 dispositivo | Suscripción 2 años,61,Ciberseguridad > Antivirus para hogar y profesionales,2946,sí
+simple,KL1041DDCDS,Kaspersky Standard | 3 dispositivos | Suscripción 2 años,85,Ciberseguridad > Antivirus para hogar y profesionales,2947,sí
+simple,KL1041DDEDS,Kaspersky Standard | 5 dispositivos | Suscripción 2 años,109,Ciberseguridad > Antivirus para hogar y profesionales,2948,sí
+simple,KL1041DDKDS,Kaspersky Standard | 10 dispositivos | Suscripción 2 años,153,Ciberseguridad > Antivirus para hogar y profesionales,2949,sí
+variable,KL1042DDCF,Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2952,sí
+variation,KL1042DDCFS,Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,55,(variación),2953,sí
+variation,KL1042DDCFR,Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,44,(variación),2955,sí
+variable,KL1042DDEF,Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2956,sí
+variation,KL1042DDEFS,Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,67,(variación),2957,sí
+variation,KL1042DDEFR,Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,54,(variación),2959,sí
+variable,KL1042DDKF,Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2960,sí
+variation,KL1042DDKFS,Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,87,(variación),2961,sí
+variation,KL1042DDKFR,Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,70,(variación),2962,sí
+simple,KL1042DDADS,Kaspersky Plus | 1 dispositivo + 1 cuenta Password Manager | Suscripción 2 años,85,Ciberseguridad > Antivirus para hogar y profesionales,2964,sí
+simple,KL1042DDCDS,Kaspersky Plus | 3 dispositivos + 2 cuentas Password Manager | Suscripción 2 años,109,Ciberseguridad > Antivirus para hogar y profesionales,2965,sí
+simple,KL1042DDEDS,Kaspersky Plus | 5 dispositivos + 3 cuentas Password Manager | Suscripción 2 años,133,Ciberseguridad > Antivirus para hogar y profesionales,2966,sí
+simple,KL1042DDKDS,Kaspersky Plus | 10 dispositivos + 5 cuentas Password Manager | Suscripción 2 años,173,Ciberseguridad > Antivirus para hogar y profesionales,2968,sí
+variable,KL1047DDAF,Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2970,sí
+variation,KL1047DDAFS,Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manager | Suscripción 1 año,49,(variación),2972,sí
+variation,KL1047DDAFR,Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manager | Suscripción 1 año,39,(variación),2973,sí
+variable,KL1047DDCF,Kaspersky Premium | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2974,sí
+variation,KL1047DDCFS,Kaspersky Premium | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,61,(variación),2975,sí
+variation,KL1047DDCFR,Kaspersky Premium | 3 dispositivos + 2 cuentas Password Manager | Suscripción 1 año,49,(variación),2977,sí
+variable,KL1047DDEF,Kaspersky Premium | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2978,sí
+variation,KL1047DDEFS,Kaspersky Premium | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,73,(variación),2979,sí
+variation,KL1047DDEFR,Kaspersky Premium | 5 dispositivos + 3 cuentas Password Manager | Suscripción 1 año,58,(variación),2980,sí
+variable,KL1047DDKF,Kaspersky Premium | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2982,sí
+variation,KL1047DDKFS,Kaspersky Premium | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,93,(variación),2983,sí
+variation,KL1047DDKFR,Kaspersky Premium | 10 dispositivos + 5 cuentas Password Manager | Suscripción 1 año,74,(variación),2984,sí
+variable,KL1047DDNF,Kaspersky Premium | 20 dispositivos + 10 cuentas Password Manager | Suscripción 1 año,a cotizar,Ciberseguridad > Antivirus para hogar y profesionales,2986,sí
+variation,KL1047DDNFS,Kaspersky Premium | 20 dispositivos + 10 cuentas Password Manager | Suscripción 1 año,141,(variación),2987,sí
+variation,KL1047DDNFR,Kaspersky Premium | 20 dispositivos + 10 cuentas Password Manager | Suscripción 1 año,113,(variación),2988,sí
+simple,KL1047DDADS,Kaspersky Premium | 1 dispositivo + 1 cuenta Password Manager | Suscripción 2 años,97,Ciberseguridad > Antivirus para hogar y profesionales,2989,sí
+simple,KL1047DDCDS,Kaspersky Premium | 3 dispositivos + 2 cuentas Password Manager | Suscripción 2 años,121,Ciberseguridad > Antivirus para hogar y profesionales,2991,sí
+simple,KL1047DDEDS,Kaspersky Premium | 5 dispositivos + 3 cuentas Password Manager | Suscripción 2 años,145,Ciberseguridad > Antivirus para hogar y profesionales,2992,sí
+simple,KL1047DDKDS,Kaspersky Premium | 10 dispositivos + 5 cuentas Password Manager | Suscripción 2 años,185,Ciberseguridad > Antivirus para hogar y profesionales,2993,sí
+simple,KL1047DDNDS,Kaspersky Premium | 20 dispositivos + 10 cuentas Password Manager | Suscripción 2 años,282,Ciberseguridad > Antivirus para hogar y profesionales,2995,sí
+variable,KL4541DDEF,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,2999,sí
+variation,KL4541DDEFS,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 1 año,108,(variación),3001,sí
+variation,KL4541DDEFR,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 1 año,87,(variación),3002,sí
+variable,KL4541DDKF,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,3003,sí
+variation,KL4541DDKFS,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 1 año,200,(variación),3005,sí
+variation,KL4541DDKFR,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 1 año,160,(variación),3006,sí
+variable,KL4541DDMF,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,3007,sí
+variation,KL4541DDMFS,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 1 año,285,(variación),3008,sí
+variation,KL4541DDMFR,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 1 año,228,(variación),3010,sí
+variable,KL4541DDNF,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,3011,sí
+variation,KL4541DDNFS,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 1 año,350,(variación),3013,sí
+variation,KL4541DDNFR,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 1 año,280,(variación),3014,sí
+variable,KL4541DDPF,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,3015,sí
+variation,KL4541DDPFS,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 1 año,388,(variación),3017,sí
+variation,KL4541DDPFR,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 1 año,310,(variación),3018,sí
+variable,KL4541DDQF,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 1 año,a cotizar,Ciberseguridad > Seguridad para empresas,3019,sí
+variation,KL4541DDQFS,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 1 año,749,(variación),3021,sí
+variation,KL4541DDQFR,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 1 año,599,(variación),3022,sí
+variable,KL4541DDED,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3023,sí
+variation,KL4541DDEDS,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 2 años,161,(variación),3025,sí
+variation,KL4541DDEDR,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 2 años,130,(variación),3026,sí
+variable,KL4541DDKD,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3027,sí
+variation,KL4541DDKDS,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 2 años,300,(variación),3029,sí
+variation,KL4541DDKDR,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 2 años,240,(variación),3030,sí
+variable,KL4541DDMD,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3031,sí
+variation,KL4541DDMDS,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 2 años,428,(variación),3032,sí
+variation,KL4541DDMDR,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 2 años,342,(variación),3033,sí
+variable,KL4541DDND,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3035,sí
+variation,KL4541DDNDS,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 2 años,524,(variación),3036,sí
+variation,KL4541DDNDR,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 2 años,420,(variación),3037,sí
+variable,KL4541DDPD,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3038,sí
+variation,KL4541DDPDS,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 2 años,580,(variación),3040,sí
+variation,KL4541DDPDR,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 2 años,465,(variación),3041,sí
+variable,KL4541DDQD,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 2 años,a cotizar,Ciberseguridad > Seguridad para empresas,3042,sí
+variation,KL4541DDQDS,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 2 años,1123,(variación),3043,sí
+variation,KL4541DDQDR,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 2 años,899,(variación),3044,sí
+variable,KL4541DDET,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3046,sí
+variation,KL4541DDETS,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 3 años,215,(variación),3047,sí
+variation,KL4541DDETR,Kaspersky Small Office Security 8 | 5 equipos + 5 móviles + 1 servidor de archivos | Suscripción 3 años,173,(variación),3048,sí
+variable,KL4541DDKT,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3049,sí
+variation,KL4541DDKTS,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 3 años,400,(variación),3050,sí
+variation,KL4541DDKTR,Kaspersky Small Office Security 8 | 10 equipos + 10 móviles + 1 servidor de archivos | Suscripción 3 años,320,(variación),3051,sí
+variable,KL4541DDMT,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3052,sí
+variation,KL4541DDMTS,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 3 años,569,(variación),3053,sí
+variation,KL4541DDMTR,Kaspersky Small Office Security 8 | 15 equipos + 15 móviles + 2 servidores de archivos | Suscripción 3 años,456,(variación),3054,sí
+variable,KL4541DDNT,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3055,sí
+variation,KL4541DDNTS,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 3 años,699,(variación),3056,sí
+variation,KL4541DDNTR,Kaspersky Small Office Security 8 | 20 equipos + 20 móviles + 2 servidores de archivos | Suscripción 3 años,559,(variación),3057,sí
+variable,KL4541DDPT,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3058,sí
+variation,KL4541DDPTS,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 3 años,774,(variación),3059,sí
+variation,KL4541DDPTR,Kaspersky Small Office Security 8 | 25 equipos + 25 móviles + 3 servidores de archivos | Suscripción 3 años,620,(variación),3060,sí
+variable,KL4541DDQT,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 3 años,a cotizar,Ciberseguridad > Seguridad para empresas,3061,sí
+variation,KL4541DDQTS,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 3 años,1498,(variación),3062,sí
+variation,KL4541DDQTR,Kaspersky Small Office Security 8 | 50 equipos + 50 móviles + 5 servidores de archivos | Suscripción 3 años,1198,(variación),3063,sí
