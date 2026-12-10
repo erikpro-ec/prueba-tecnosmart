@@ -10,12 +10,12 @@ add_filter('woocommerce_get_price_html', function ($html, $product) {
     if (strpos($html, 'sec-desde') !== false) { return $html; }
     return '<span class="sec-desde" style="font-size:.8em;font-weight:600">Desde </span>' . $html;
 }, 20, 2);
-// Ficha de producto: invitacion a conversar por WhatsApp ANTES del precio.
+// Ficha de producto: boton de contacto por WhatsApp ANTES del precio.
 add_action('woocommerce_single_product_summary', function () {
     global $product;
     if (!$product) { return; }
     $txt = 'Hola, quiero cotizar: ' . $product->get_name() . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' ' . get_permalink($product->get_id());
-    echo '<p class="sec-conversemos" style="margin:0 0 6px;font-weight:600;color:#0B2545">¿Dudas sobre este equipo? <a href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="color:#128045;text-decoration:underline">Conversemos por WhatsApp</a></p>';
+    echo '<a class="sec-btn-wa-precio" href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;padding:12px 20px;background:#128045;color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Contacto por WhatsApp</a>';
 }, 9);
 // Fichas de producto: sin barra lateral derecha, contenido a todo el ancho.
 add_filter('is_active_sidebar', function ($active, $id) {
