@@ -38,7 +38,7 @@ for d in D:
     if not p:res['sin_origen']+=1;continue
     md={m['key']:m['value'] for m in d['meta_data']};up={};meta=[]
     rp=(p['regular_price'] or '').strip();sp=(p['sale_price'] or '').strip()
-    if rp and float(rp)>0:
+    if rp and float(rp)>0 and not md.get('_ajuste_precio_pct'):  # precios con ajuste propio de servidores.ec (p. ej. Synology +2 %) no se pisan
         if not same(d['regular_price'],rp):up['regular_price']=rp;res['precio'].append((d['sku'],d['regular_price'],rp))
         if not same(d['sale_price'],sp):up['sale_price']=sp
     ht,hc=h(html.unescape(p['name'])),h(p['short_description'])
