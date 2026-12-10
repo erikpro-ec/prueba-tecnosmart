@@ -17,10 +17,15 @@ add_action('woocommerce_single_product_summary', function () {
     $txt = 'Hola, quiero cotizar: ' . $product->get_name() . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' ' . get_permalink($product->get_id());
     echo '<p class="sec-conversemos" style="margin:0 0 6px;font-weight:600;color:#0B2545">¿Dudas sobre este equipo? <a href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="color:#128045;text-decoration:underline">Conversemos por WhatsApp</a></p>';
 }, 9);
+// Fichas de producto: sin barra lateral derecha, contenido a todo el ancho.
+add_filter('is_active_sidebar', function ($active, $id) {
+    return (function_exists('is_product') && is_product() && $id === 'envo-one-right-sidebar') ? false : $active;
+}, 10, 2);
 add_action('wp_footer', function () {
     if (is_admin()) { return; }
     echo <<<'SECFRONT'
 <style>
+body.single-product #sidebar{display:none!important}body.single-product .envo-content.col-md-9,body.single-product .envo-content.woo-content{flex:0 0 100%!important;max-width:100%!important;width:100%!important}
 .specs{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}.specs th,.specs td{border:1px solid #e3e8ef;padding:8px 10px;text-align:left;vertical-align:top}.specs th{background:#f4f8fb;color:#0B2545;width:34%}.specs tr:nth-child(even) td{background:#fafcfe}@media(max-width:600px){.specs,.specs tbody,.specs tr,.specs th,.specs td{display:block;width:100%;box-sizing:border-box}.specs th{border-bottom:0}.specs td{border-top:0;margin-bottom:6px}}
 #sec-wa{position:fixed;right:18px;bottom:18px;z-index:99999;display:flex;align-items:center;gap:8px;background:#128045;color:#fff!important;padding:12px 18px;border-radius:999px;font:700 15px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #sec-wa:hover{filter:brightness(.92)}#sec-wa svg{width:22px;height:22px;fill:#fff}
