@@ -3,7 +3,7 @@ Uso: python3 -I fase2.py cats|extra|ver [--aplica]"""
 import sys,json,html,re
 sys.path.insert(0,'/home/user/prueba-tecnosmart/replica_servidores')
 from replicar import http,dget,cargar,MAPA,DST,precio
-R='/tmp/claude-0/s/749394754547/scratchpad/r2/'
+import os;R=os.environ.get('SEC_TMP','/tmp/sec_sync/');os.makedirs(R,exist_ok=True)
 KW=['DC600M','DC3000ME','online','power station','PNY','router','para servidor']
 def guardar(M): json.dump(M,open(MAPA,'w'),indent=1,ensure_ascii=False)
 def cats(ap):

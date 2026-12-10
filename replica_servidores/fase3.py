@@ -3,7 +3,7 @@ Uso: python3 -I fase3.py ver|cats|copiar"""
 import sys,json,html,re
 sys.path.insert(0,'/home/user/prueba-tecnosmart/replica_servidores')
 from replicar import http,dget,sget,cargar,MAPA,DST,precio
-R='/tmp/claude-0/s/749394754547/scratchpad/r2/'
+import os;R=os.environ.get('SEC_TMP','/tmp/sec_sync/');os.makedirs(R,exist_ok=True)
 KW=['GB10','workstation','servidor','switch','access point','ubiquiti','cisco','licencia','disco duro','datacenter','mikrotik','ruijie','tp-link','nexxt']
 WB=['ups','hpe']
 def sel(p):
