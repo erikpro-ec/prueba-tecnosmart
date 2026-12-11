@@ -1,0 +1,764 @@
+[
+ [
+  "tec",
+  "AUD0843",
+  "Audífonos In-Ear con Micrófono Logitech Zone Wired Earbuds | Micrófono",
+  "lg|981-001008"
+ ],
+ [
+  "tec",
+  "HDD0566",
+  "Disco duro interno WD Red Pro 8TB para NAS | 3.5\" SATA | 7200 RPM (WD8",
+  "wd|wd8005ffbx"
+ ],
+ [
+  "tec",
+  "SRV0173",
+  "Servidor NAS UGREEN NASync DXP6800 Pro | 6 bahías + 2 M.2 | Torre | In",
+  "ug|dxp6800-pro"
+ ],
+ [
+  "tec",
+  "CAM0018",
+  "Webcam Logitech Brio 105 | Full HD 1080p | RightLight 2 | USB-A | Graf",
+  "lg|CAM0018"
+ ],
+ [
+  "tec",
+  "CAB0058",
+  "Cable de Extensión Logitech MeetUp Mic | 10 m",
+  "lg|950-000005"
+ ],
+ [
+  "tec",
+  "TEC0099",
+  "Teclado Logitech G512 X 75 Dual Swap",
+  "lg|g512"
+ ],
+ [
+  "tec",
+  "LAP0093",
+  "Laptop Corporativa Dell Pro PC14250 | Ultra 7 255U | 16GB | 512GB | 14",
+  "dell|pc14250"
+ ],
+ [
+  "tec",
+  "MOU0166",
+  "Mouse Logitech M585 MultiDevice | Bluetooth y Unifying | Flow | Easy-S",
+  "lg|910-005012"
+ ],
+ [
+  "tec",
+  "AUD0025",
+  "Parlantes Logitech Z130 | Estéreo | 5 W RMS | Entrada 3.5 mm | Negro",
+  "lg|980-000417"
+ ],
+ [
+  "tec",
+  "CAM0234",
+  "Cámara de Conferencia Portátil Logitech Connect | Full HD 1080p | Alta",
+  "lg|960-001013"
+ ],
+ [
+  "tec",
+  "AUD0668",
+  "Audífonos Gaming Logitech ASTRO A50 | Inalámbrico | Estación base | PC",
+  "lg|939-001673"
+ ],
+ [
+  "tec",
+  "TEC0362",
+  "Teclado Gaming Logitech G915 LIGHTSPEED | Mecánico | Inalámbrico | RGB",
+  "lg|920-008902"
+ ],
+ [
+  "tec",
+  "MOU0688",
+  "Mouse Ergonómico Logitech MX Vertical | Bluetooth y USB | 4000 DPI | R",
+  "lg|910-005449"
+ ],
+ [
+  "tec",
+  "LAP0244",
+  "Laptop Dell Pro 14 Plus PB14250 (4P1FT) Ultra 7 266V | 16GB | 512GB | ",
+  "dell|pb14250"
+ ],
+ [
+  "tec",
+  "MIC0015",
+  "MICROFONO LOGITECH YETI GX - BLUE VOICE - USB - BLUE SOUND CERTIFIED -",
+  "lg|988-000568"
+ ],
+ [
+  "tec",
+  "ACC0956",
+  "ALMOHADILLAS DE REPUESTO PARA AUDIFONOS LOGITECH G733 - BLACK",
+  "lg|g733"
+ ],
+ [
+  "tec",
+  "ACC1641",
+  "ALMOHADILLAS DE REPUESTO PARA AUDIFONOS LOGITECH G733 + CORREA DE REPU",
+  "lg|g733"
+ ],
+ [
+  "tec",
+  "MOU0080",
+  "MOUSE LOGITECH MX MASTER 3S BLUETOOTH EDITION - ERGONOMICO - 7 BOTONES",
+  "lg|910-007502"
+ ],
+ [
+  "tec",
+  "TEC0366",
+  "Teclado Logitech G915 TKL Bluetooth Mecanico LightSpeed Rgb (920-00949",
+  "lg|920-009495"
+ ],
+ [
+  "tec",
+  "TEC0507",
+  "TECLADO LOGITECH G815 MECANICO LIGHTSYNC RGB - GL TACTILE - G-KEYS - W",
+  "lg|920-011354"
+ ],
+ [
+  "tec",
+  "MOU0607",
+  "MOUSE LOGITECH G PRO LIGHTSPEED RGB Inalambrico - 25600DPI - BLACK (91",
+  "lg|910-005271"
+ ],
+ [
+  "tec",
+  "TEC0573",
+  "COMBO TECLADO + MOUSE LOGITECH POP KEYS INALAMBRICO - BLUETOOTH 5.1 (9",
+  "lg|920-013053"
+ ],
+ [
+  "tec",
+  "SSD0125",
+  "SSD WD GREEN 1TB 2.5\" SATA III - 545 MB/s (WDS100T5G0A)",
+  "wd|wds100t5g0a"
+ ],
+ [
+  "tec",
+  "SSD0237",
+  "SSD WD BLUE SN580 2TB M.2 2280 PCIE NVME - 4150MB/S READ - 4150/S WRIT",
+  "wd|wds200t3b0e"
+ ],
+ [
+  "tec",
+  "SSD0245",
+  "SSD DELL 960GB SATA 6Gb/S 2.5'' (345-BGSQ) HOT-PLUG READ INTENSIVE PAR",
+  "dell|345-bgsq"
+ ],
+ [
+  "tec",
+  "MOU0619",
+  "MOUSE LOGITECH M110 SILENT - WIRED - FULL SIZE - BLACK (910-006756)",
+  "lg|910-006756"
+ ],
+ [
+  "tec",
+  "LAP0140",
+  "Laptop Dell Pro PC16250 (XF5PC) | Ultra 7 255U | 16GB | 512GB | 16\" | ",
+  "dell|pc16250"
+ ],
+ [
+  "tec",
+  "LAP0186",
+  "Laptop Dell Inspiron DC15255 | Ryzen 7 7730u | 16GB | 512GB | 15.6\" Ta",
+  "dell|dc15255"
+ ],
+ [
+  "tec",
+  "LAP0185",
+  "Laptop Dell 15 DC15250-5315BLK-PUS | Core i5-1334u | 8GB RAM | 512GB S",
+  "dell|dc15250"
+ ],
+ [
+  "tec",
+  "TEC0022",
+  "Logitech MX Keys S Graphite - (920-011558)",
+  "lg|920-011558"
+ ],
+ [
+  "tec",
+  "TEC0523",
+  "Logitech MX Keys S Graphite - (920-011561)",
+  "lg|920-011561"
+ ],
+ [
+  "tec",
+  "TEC0473",
+  "Logitech K380 Almond White - (920-011149)",
+  "lg|920-011149"
+ ],
+ [
+  "tec",
+  "TEC0559",
+  "Logitech Signature K950 White - (920-012593)",
+  "lg|920-012593"
+ ],
+ [
+  "tec",
+  "TEC0558",
+  "Logitech Signature K950 Grafito - (920-012432)",
+  "lg|920-012432"
+ ],
+ [
+  "tec",
+  "TEC0528",
+  "Logitech MX Keys Comfort Rose - (920-010478)",
+  "lg|920-010478"
+ ],
+ [
+  "tec",
+  "TEC0527",
+  "Logitech Pop Keys Daydream - ( 920-011519)",
+  "lg|920-011519"
+ ],
+ [
+  "tec",
+  "TEC0557",
+  "Logitech G Pro X 60% GX Optical Tactile White - (920-011921)",
+  "lg|920-011921"
+ ],
+ [
+  "tec",
+  "TEC0556",
+  "Logitech G Pro X 60% GX Optical Tactile Black - (920-011902)",
+  "lg|920-011902"
+ ],
+ [
+  "tec",
+  "AUD0160",
+  "Logitech Z506 5.1 / 75 watts",
+  "lg|980-000430"
+ ],
+ [
+  "tec",
+  "SSD0124",
+  "SSD WD BLUE SN570 500GB 2280 M.2 PCIe NVMe - 3500MB/s (WDS500G3B0C)",
+  "wd|wds500g3b0c"
+ ],
+ [
+  "tec",
+  "MOU0634",
+  "Logitech Pop Mist - (910-006648)",
+  "lg|910-006648"
+ ],
+ [
+  "tec",
+  "MOU0615",
+  "MOUSE LOGITECH M110S SILENT BLUE ALAMBRICO - DISENO AMBIDIESTRO - USB ",
+  "lg|910-006662"
+ ],
+ [
+  "tec",
+  "MOU0645",
+  "Logitech M110 Silent Gray - (910-006757)",
+  "lg|910-006757"
+ ],
+ [
+  "tec",
+  "MOU0633",
+  "Logitech Lift Off White - (910-006469)",
+  "lg|910-006469"
+ ],
+ [
+  "tec",
+  "MOU0616",
+  "Logitech Lift Left Graphite - (910-006467)",
+  "lg|910-006467"
+ ],
+ [
+  "tec",
+  "MOU0628",
+  "Logitech Lift Graphite - (910-006466)",
+  "lg|910-006466"
+ ],
+ [
+  "tec",
+  "AUD0762",
+  "Logitech Zone 300 Rose - (981-001411)",
+  "lg|981-001411"
+ ],
+ [
+  "tec",
+  "AUD0763",
+  "Logitech Zone 300 Graphite - (981-001406)",
+  "lg|981-001406"
+ ],
+ [
+  "tec",
+  "TEC0007",
+  "Logitech K600 + Touch Trackpad Bluetooth - (920-008824)",
+  "lg|920-008824"
+ ],
+ [
+  "tec",
+  "TEC0472",
+  "Teclado Logitech K380 inalámbrico Bluetooth Compacto Multi-Device - La",
+  "lg|920-011150"
+ ],
+ [
+  "tec",
+  "TEC0096",
+  "Logitech Keys-to-go Black - (920-006701)",
+  "lg|920-006701"
+ ],
+ [
+  "tec",
+  "TEC0471",
+  "Logitech G713 TKL White Aurora Collection - (920-010413)",
+  "lg|920-010413"
+ ],
+ [
+  "tec",
+  "TEC0474",
+  "Logitech MX Mechanical Wireless Master Series Graphite",
+  "lg|920-010845"
+ ],
+ [
+  "tec",
+  "TEC0453",
+  "Logitech Ergo K860 For Black - (920-010343)",
+  "lg|920-010343"
+ ],
+ [
+  "tec",
+  "TEC0419",
+  "TECLADO DELL KB216-BK-LTN ALAMBRICO - BLACK",
+  "dell|kb216"
+ ],
+ [
+  "tec",
+  "SSD0126",
+  "SSD WD GREEN 480GB 2.5\" SATA III - 545 MB/s (WDS480G3G0A)",
+  "wd|wds480g3g0a"
+ ],
+ [
+  "tec",
+  "MOU0591",
+  "Logitech Desk Mat Studio Series Blue gray - (956-000038)",
+  "lg|956-000038"
+ ],
+ [
+  "tec",
+  "MOU0560",
+  "Logitech M317C Chirpy Bird - (910-006113)",
+  "lg|910-006113"
+ ],
+ [
+  "tec",
+  "MOU0559",
+  "Logitech M280 Gray/Yellow - (910-004285)",
+  "lg|910-004285"
+ ],
+ [
+  "tec",
+  "MOU0549",
+  "Logitech G Pro X Superlight Rose - (910-005954)",
+  "lg|910-005954"
+ ],
+ [
+  "tec",
+  "MON0506",
+  "MONITOR DELL P2422H - 23.8\" FHD IPS - 5MS - ANTI-GLARE - 99% SRGB - DP",
+  "dell|p2422h"
+ ],
+ [
+  "tec",
+  "AUD0373",
+  "Headsets Astro A10 - Black/Blue",
+  "lg|939-001509"
+ ],
+ [
+  "tec",
+  "AUD0647",
+  "HEADSET LOGITECH ZONE VIBE 125 WIRELESS BT - 20HRS - 40MM - BLACK (981",
+  "lg|981-001125"
+ ],
+ [
+  "tec",
+  "OPT0029",
+  "DVD ReWriter EXTERNO SLIM DELL DW316 - USB 2.0 DVD/CD/DVD-RW",
+  "dell|dw316"
+ ],
+ [
+  "tec",
+  "PCD0166",
+  "Computador DELL Optiplex 7060 SFF i7-8700 / DVDRW / 16GB / Win10 (9TWW",
+  "dell|7060"
+ ],
+ [
+  "tec",
+  "TEC0450",
+  "Teclado Inalámbrico Logitech MX Keys Confort - (920-010477)",
+  "lg|920-010476"
+ ],
+ [
+  "tec",
+  "TEC0440",
+  "Logitech MX Keys Comfort - (920-010477)",
+  "lg|920-010477"
+ ],
+ [
+  "tec",
+  "TEC0372",
+  "Logitech K380 White - (920-009595)",
+  "lg|920-009595"
+ ],
+ [
+  "tec",
+  "MOU0542",
+  "Mouse Inalámbrico Logitech Pop - Daydream (910-006544)",
+  "lg|910-006544"
+ ],
+ [
+  "tec",
+  "MOU0543",
+  "Logitech Pop Blast (910-006543)",
+  "lg|910-006543"
+ ],
+ [
+  "tec",
+  "MOU0508",
+  "Logitech Pebble M350 Rose - (910-005769)",
+  "lg|910-005769"
+ ],
+ [
+  "tec",
+  "MON0456",
+  "Monitor Dell E2221HN - 22\"",
+  "dell|e2221hn"
+ ],
+ [
+  "tec",
+  "TEC0260",
+  "Logitech G Pro TKL - (920-009388)",
+  "lg|920-009388"
+ ],
+ [
+  "tec",
+  "MOU0519",
+  "Logitech G840 XL LOL Edition - (943-000543)",
+  "lg|943-000543"
+ ],
+ [
+  "tec",
+  "ACC0047",
+  "Logitech Extreme 3D Pro - (963-290403)",
+  "lg|963-290403"
+ ],
+ [
+  "tec",
+  "CAM0001",
+  "WebCam Logitech C920 PRO FULL HD 1080P ( 960-000764)",
+  "lg|960-000764"
+ ],
+ [
+  "tec",
+  "CAM0039",
+  "WebCam Logitech BRIO 4K 30fps ( 960-001105)",
+  "lg|960-001105"
+ ],
+ [
+  "tec",
+  "MOU0518",
+  "Logitech Desk Mat Studio Series Graphite - (956-000035)",
+  "lg|956-000035"
+ ],
+ [
+  "tec",
+  "AUD0569",
+  "Logitech G435 Black/Yellow - (981-001049)",
+  "lg|981-001049"
+ ],
+ [
+  "tec",
+  "AUD0570",
+  "Logitech G435 Blue/Raspberry - (981-001061)",
+  "lg|981-001061"
+ ],
+ [
+  "tec",
+  "TEC0368",
+  "Logitech G915 TKL Lightspeed - (920-009660)",
+  "lg|920-009660"
+ ],
+ [
+  "tec",
+  "MOU0348",
+  "Logitech M317C White Positive Vibes - (910-006120)",
+  "lg|910-006120"
+ ],
+ [
+  "tec",
+  "MOU0236",
+  "Logitech M110 Silent Blue - (910-005491)",
+  "lg|910-005491"
+ ],
+ [
+  "tec",
+  "MOU0383",
+  "Logitech M317C - Rose Splash - (910-006213)",
+  "lg|910-006213"
+ ],
+ [
+  "tec",
+  "TEC0234",
+  "Logitech K835 TKL - Switch Red - (920-010086)",
+  "lg|920-010086"
+ ],
+ [
+  "tec",
+  "TEC0208",
+  "Logitech K835 TKL - Switch Blue - (920-010085)",
+  "lg|920-010085"
+ ],
+ [
+  "tec",
+  "TEC0311",
+  "Logitech K380 Pink - (920-009594)",
+  "lg|920-009594"
+ ],
+ [
+  "tec",
+  "TEC0329",
+  "Teclado Inalambrico Logitech K380 - (920-007562)",
+  "lg|920-007562"
+ ],
+ [
+  "tec",
+  "AUD0173",
+  "Logitech S120 - (980-000309)",
+  "lg|980-000012"
+ ],
+ [
+  "tec",
+  "MOU0065",
+  "Mouse Logitech M110 Silent Black 910-005493",
+  "lg|910-005493"
+ ],
+ [
+  "tec",
+  "MOU0354",
+  "Logitech G Pro Hero - (910-005439)",
+  "lg|910-005439"
+ ],
+ [
+  "tec",
+  "AUD0295",
+  "Logitech Z607 - (980-001315)",
+  "lg|980-001315"
+ ],
+ [
+  "tec",
+  "AUD0557",
+  "Logitech Z323 - (980-000354)",
+  "lg|980-000354"
+ ],
+ [
+  "tec",
+  "MOU0483",
+  "Logitech M187 - Verde Azulado - (910-005363)",
+  "lg|910-005363"
+ ],
+ [
+  "tec",
+  "TEC0026",
+  "Logitech MK220: Combo de Combo de teclado y mouse inalámbricos - (920-",
+  "lg|920-004430"
+ ],
+ [
+  "tec",
+  "AUD0424",
+  "Logitech G Pro - (981-000811)",
+  "lg|981-000811"
+ ],
+ [
+  "tec",
+  "AUD0339",
+  "Logitech G Pro X - (981-000906)",
+  "lg|981-000906"
+ ],
+ [
+  "tec",
+  "AUD0529",
+  "Headset Audifono Logitech ASTRO A10 BLACK 3.5mm Call of Duty Edition (",
+  "lg|939-001931"
+ ],
+ [
+  "tec",
+  "AUD0354",
+  "Logitech G635",
+  "lg|981-000748"
+ ],
+ [
+  "tec",
+  "TEC03345",
+  "Logitech G815 - GL Tactile - (920-008984)",
+  "lg|920-008984"
+ ],
+ [
+  "tec",
+  "MOU0068",
+  "Mouse Logitech Wireless M280 Azul 2.4GHZ (910-004361)",
+  "lg|910-004361"
+ ],
+ [
+  "tec",
+  "MOU0019",
+  "Logitech MX Master 3 - (910-005647)",
+  "lg|910-005647"
+ ],
+ [
+  "sec",
+  "P81829-DM5",
+  "Servidor HPE ProLiant DL325 Gen11 | AMD EPYC 9015 8C 3.5GHz | 32GB RDI",
+  "hpe|dl325gen11"
+ ],
+ [
+  "sec",
+  "P81425-DM5",
+  "Servidor HPE ProLiant DL320 Gen11 | Xeon 3508U 8C 2.1GHz | 32GB RDIMM ",
+  "hpe|dl320gen11"
+ ],
+ [
+  "sec",
+  "P86721-DM5",
+  "Servidor HPE ProLiant DL20 Gen11 | Xeon 6325P 4C 3.5GHz | 32GB UDIMM |",
+  "hpe|dl20gen11"
+ ],
+ [
+  "sec",
+  "P89085-DM5",
+  "Servidor HPE ProLiant ML350 Gen12 | Xeon 6505P 12C | 64GB RDIMM | 8SFF",
+  "hpe|ml350gen12"
+ ],
+ [
+  "sec",
+  "P86708-DM5",
+  "Servidor HPE ProLiant MicroServer Gen11 | Xeon 6325P 4C 3.5GHz | 16GB ",
+  "hpe|microservergen11"
+ ],
+ [
+  "sec",
+  "P86723-DM5",
+  "Servidor HPE ProLiant ML30 Gen11 | Xeon 6325P 4C 3.5GHz | 32GB DDR5 UD",
+  "hpe|ml30gen11"
+ ],
+ [
+  "sec",
+  "PS500",
+  "Almacenamiento Dell PowerStore 500 All-Flash NVMe | Bloque, archivo y ",
+  "dell|powerstore 500"
+ ],
+ [
+  "sec",
+  "345-BFWQ",
+  "Disco SSD Dell 1.92TB SAS Read Intensive 2.5\" hot-plug para servidor P",
+  "dell|345-bfwq"
+ ],
+ [
+  "sec",
+  "345-BBYZ",
+  "Disco SSD Dell 960GB SAS Read Intensive 2.5\" hot-plug para servidor Po",
+  "dell|345-bbyz"
+ ],
+ [
+  "sec",
+  "885-2179",
+  "Servicio Dell ProDeploy Plus para servidores PowerEdge Serie R 1U/2U (",
+  "dell|885-2179"
+ ],
+ [
+  "sec",
+  "345-BDZZ",
+  "Disco SSD Dell 480GB SATA Read Intensive 2.5\" hot-plug para servidor P",
+  "dell|345-bdzz"
+ ],
+ [
+  "sec",
+  "885-2181",
+  "Servicio Dell ProDeploy para servidores PowerEdge Serie R 1U/2U (rack)",
+  "dell|885-2181"
+ ],
+ [
+  "sec",
+  "885-7739",
+  "Servicio Dell ProDeploy para servidores PowerEdge Serie T (torre) | 88",
+  "dell|885-7739"
+ ],
+ [
+  "sec",
+  "345-BGSY",
+  "Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5\" para servi",
+  "dell|345-bgsy"
+ ],
+ [
+  "sec",
+  "345-BDQM",
+  "Disco SSD Dell 960GB SATA Read Intensive con adaptador 3.5\" para servi",
+  "dell|345-bdqm"
+ ],
+ [
+  "sec",
+  "345-BJSM",
+  "Disco SSD Dell 480GB SATA Read Intensive con adaptador 3.5\" para servi",
+  "dell|345-bjsm"
+ ],
+ [
+  "sec",
+  "SSD0126",
+  "SSD WD GREEN 480GB 2.5″ SATA III – 545 MB/s (WDS480G3G0A)",
+  "wd|wds480g3g0a"
+ ],
+ [
+  "sec",
+  "SSD0245",
+  "SSD DELL 960GB SATA 6Gb/S 2.5» (345-BGSQ) HOT-PLUG READ INTENSIVE PARA",
+  "dell|345-bgsq"
+ ],
+ [
+  "sec",
+  "SSD0237",
+  "SSD WD BLUE SN580 2TB M.2 2280 PCIE NVME – 4150MB/S READ – 4150/S WRIT",
+  "wd|wds200t3b0e"
+ ],
+ [
+  "sec",
+  "SSD0125",
+  "SSD WD GREEN 1TB 2.5″ SATA III – 545 MB/s (WDS100T5G0A)",
+  "wd|wds100t5g0a"
+ ],
+ [
+  "sec",
+  "HDD0566",
+  "Disco duro interno WD Red Pro 8TB para NAS | 3.5″ SATA | 7200 RPM (WD8",
+  "wd|wd8005ffbx"
+ ],
+ [
+  "sec",
+  "SRV0173",
+  "Servidor NAS UGREEN NASync DXP6800 Pro | 6 bahías + 2 M.2 | Torre | In",
+  "ug|dxp6800-pro"
+ ],
+ [
+  "sec",
+  "SSD0124",
+  "SSD WD BLUE SN570 500GB 2280 M.2 PCIe NVMe – 3500MB/s (WDS500G3B0C)",
+  "wd|wds500g3b0c"
+ ],
+ [
+  "sec",
+  "",
+  "Servidor NAS Synology RS2423 12-bahias",
+  "syn|rs2423"
+ ],
+ [
+  "sec",
+  "NAS-SYN-RS2423RP+",
+  "Servidor NAS Synology RS2423RP+ 12-bahias",
+  "syn|rs2423rp+"
+ ]
+]
