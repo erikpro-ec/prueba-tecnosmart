@@ -17,6 +17,49 @@ add_action('woocommerce_single_product_summary', function () {
     $txt = 'Hola, quiero cotizar: ' . $product->get_name() . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' ' . get_permalink($product->get_id());
     echo '<a class="sec-btn-wa-precio" href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;padding:12px 20px;background:#128045;color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Contacto por WhatsApp</a>';
 }, 9);
+// Licencias de software (meta _sec_licencia): bloque "Bajo pedido rápido" ANTES de la descripción corta, entrega digital y aviso académico.
+add_action('woocommerce_single_product_summary', function () {
+    global $product;
+    if (!$product || !$product->get_meta('_sec_licencia')) { return; }
+    $ent = $product->get_meta('entrega_estimada') ?: 'Licencia digital · entrega por correo en 1 a 2 días hábiles';
+    echo '<div class="sec-lic" style="border:2px solid #13C4E3;background:#eefbfe;border-radius:12px;padding:12px 16px;margin:10px 0 14px;color:#0B2545">'
+       . '<div style="font:700 18px/1.2 \'Space Grotesk\',Inter,sans-serif">⚡ Bajo pedido rápido</div>'
+       . '<div style="font-size:14px;margin-top:4px">Licencia digital · entrega por correo en 1 a 2 días hábiles</div></div>';
+    if ($product->get_meta('_sec_academico')) {
+        echo '<div class="sec-acad" style="border-left:4px solid #b45309;background:#fff7ed;padding:8px 12px;margin:0 0 12px;font-weight:700;color:#7c2d12">🎓 Solo para instituciones educativas</div>';
+    }
+    $mn = (int) $product->get_meta('_sec_min_qty'); $mx = (int) $product->get_meta('_sec_max_qty');
+    if ($mx) { echo '<div style="font-size:13px;color:#334155;margin:0 0 12px">Cantidad por organización: ' . ($mn > 1 ? 'mínimo ' . $mn . ' y ' : '') . 'máximo ' . $mx . '.</div>'; }
+}, 19);
+// Cantidad mínima y máxima por producto (metas _sec_min_qty / _sec_max_qty), sin plugins.
+add_filter('woocommerce_quantity_input_args', function ($a, $product) {
+    $mn = (int) $product->get_meta('_sec_min_qty'); $mx = (int) $product->get_meta('_sec_max_qty');
+    if ($mn > 1) { $a['min_value'] = $mn; if (empty($a['input_value']) || $a['input_value'] < $mn) $a['input_value'] = $mn; }
+    if ($mx) { $a['max_value'] = $mx; }
+    return $a;
+}, 20, 2);
+add_filter('woocommerce_add_to_cart_validation', function ($ok, $pid, $qty) {
+    $p = wc_get_product($pid); if (!$p) return $ok;
+    $mn = (int) $p->get_meta('_sec_min_qty'); $mx = (int) $p->get_meta('_sec_max_qty'); $en = 0;
+    if (WC()->cart) foreach (WC()->cart->get_cart() as $it) if ($it['product_id'] == $pid) $en += $it['quantity'];
+    if ($mn > 1 && $qty + $en < $mn) { wc_add_notice('La cantidad mínima para este producto es ' . $mn . '.', 'error'); return false; }
+    if ($mx && $qty + $en > $mx) { wc_add_notice('La cantidad máxima por organización para este producto es ' . $mx . '.', 'error'); return false; }
+    return $ok;
+}, 20, 3);
+add_action('woocommerce_check_cart_items', function () {
+    foreach (WC()->cart->get_cart() as $k => $it) {
+        $p = $it['data']; $mn = (int) $p->get_meta('_sec_min_qty'); $mx = (int) $p->get_meta('_sec_max_qty');
+        if ($mn > 1 && $it['quantity'] < $mn) wc_add_notice($p->get_name() . ': la cantidad mínima es ' . $mn . '.', 'error');
+        if ($mx && $it['quantity'] > $mx) wc_add_notice($p->get_name() . ': la cantidad máxima por organización es ' . $mx . '.', 'error');
+    }
+});
+// Redirecciones 301 de slugs originales que WordPress perdió al acortar dos veces (lote 2 QNAP).
+add_action('template_redirect', function () {
+    $m = array('nas-qnap-ts-h1290fx-escritorio-all-flash-12-bahias-amd-epyc-7232p-64gb-ecc-2x-25gbe-sfp28-y-2x-2-5gbe' => 'nas-qnap-ts-h1290fx-12bahias', 'nas-qnap-ts-233-escritorio-2-bahias-arm-cortex-a55-4-nucleos-2gb-ddr4-1gbe' => 'nas-qnap-ts-233-2bahias', 'nas-qnap-ts-264-escritorio-2-bahias-intel-4-nucleos-8gb-ddr4-2x-2-5gbe' => 'nas-qnap-ts-264-2bahias', 'nas-qnap-ts-1655-escritorio-16-bahias-intel-atom-c5125-8-nucleos-28-ghz-8gb-ddr4-2-5gbe' => 'nas-qnap-ts-1655', 'nas-qnap-ts-873a-escritorio-8-bahias-amd-ryzen-v1500b-4-nucleos-8-hilos-22-ghz-8gb-2x-2-5gbe' => 'nas-qnap-ts-873a', 'nas-qnap-ts-673a-escritorio-6-bahias-amd-ryzen-v1500b-4-nucleos-8-hilos-22-ghz-8gb-2x-2-5gbe' => 'nas-qnap-ts-673a-6bahias', 'nas-qnap-ts-473a-escritorio-4-bahias-amd-ryzen-v1500b-4-nucleos-8-hilos-22-ghz-8gb-2x-2-5gbe' => 'nas-qnap-ts-473a', 'nas-qnap-ts-664-escritorio-6-bahias-intel-4-nucleos-8gb-ddr4-2x-2-5gbe' => 'nas-qnap-ts-664-6bahias', 'almacenamiento-dell-powerstore-500-all-flash-nvme-bloque-archivo-y-vvols' => 'nas-dell-powerstore-500');
+    if (!is_404()) return;
+    $p = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+    if (preg_match('#^product/([^/]+)$#', $p, $x) && isset($m[$x[1]])) { wp_redirect(home_url('/product/' . $m[$x[1]] . '/'), 301); exit; }
+});
 // Fichas de producto: sin barra lateral derecha, contenido a todo el ancho.
 // Datos estructurados del producto: número de parte (mpn) y marca desde el catálogo, para Google y agentes de IA.
 add_filter('woocommerce_structured_data_product', function ($markup, $product) {
@@ -67,7 +110,7 @@ ready(function(){
   var st=document.querySelector("p.stock");var bajo=document.body.innerHTML.indexOf("available-on-backorder")>-1||(st&&/backorder|reserva|pedido/i.test(st.className+st.textContent));
   if(st&&bajo)st.textContent="Bajo pedido · En tránsito";
   var out=document.querySelector("p.stock.out-of-stock");if(out)out.textContent="Bajo pedido · En tránsito";
-  var ent=(bajo||out)?"Bajo pedido · En tránsito. El plazo de entrega es estimado y se confirma al cotizar.":"Entrega inmediata, sujeta a confirmación de stock.";
+  var ent=document.querySelector(".sec-lic")?"Licencia digital · entrega por correo en 1 a 2 días hábiles.":(bajo||out)?"Bajo pedido · En tránsito. El plazo de entrega es estimado y se confirma al cotizar.":"Entrega inmediata, sujeta a confirmación de stock.";
   var w=document.createElement("div");
   w.innerHTML='<a class="sec-btn p" target="_blank" rel="noopener" href="'+wa(msg)+'">Cotizar este equipo por WhatsApp</a><a class="sec-btn s" href="'+COT+'">Cotizar solución completa</a><ul class="sec-info"><li>🚚 '+ent+'</li><li>🛡️ Garantía local del fabricante y de SERVIDORES.EC.</li><li>📦 Envío gratis desde $999.</li></ul>';
   if(box&&!box.querySelector(".sec-btn")){var pr=box.querySelector(".price");if(!pr&&!/\d/.test((box.querySelector(".price")||{}).textContent||"")){var np=document.createElement("p");np.style.cssText="font-weight:700;font-size:20px;color:#0B2545";np.textContent="Precio a cotizar";if(box.querySelector("h1"))box.querySelector("h1").after(np);}
