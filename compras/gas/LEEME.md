@@ -32,6 +32,13 @@ Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ 
    y programa la actualización **cada hora** (límite de Intcomex).
 3. Producción (`IWS_ENV=prod`) exige IP fija registrada en Intcomex: Google no la tiene; requerirá el VPS.
 
+## JV Global Import (Contífico)
+- Propiedades: `JV_API_KEY` (la API key de Contífico que entregue JV) y `JV_PVP` = nivel de precio de Tecnosmart
+  (`pvp1`, `pvp2`, `pvp3` o `pvp4`; por defecto `pvp1`).
+- Se listan solo productos activos (no servicios); precio sin IVA; IVA 0 % si Contífico lo indica.
+- Ojo: la API key de Contífico da acceso a TODA la cuenta de JV (contabilidad incluida). Lo ideal es que JV cree
+  un usuario/llave de solo lectura de inventario.
+
 ## Megamicro
 Propiedades: `MM_USUARIO` (usrCodigo) y `MM_TOKEN` (token). Opcional `MM_CAJA` (por defecto 13).
 Devuelve los productos publicados en su tienda con stock de su bodega de **Quito**; precios sin IVA.

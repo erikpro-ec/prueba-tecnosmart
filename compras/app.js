@@ -10,6 +10,7 @@ const SNAP_CFG = {
   idc: { nombre: "IDC", via: "idc" },
   xpc: { nombre: "XPC", via: "xpc" },
   megamicro: { nombre: "Megamicro", via: "mm" }, // stock de su bodega de Quito
+  jvglobal: { nombre: "JV Global", via: "jv" }, // JV Global Import (Contífico)
 };
 const K_VAULT = "ts_vault_v1", K_SESS = "ts_vault_sess", K_LOG = "ts_cx_log_v1", K_PROV = "ts_prov", K_ACT = "ts_last_activity";
 const emailKey = (prov) => "ts_" + (prov === "tecnomega" ? "tm" : prov) + "_email";
@@ -127,6 +128,7 @@ async function localCall(b) {
     try { return { ok: true, items: await decryptCopia(file, L.tm), actualizado: file.actualizado }; }
     catch { return { ok: false, error: "El token de Tecnomega no abre su copia. Revíselo en 🔑 Llaves." }; }
   }
+  if (b.a === "jv") return { ok: false, error: "JV Global necesita el servidor de Compras." };
   if (b.a === "mm") return { ok: false, error: "Megamicro necesita el servidor de Compras." };
   if (b.a === "ix") return { ok: false, error: "Intcomex necesita el servidor de Compras." };
   if (b.a === "xpc") return { ok: false, error: "XPC necesita el servidor de Compras (su API usa HTTP sin cifrar). Se activará al publicarlo." };
@@ -478,6 +480,7 @@ const ENTREGAS = {
   idc: [["retiro", "Retiro en IDC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   xpc: [["retiro", "Retiro en XPC (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
   megamicro: [["retiro", "Retiro en Megamicro Quito (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
+  jvglobal: [["retiro", "Retiro en JV Global Import (lo retiramos)"], ["envio", "Envío a Tecnosmart"]],
 };
 
 function selectProv(prov) {
@@ -695,7 +698,7 @@ function entregaTipo() { return $("#entrega").value.split(":")[0]; }
 function lineWarning(l) {
   if (l.encontrado === false) return "Ya no está en el inventario del proveedor";
   if (l.prov === "tecnomega") return l.pocos && l.cantidad >= 5 ? "Tecnomega reporta menos de 5: confirme stock" : "";
-  if (l.prov === "intcomex" || l.prov === "idc" || l.prov === "xpc" || l.prov === "megamicro") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
+  if (l.prov === "intcomex" || l.prov === "idc" || l.prov === "xpc" || l.prov === "megamicro" || l.prov === "jvglobal") return l.stock_n != null && l.cantidad > l.stock_n ? `${SNAP_CFG[l.prov].nombre} informa ${l.stock_n} disponibles: confirme stock` : "";
   const tipo = entregaTipo();
   if (tipo === "retiro_gye" && l.cantidad > l.gye_mostrador) return `Mostrador GYE solo tiene ${l.gye_mostrador}`;
   if (tipo === "retiro_uio" && l.cantidad > l.uio_mostrador) return `Mostrador UIO solo tiene ${l.uio_mostrador}`;
@@ -966,7 +969,7 @@ function selectTab(tab) {
 }
 
 /* ---------- búsqueda en todos los mayoristas ---------- */
-const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC", xpc: "XPC", megamicro: "Megamicro" };
+const PROV_NOMBRE = { cartimex: "Cartimex", tecnomega: "Tecnomega", intcomex: "Intcomex", idc: "IDC", xpc: "XPC", megamicro: "Megamicro", jvglobal: "JV Global" };
 // Orden por categoría: equipos primero, luego escáneres, periféricos/componentes, accesorios, consumibles y repuestos
 const CAT_GRUPOS = [
   ["Equipos", /\b(IMPRESOR|MULTIFUNCI|PLOTTER|LAPTOP|NOTEBOOK|PORTATIL|COMPUTADOR|DESKTOP|ALL IN ONE|TODO EN UNO|AIO|WORKSTATION|SERVIDOR|MONITOR|PROYECTOR|TELEVISOR|TV|TABLET|TABLETA|CELULAR|SMARTPHONE|CONSOLA)/],

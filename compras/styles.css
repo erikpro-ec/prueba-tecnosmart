@@ -313,3 +313,9 @@ body.tab-todos .supplier { display: none; }
 .prov-cell.megamicro { color: #0a7a3d; }
 .sub.suc { display: block; white-space: normal; max-width: 210px; margin-left: auto; font-size: 11px; line-height: 1.3; }
 @media (max-width: 760px) { .word-megamicro { font-size: 15px; } .sub.suc { max-width: none; } }
+
+/* JV Global Import */
+.word-jvglobal { font: 800 19px/1 system-ui, sans-serif; letter-spacing: .03em; color: #6d28d9; }
+.word-jvglobal.sm { font-size: 16px; }
+.prov-cell.jvglobal { color: #6d28d9; }
+@media (max-width: 760px) { .word-jvglobal { font-size: 15px; } }

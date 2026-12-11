@@ -105,6 +105,7 @@ function doPost(e) {
     if (b.a === "xpc") return out_(xpc_());
     if (b.a === "ix") return out_(intcomex_());
     if (b.a === "mm") return out_(megamicro_());
+    if (b.a === "jv") return out_(jvGlobal_());
     return out_({ ok: false, error: "Acción no válida" });
   } catch (err) {
     return out_({ ok: false, status: (err && err.http) || 500, error: (err && err.error) || String(err) });
@@ -298,6 +299,34 @@ function mmLista_(v, nivel) {
   if (typeof v === "object") { for (var k in v) { var l = mmLista_(v[k], nivel + 1); if (l) return l; } }
   return null;
 }
+/* JV Global Import (sistema Contífico): GET /producto/ con Authorization: <API_KEY>.
+ * JV_API_KEY = llave que entregue JV; JV_PVP = nivel de precio asignado a Tecnosmart (pvp1..pvp4, por defecto pvp1). */
+var JV_BASE = "https://api.contifico.com/sistema/api/v1/";
+function jvGet_(ruta) {
+  var r = UrlFetchApp.fetch(JV_BASE + ruta, { muteHttpExceptions: true, headers: { Authorization: llave_("JV_API_KEY"), Accept: "application/json" } });
+  if (r.getResponseCode() === 401 || r.getResponseCode() === 403) throw { http: 502, error: "JV Global (Contífico) rechazó la llave JV_API_KEY (" + r.getResponseCode() + ")" };
+  if (r.getResponseCode() !== 200) throw { http: 502, error: "JV Global (Contífico) respondió " + r.getResponseCode() + " en " + ruta };
+  return JSON.parse(r.getContentText());
+}
+function jvGlobal_() {
+  var hit = cacheGet_("jv");
+  if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
+  var nivel = (props_().getProperty("JV_PVP") || "pvp1").trim().toLowerCase();
+  var cats = {};
+  try { (jvGet_("categoria/") || []).forEach(function (c) { cats[c.id] = c.nombre || c.descripcion || ""; }); } catch (x) { /* sin nombres */ }
+  var raw = jvGet_("producto/");
+  if (!Array.isArray(raw)) raw = raw.results || raw.data || [];
+  var items = raw.filter(function (p) { return p.estado === "A" && (p.tipo || "PRO") === "PRO"; }).map(function (p) {
+    var img = typeof p.imagen === "string" ? p.imagen : (p.imagen && (p.imagen.url || p.imagen.imagen)) || "";
+    return { c: String(p.codigo || p.id).trim(), pn: String(p.codigo_proveedor || p.codigo_barra || "").trim(), n: String(p.nombre || "").trim(),
+      m: String(p.marca_nombre || "").trim(), l: cats[p.categoria_id] || "", st: Math.max(0, Number(p.cantidad_stock) || 0),
+      p: Number(p[nivel]) || 0, iva: Number(p.porcentaje_iva) === 0 ? 0 : 15, img: /^https:\/\//.test(img) ? img : "", id: p.id };
+  }).filter(function (x) { return x.c && x.p > 0; });
+  cachePut_("jv", JSON.stringify(items));
+  props_().setProperty("JV_ULTIMA", new Date().toISOString());
+  return { ok: true, items: items };
+}
+
 /* Megamicro: un POST devuelve todos los productos publicados con stock de su bodega de Quito (precio sin IVA). */
 function megamicro_() {
   var hit = cacheGet_("mm");
@@ -381,7 +410,8 @@ function estado_() {
     tecnomega: { ultima: props_().getProperty("TM_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
     idc: { ultima: props_().getProperty("IDC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
     xpc: { ultima: props_().getProperty("XPC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
-    megamicro: { ultima: props_().getProperty("MM_ULTIMA") || null, modo: "en vivo con caché de 5 min" } };
+    megamicro: { ultima: props_().getProperty("MM_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
+    jvglobal: { ultima: props_().getProperty("JV_ULTIMA") || null, modo: "en vivo con caché de 5 min" } };
 }
 
 /** Ejecute UNA vez desde el editor: sincroniza Intcomex ahora y programa la actualización cada hora. */
@@ -428,10 +458,11 @@ function log_(evento, email, nombre) {
 /** Ejecute esta función una vez desde el editor: autoriza permisos, crea la hoja y revisa las llaves. */
 function probar() {
   secret_();
-  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN", "XPC_USUARIO", "XPC_CLAVE", "MM_USUARIO", "MM_TOKEN"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
+  var estado = ["CARTIMEX_KEY", "TECNOMEGA_TOKEN", "IDC_TOKEN", "XPC_USUARIO", "XPC_CLAVE", "MM_USUARIO", "MM_TOKEN", "JV_API_KEY"].map(function (k) { return k + ": " + (props_().getProperty(k) ? "configurada ✓" : "FALTA ✗"); });
   try { estado.push("Cartimex: " + JSON.stringify(cartimex_({ method: "GET", path: "/cuenta" }, { email: "", nombre: "", apellido: "" }).status)); } catch (x) { estado.push("Cartimex: " + (x.error || x)); }
   try { estado.push("Tecnomega: " + (tecnomega_().items || []).length + " productos"); } catch (x) { estado.push("Tecnomega: " + (x.error || x)); }
   try { estado.push("IDC: " + (idc_().items || []).length + " productos"); } catch (x) { estado.push("IDC: " + (x.error || x)); }
+  try { estado.push("JV Global (" + (props_().getProperty("JV_PVP") || "pvp1") + "): " + (jvGlobal_().items || []).length + " productos"); } catch (x) { estado.push("JV Global: " + (x.error || x)); }
   try { estado.push("Megamicro: " + (megamicro_().items || []).length + " productos"); } catch (x) { estado.push("Megamicro: " + (x.error || x)); }
   try { estado.push("XPC (" + xpcBase_() + "): " + (xpc_().items || []).length + " productos"); } catch (x) { estado.push("XPC: " + (x.error || x)); }
   log_("prueba de instalación", Session.getActiveUser().getEmail() || "-", estado.join(" · "));
