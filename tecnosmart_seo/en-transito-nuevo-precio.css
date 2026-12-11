@@ -1,0 +1,7 @@
+/* tecnosmart.com.ec — cambia "En tránsito:" por "En tránsito, nuevo precio:" en el bloque de disponibilidad (plugin ts-disp), sin tocar el plugin.
+   Pegar en: WoodMart → Theme Settings → Custom CSS (o Apariencia → Personalizar → CSS adicional). Para revertir, borrar este bloque. */
+.ts-disp__transito{font-size:0!important}
+.ts-disp__transito:before{width:9px!important;height:9px!important;margin-inline-end:8px!important;vertical-align:2px!important}
+.ts-disp__transito strong,.ts-disp__transito .ts-disp__dias{font-size:14px}
+.ts-disp__transito strong:before{content:"En tránsito, nuevo precio: ";font-weight:500}
+.ts-disp__transito .ts-disp__dias:before{content:"\00a0"}

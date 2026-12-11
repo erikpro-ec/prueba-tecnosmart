@@ -18,6 +18,18 @@ add_action('woocommerce_single_product_summary', function () {
     echo '<a class="sec-btn-wa-precio" href="https://wa.me/' . SEC_WA . '?text=' . rawurlencode($txt) . '" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;padding:12px 20px;background:#128045;color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Contacto por WhatsApp</a>';
 }, 9);
 // Fichas de producto: sin barra lateral derecha, contenido a todo el ancho.
+// Datos estructurados del producto: número de parte (mpn) y marca desde el catálogo, para Google y agentes de IA.
+add_filter('woocommerce_structured_data_product', function ($markup, $product) {
+    $mpn = trim((string) $product->get_meta('_ts_mpn'));
+    if ($mpn === '' && preg_match('/^(\d{3}-[A-Z0-9]{4}|[A-Z0-9]{5,7}-[A-Z0-9]{3}|0B\d{5})$/', (string) $product->get_sku())) $mpn = $product->get_sku();
+    if ($mpn !== '') $markup['mpn'] = $mpn;
+    if (empty($markup['brand'])) {
+        $t = get_the_terms($product->get_id(), 'product_brand');
+        if ($t && !is_wp_error($t)) $markup['brand'] = array('@type' => 'Brand', 'name' => $t[0]->name);
+    }
+    return $markup;
+}, 20, 2);
+
 add_filter('is_active_sidebar', function ($active, $id) {
     return (function_exists('is_product') && is_product() && $id === 'envo-one-right-sidebar') ? false : $active;
 }, 10, 2);

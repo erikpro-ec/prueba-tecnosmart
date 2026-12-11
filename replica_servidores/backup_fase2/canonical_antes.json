@@ -1,0 +1,932 @@
+[
+ {
+  "sitio": "tec",
+  "id": 26265,
+  "sku": "SRV0021",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26249,
+  "sku": "SRV0174",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26248,
+  "sku": "SRV0173",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26247,
+  "sku": "SRV0172",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26246,
+  "sku": "SRV0175",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26234,
+  "sku": "SRV0170",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26233,
+  "sku": "SRV0169",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26232,
+  "sku": "SRV0168",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26231,
+  "sku": "SRV0167",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26223,
+  "sku": "SRV0166",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26216,
+  "sku": "SRV0165",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26215,
+  "sku": "SRV0164",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26214,
+  "sku": "SRV0163",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26213,
+  "sku": "SRV0162",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26212,
+  "sku": "SRV0161",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26211,
+  "sku": "SRV0160",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26210,
+  "sku": "SRV0159",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26209,
+  "sku": "SRV0158",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26208,
+  "sku": "SRV0157",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26207,
+  "sku": "SRV0156",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26206,
+  "sku": "SRV0155",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26205,
+  "sku": "SRV0154",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26204,
+  "sku": "SRV0153",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26203,
+  "sku": "SRV0152",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26202,
+  "sku": "SRV0151",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26201,
+  "sku": "SRV0150",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26200,
+  "sku": "SRV0149",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26199,
+  "sku": "SRV0148",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26198,
+  "sku": "SRV0147",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26197,
+  "sku": "SRV0146",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26192,
+  "sku": "SRV0145",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26191,
+  "sku": "SRV0144",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26190,
+  "sku": "SRV0143",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26189,
+  "sku": "SRV0142",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26188,
+  "sku": "SRV0141",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26181,
+  "sku": "SRV0140",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26179,
+  "sku": "SRV0139",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26178,
+  "sku": "SRV0138",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26177,
+  "sku": "SRV0137",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26176,
+  "sku": "SRV0136",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26175,
+  "sku": "SRV0135",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26174,
+  "sku": "SRV0134",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26172,
+  "sku": "SRV0133",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26170,
+  "sku": "SRV0132",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26159,
+  "sku": "SRV0131",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26158,
+  "sku": "SRV0130",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26157,
+  "sku": "SRV0129",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26156,
+  "sku": "SRV0128",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26155,
+  "sku": "SRV0127",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26154,
+  "sku": "SRV0126",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26153,
+  "sku": "SRV0125",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26152,
+  "sku": "SRV0124",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26151,
+  "sku": "SRV0123",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26150,
+  "sku": "SRV0122",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26146,
+  "sku": "SRV0121",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26145,
+  "sku": "SRV0120",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26144,
+  "sku": "SRV0119",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26139,
+  "sku": "SRV0118",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26138,
+  "sku": "SRV0116",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26137,
+  "sku": "SRV0115",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26136,
+  "sku": "SRV0114",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26133,
+  "sku": "SRV0113",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26131,
+  "sku": "SRV0112",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26130,
+  "sku": "SRV0111",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26119,
+  "sku": "SRV0110",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26118,
+  "sku": "SRV0109",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26117,
+  "sku": "SRV0107",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26116,
+  "sku": "SRV0106",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26115,
+  "sku": "SRV0105",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26114,
+  "sku": "SRV0104",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26113,
+  "sku": "SRV0103",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26112,
+  "sku": "SRV0102",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26111,
+  "sku": "SRV0101",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26110,
+  "sku": "SRV0100",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26109,
+  "sku": "SRV0096",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26104,
+  "sku": "SRV0092",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26103,
+  "sku": "SRV0089",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26102,
+  "sku": "SRV0088",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26100,
+  "sku": "SRV0087",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26097,
+  "sku": "SRV0086",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26095,
+  "sku": "SRV0083",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26094,
+  "sku": "SRV0082",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26086,
+  "sku": "SRV0081",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26085,
+  "sku": "SRV0080",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26084,
+  "sku": "SRV0077",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26083,
+  "sku": "SRV0075",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26082,
+  "sku": "SRV0074",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26081,
+  "sku": "SRV0072",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26080,
+  "sku": "SRV0071",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26065,
+  "sku": "SRV0070",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26064,
+  "sku": "SRV0068",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26063,
+  "sku": "SRV0067",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26062,
+  "sku": "SRV0066",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26061,
+  "sku": "SRV0063",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26060,
+  "sku": "SRV0062",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26059,
+  "sku": "SRV0061",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26058,
+  "sku": "SRV0060",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26052,
+  "sku": "SRV0053",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26050,
+  "sku": "SRV0052",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26049,
+  "sku": "SRV0051",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26048,
+  "sku": "SRV0046",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26047,
+  "sku": "SRV0045",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26046,
+  "sku": "SRV0043",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26043,
+  "sku": "SRV0042",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26042,
+  "sku": "SRV0040",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26036,
+  "sku": "SRV0032",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26035,
+  "sku": "SRV0030",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26034,
+  "sku": "SRV0028",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26033,
+  "sku": "SRV0027",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26032,
+  "sku": "SRV0025",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26021,
+  "sku": "SRV0024",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26020,
+  "sku": "SRV0023",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26019,
+  "sku": "SRV0022",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26018,
+  "sku": "SRV0020",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26017,
+  "sku": "SRV0019",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26016,
+  "sku": "SRV0018",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26015,
+  "sku": "SRV0017",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26014,
+  "sku": "SRV0016",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26013,
+  "sku": "SRV0011",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26012,
+  "sku": "SRV0010",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26011,
+  "sku": "SRV0007",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26009,
+  "sku": "SRV0171",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26004,
+  "sku": "SRV0117",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26003,
+  "sku": "SRV0108",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 26002,
+  "sku": "SRV0015",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 25537,
+  "sku": "SRV0013",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 24221,
+  "sku": "SRV0035",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 23786,
+  "sku": "PCD0192",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 20161,
+  "sku": "SRV0044",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 17474,
+  "sku": "SRV0056",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 17473,
+  "sku": "SRV0055",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 17472,
+  "sku": "SRV0054",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 11942,
+  "sku": "SRV0002",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "tec",
+  "id": 9309,
+  "sku": "SRV078",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 2717,
+  "sku": "PCD0094",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1658,
+  "sku": "pc-r5-5600G-A520-16G-500G",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1644,
+  "sku": "PCD0190",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1638,
+  "sku": "PCD0196",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1637,
+  "sku": "PCD0194",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1636,
+  "sku": "PCD0182",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1634,
+  "sku": "PCD0058",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1633,
+  "sku": "PCD0048",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1630,
+  "sku": "PCD0187",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1629,
+  "sku": "PCD0153",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1624,
+  "sku": "PCD0195",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1604,
+  "sku": "TS-AGENT-01",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1601,
+  "sku": "TS-AGENT-08",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1598,
+  "sku": "TS-AGENT-02",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1595,
+  "sku": "TS-AGENT-03",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1592,
+  "sku": "TS-AGENT-04",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1589,
+  "sku": "TS-AGENT-05",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1586,
+  "sku": "TS-AGENT-06",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1583,
+  "sku": "TS-AGENT-07",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1580,
+  "sku": "TS-AGENT-09",
+  "canonical_previo": ""
+ },
+ {
+  "sitio": "sec",
+  "id": 1243,
+  "sku": "TS-AGENT-10",
+  "canonical_previo": ""
+ }
+]
