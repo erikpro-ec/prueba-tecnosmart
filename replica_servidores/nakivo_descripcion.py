@@ -42,7 +42,7 @@ B=('<div class="nakivo-extra">'
  '<div style="border:2px solid #13C4E3;border-radius:12px;padding:14px 18px;margin:18px 0;background:#eefbfe;color:#0B2545"><strong style="font-size:18px">🤝 SERVIDORES.EC es Partner de NAKIVO en Ecuador</strong><br>Como partner autorizado te asesoramos en el dimensionamiento, la compra de licencias, la instalación y el soporte local en español de NAKIVO Backup &amp; Replication.</div>'
  f'<p><img src="{ban}" alt="NAKIVO Backup &amp; Replication: sin pérdida de datos, sin interrupciones" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:10px"></p>'
  '<h3>Conoce NAKIVO Backup &amp; Replication en video</h3>'
- '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;margin:10px 0 18px"><iframe src="https://www.youtube-nocookie.com/embed/aOq_hgaU3ZY" title="NAKIVO Backup &amp; Replication" loading="lazy" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+ '\n\nhttps://www.youtube.com/watch?v=aOq_hgaU3ZY\n\n'
  f'<h3>¿Por qué escoger NAKIVO? {len(R)} razones</h3><ol>'+''.join(f'<li>{r}</li>' for r in R)+'</ol>'
  f'<p><img src="{pan}" alt="Panel de control de NAKIVO Backup &amp; Replication" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:10px"></p>'
  '<p style="font-size:13px;color:#555">Fuente: <a href="https://www.nakivo.com/es/company/why-nakivo/" target="_blank" rel="noopener">NAKIVO – Por qué NAKIVO</a>.</p></div>')
