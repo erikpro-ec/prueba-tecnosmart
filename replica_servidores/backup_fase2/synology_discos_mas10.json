@@ -1,0 +1,322 @@
+[
+ {
+  "sitio": "tec",
+  "id": 26308,
+  "sku": "HDD0564",
+  "antes": "1979.99",
+  "nuevo": "2178",
+  "nombre": "Disco duro interno empresarial Synology HAS5320 24TB | 3.5\" SAS | 7200"
+ },
+ {
+  "sitio": "tec",
+  "id": 26307,
+  "sku": "HDD0563",
+  "antes": "1446.99",
+  "nuevo": "1592",
+  "nombre": "Disco duro interno empresarial Synology HAS5310 12TB | 3.5\" SAS | 7200"
+ },
+ {
+  "sitio": "tec",
+  "id": 26306,
+  "sku": "HDD0562",
+  "antes": "1135.99",
+  "nuevo": "1250",
+  "nombre": "Disco duro interno Synology HAT3310 Plus 12TB para NAS | 3.5\" SATA | 7"
+ },
+ {
+  "sitio": "tec",
+  "id": 26296,
+  "sku": "HDD0561",
+  "antes": "1757.99",
+  "nuevo": "1934",
+  "nombre": "Disco duro interno empresarial Synology HAS5310 20TB | 3.5\" SAS | 7200"
+ },
+ {
+  "sitio": "tec",
+  "id": 26290,
+  "sku": "HDD0560",
+  "antes": "1557.99",
+  "nuevo": "1714",
+  "nombre": "Disco duro interno empresarial Synology HAT5310 16TB | 3.5\" SATA | 720"
+ },
+ {
+  "sitio": "tec",
+  "id": 26287,
+  "sku": "HDD0559",
+  "antes": "1368.99",
+  "nuevo": "1506",
+  "nombre": "Disco duro interno empresarial Synology HAT5300 12TB | 3.5\" SATA | 720"
+ },
+ {
+  "sitio": "tec",
+  "id": 26286,
+  "sku": "HDD0558",
+  "antes": "1224.99",
+  "nuevo": "1347",
+  "nombre": "Disco duro interno empresarial Synology HAT5320 8TB | 3.5\" SATA | 7200"
+ },
+ {
+  "sitio": "tec",
+  "id": 26278,
+  "sku": "HDD0557",
+  "antes": "1690.99",
+  "nuevo": "1860",
+  "nombre": "Disco duro interno empresarial Synology HAT5310 20TB | 3.5\" SATA | 720"
+ },
+ {
+  "sitio": "tec",
+  "id": 26274,
+  "sku": "HDD0556",
+  "antes": "1945.99",
+  "nuevo": "2141",
+  "nombre": "Disco duro interno empresarial Synology HAT5320 24TB | 3.5\" SATA | 720"
+ },
+ {
+  "sitio": "tec",
+  "id": 26273,
+  "sku": "HDD0555",
+  "antes": "693.99",
+  "nuevo": "763",
+  "nombre": "Disco duro interno Synology HAT3300 Plus 6TB para NAS | 3.5\" SATA | 54"
+ },
+ {
+  "sitio": "tec",
+  "id": 26272,
+  "sku": "HDD0043",
+  "antes": "1293.99",
+  "nuevo": "1423",
+  "nombre": "Disco duro interno Synology HAT3320 Plus 20TB para NAS | 3.5\" SATA | 7"
+ },
+ {
+  "sitio": "tec",
+  "id": 26271,
+  "sku": "HDD0554",
+  "antes": "883.99",
+  "nuevo": "972",
+  "nombre": "Disco duro interno Synology HAT3320 Plus 8TB para NAS | 3.5\" SATA | 72"
+ },
+ {
+  "sitio": "tec",
+  "id": 26270,
+  "sku": "HDD0553",
+  "antes": "549.99",
+  "nuevo": "605",
+  "nombre": "Disco duro interno Synology HAT3300 Plus 4TB para NAS | 3.5\" SATA | 54"
+ },
+ {
+  "sitio": "tec",
+  "id": 26269,
+  "sku": "HDD0552",
+  "antes": "1258.99",
+  "nuevo": "1385",
+  "nombre": "Disco duro interno Synology HAT3310 Plus 16TB para NAS | 3.5\" SATA | 7"
+ },
+ {
+  "sitio": "tec",
+  "id": 25662,
+  "sku": "HDD0010",
+  "antes": "907.99",
+  "nuevo": "999",
+  "nombre": "Disco Duro Synology HAT5320 4TB | 3.5\" SATA III | 7200 RPM | 512MB | E"
+ },
+ {
+  "sitio": "sec",
+  "id": 1707,
+  "sku": "HDD0010",
+  "antes": "907.99",
+  "nuevo": "999",
+  "nombre": "Disco Duro Synology HAT5320 4TB | 3.5″ SATA III | 7200 RPM | 512MB | E"
+ },
+ {
+  "sitio": "sec",
+  "id": 1702,
+  "sku": "HDD0552",
+  "antes": "1258.99",
+  "nuevo": "1385",
+  "nombre": "Disco duro interno Synology HAT3310 Plus 16TB para NAS | 3.5″ SATA | 7"
+ },
+ {
+  "sitio": "sec",
+  "id": 1700,
+  "sku": "HDD0553",
+  "antes": "549.99",
+  "nuevo": "605",
+  "nombre": "Disco duro interno Synology HAT3300 Plus 4TB para NAS | 3.5″ SATA | 54"
+ },
+ {
+  "sitio": "sec",
+  "id": 1698,
+  "sku": "HDD0554",
+  "antes": "883.99",
+  "nuevo": "972",
+  "nombre": "Disco duro interno Synology HAT3320 Plus 8TB para NAS | 3.5″ SATA | 72"
+ },
+ {
+  "sitio": "sec",
+  "id": 1696,
+  "sku": "HDD0043",
+  "antes": "1293.99",
+  "nuevo": "1423",
+  "nombre": "Disco duro interno Synology HAT3320 Plus 20TB para NAS | 3.5″ SATA | 7"
+ },
+ {
+  "sitio": "sec",
+  "id": 1694,
+  "sku": "HDD0555",
+  "antes": "693.99",
+  "nuevo": "763",
+  "nombre": "Disco duro interno Synology HAT3300 Plus 6TB para NAS | 3.5″ SATA | 54"
+ },
+ {
+  "sitio": "sec",
+  "id": 1692,
+  "sku": "HDD0556",
+  "antes": "1945.99",
+  "nuevo": "2141",
+  "nombre": "Disco duro interno empresarial Synology HAT5320 24TB | 3.5″ SATA | 720"
+ },
+ {
+  "sitio": "sec",
+  "id": 1690,
+  "sku": "HDD0557",
+  "antes": "1690.99",
+  "nuevo": "1860",
+  "nombre": "Disco duro interno empresarial Synology HAT5310 20TB | 3.5″ SATA | 720"
+ },
+ {
+  "sitio": "sec",
+  "id": 1688,
+  "sku": "HDD0558",
+  "antes": "1224.99",
+  "nuevo": "1347",
+  "nombre": "Disco duro interno empresarial Synology HAT5320 8TB | 3.5″ SATA | 7200"
+ },
+ {
+  "sitio": "sec",
+  "id": 1686,
+  "sku": "HDD0559",
+  "antes": "1368.99",
+  "nuevo": "1506",
+  "nombre": "Disco duro interno empresarial Synology HAT5300 12TB | 3.5″ SATA | 720"
+ },
+ {
+  "sitio": "sec",
+  "id": 1684,
+  "sku": "HDD0560",
+  "antes": "1557.99",
+  "nuevo": "1714",
+  "nombre": "Disco duro interno empresarial Synology HAT5310 16TB | 3.5″ SATA | 720"
+ },
+ {
+  "sitio": "sec",
+  "id": 1682,
+  "sku": "HDD0561",
+  "antes": "1757.99",
+  "nuevo": "1934",
+  "nombre": "Disco duro interno empresarial Synology HAS5310 20TB | 3.5″ SAS | 7200"
+ },
+ {
+  "sitio": "sec",
+  "id": 1680,
+  "sku": "HDD0562",
+  "antes": "1135.99",
+  "nuevo": "1250",
+  "nombre": "Disco duro interno Synology HAT3310 Plus 12TB para NAS | 3.5″ SATA | 7"
+ },
+ {
+  "sitio": "sec",
+  "id": 1678,
+  "sku": "HDD0563",
+  "antes": "1446.99",
+  "nuevo": "1592",
+  "nombre": "Disco duro interno empresarial Synology HAS5310 12TB | 3.5″ SAS | 7200"
+ },
+ {
+  "sitio": "sec",
+  "id": 1676,
+  "sku": "HDD0564",
+  "antes": "1979.99",
+  "nuevo": "2178",
+  "nombre": "Disco duro interno empresarial Synology HAS5320 24TB | 3.5″ SAS | 7200"
+ },
+ {
+  "sitio": "sec",
+  "id": 1194,
+  "sku": "SYN-HAS5300-8T",
+  "antes": "427",
+  "nuevo": "470",
+  "nombre": "Disco Synology HAS5300-8T 8TB SAS 7200RPM 256MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1193,
+  "sku": "SYN-HAT5310-20T",
+  "antes": "998",
+  "nuevo": "1098",
+  "nombre": "Disco Synology HAT5310-20T 20TB SATA 7200RPM 281MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1192,
+  "sku": "SYN-HAT5300-16T",
+  "antes": "940",
+  "nuevo": "1034",
+  "nombre": "Disco Synology HAT5300-16T 16TB SATA 7200RPM 275MB/s Enterprise"
+ },
+ {
+  "sitio": "sec",
+  "id": 1191,
+  "sku": "SYN-HAT3310-16T",
+  "antes": "560",
+  "nuevo": "616",
+  "nombre": "Disco Synology HAT3310-16T 16TB SATA 7200RPM 281MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1190,
+  "sku": "SYN-HAT3310-12T",
+  "antes": "465",
+  "nuevo": "512",
+  "nombre": "Disco Synology HAT3310-12T 12TB SATA 7200RPM 281MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1189,
+  "sku": "SYN-HAT5300-12T",
+  "antes": "793",
+  "nuevo": "872",
+  "nombre": "Disco Synology HAT5300-12T 12TB SATA 7200RPM 254MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1188,
+  "sku": "SYN-HAT5320-8T",
+  "antes": "558",
+  "nuevo": "614",
+  "nombre": "Disco Synology HAT5320-8T 8TB SATA 7200RPM 260MB/s Enterprise"
+ },
+ {
+  "sitio": "sec",
+  "id": 1187,
+  "sku": "SYN-HAT3320-8T",
+  "antes": "348",
+  "nuevo": "383",
+  "nombre": "Disco Synology HAT3320-8T 8TB SATA 7200RPM 260MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1186,
+  "sku": "SYN-HAT5300-4T",
+  "antes": "425",
+  "nuevo": "468",
+  "nombre": "Disco Synology HAT5300-4T 4TB SATA 7200RPM 255MB/s"
+ },
+ {
+  "sitio": "sec",
+  "id": 1185,
+  "sku": "SYN-HAT3300-4T",
+  "antes": "205",
+  "nuevo": "226",
+  "nombre": "Disco Synology HAT3300-4T 4TB SATA 5400RPM 202MB/s"
+ }
+]
