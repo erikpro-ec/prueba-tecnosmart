@@ -170,14 +170,19 @@ ready(function(){
   document.querySelectorAll(".related h2,.related-products h2,section.related > h2").forEach(function(h){h.textContent="Completa tu solución";});
  }
  function amt(p){var e=p.querySelector("ins .woocommerce-Price-amount")||p.querySelector(".woocommerce-Price-amount");return e;}
- function num(e){var v=parseFloat((e.textContent||"").replace(/[^0-9.]/g,""));return isNaN(v)?null:v;}
+ function num(e){var t=(e.textContent||"").replace(/[^0-9.,]/g,"");if(!t)return null;var c=t.lastIndexOf(","),d=t.lastIndexOf(".");
+  if(c>-1&&d>-1){t=c>d?t.replace(/\./g,"").replace(",","."):t.replace(/,/g,"");}
+  else if(c>-1){t=/,\d{1,2}$/.test(t)?t.replace(",","."):t.replace(/,/g,"");}
+  else if(d>-1){t=/\.\d{1,2}$/.test(t)?t:t.replace(/\./g,"");}
+  var v=parseFloat(t);return isNaN(v)?null:v;}
+ function eur(v){return v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});}
  function fix(){document.querySelectorAll(".price").forEach(function(p){if(p.dataset.sec)return;var e=amt(p);if(!e||num(e)===null)return;p.dataset.sec=1;
   if(!/^\s*Desde/i.test(p.textContent)){var sp=document.createElement("span");sp.textContent="Desde ";sp.style.cssText="font-size:.8em;font-weight:600";p.insertBefore(sp,p.firstChild);}});}
  fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
  var tip=document.createElement("div");tip.id="sec-tip";document.body.appendChild(tip);
  document.addEventListener("mouseover",function(ev){var p=ev.target.closest&&ev.target.closest(".price");if(!p){tip.style.display="none";return;}var e=amt(p),v=e&&num(e);if(v===null||!e)return;
-  var fin=(v*1.15).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-  tip.innerHTML="Con IVA 15 %: <b>$"+fin+"</b><br><small>IVA: $"+(v*0.15).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+"</small>";tip.style.display="block";
+  var fin=eur(Math.round(v*115)/100);
+  tip.innerHTML="Con IVA 15 %: <b>$"+fin+"</b><br><small>IVA: $"+eur(Math.round(v*15)/100)+"</small>";tip.style.display="block";
   var r=p.getBoundingClientRect();tip.style.top=Math.max(8,r.top+r.height/2-22)+"px";var l=r.right+12;if(l+190>innerWidth)l=Math.max(8,r.left-190);tip.style.left=l+"px";});
  document.addEventListener("scroll",function(){tip.style.display="none";},{passive:true});
 });
