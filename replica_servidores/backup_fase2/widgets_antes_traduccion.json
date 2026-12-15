@@ -1,0 +1,595 @@
+[
+{
+"id": "block-2",
+"id_base": "block",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"block-2\" class=\"widget widget_block widget_search\"><form role=\"search\" method=\"get\" action=\"https://servidores.ec/\" class=\"wp-block-search__button-outside wp-block-search__text-button wp-block-search\" ><label class=\"wp-block-search__label\" for=\"wp-block-search__input-1\" >Buscar</label><div class=\"wp-block-search__inside-wrapper\" ><input class=\"wp-block-search__input\" id=\"wp-block-search__input-1\" placeholder=\"\" value=\"\" type=\"search\" name=\"s\" required /><button aria-label=\"Buscar\" class=\"wp-block-search__button wp-element-button\" type=\"submit\" >Buscar</button></div></form></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-block-2-content\">\n\t\t\t\tHTML del bloque:\t\t\t</label>\n\t\t\t<textarea id=\"widget-block-2-content\" name=\"widget-block[2][content]\" rows=\"6\" cols=\"50\" class=\"widefat code\">&lt;!-- wp:search /--&gt;</textarea>\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjc6ImNvbnRlbnQiO3M6MTk6IjwhLS0gd3A6c2VhcmNoIC8tLT4iO30=",
+"hash": "bfeec7600368f92061fee812a1e76e14",
+"raw": {
+"content": "<!-- wp:search /-->"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/block-2",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/block"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "block-3",
+"id_base": "block",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"block-3\" class=\"widget widget_block\"><div class=\"wp-block-group is-layout-flow wp-block-group-is-layout-flow\"><h2 class=\"wp-block-heading\">Recent Posts</h2><ul class=\"wp-block-latest-posts__list wp-block-latest-posts is-layout-flow wp-block-latest-posts-is-layout-flow\"><li><a class=\"wp-block-latest-posts__post-title\" href=\"https://servidores.ec/raid-5-vs-raid-6/\">RAID 5 vs RAID 6: cuál elegir para proteger los datos de tu empresa</a></li>\n<li><a class=\"wp-block-latest-posts__post-title\" href=\"https://servidores.ec/nas-vs-servidor/\">NAS vs servidor: ¿qué necesita realmente tu empresa?</a></li>\n<li><a class=\"wp-block-latest-posts__post-title\" href=\"https://servidores.ec/como-elegir-pc-para-ia-local-ecuador/\">Cómo elegir una PC para IA local en Ecuador: guía 2026</a></li>\n<li><a class=\"wp-block-latest-posts__post-title\" href=\"https://servidores.ec/rtx-5090-rota-envio-pc-10000/\">La RTX 5090 de una Super PC no sobrevivió al viaje (y por qué ahora enviamos distinto)</a></li>\n<li><a class=\"wp-block-latest-posts__post-title\" href=\"https://servidores.ec/mejores-laptops-gamer-ecuador-2026/\">Mejores laptops gamer en Ecuador 2026: guía de compra con precios reales</a></li>\n</ul></div></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-block-3-content\">\n\t\t\t\tHTML del bloque:\t\t\t</label>\n\t\t\t<textarea id=\"widget-block-3-content\" name=\"widget-block[3][content]\" rows=\"6\" cols=\"50\" class=\"widefat code\">&lt;!-- wp:group --&gt;&lt;div class=&quot;wp-block-group&quot;&gt;&lt;!-- wp:heading --&gt;&lt;h2&gt;Recent Posts&lt;/h2&gt;&lt;!-- /wp:heading --&gt;&lt;!-- wp:latest-posts /--&gt;&lt;/div&gt;&lt;!-- /wp:group --&gt;</textarea>\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjc6ImNvbnRlbnQiO3M6MTU0OiI8IS0tIHdwOmdyb3VwIC0tPjxkaXYgY2xhc3M9IndwLWJsb2NrLWdyb3VwIj48IS0tIHdwOmhlYWRpbmcgLS0+PGgyPlJlY2VudCBQb3N0czwvaDI+PCEtLSAvd3A6aGVhZGluZyAtLT48IS0tIHdwOmxhdGVzdC1wb3N0cyAvLS0+PC9kaXY+PCEtLSAvd3A6Z3JvdXAgLS0+Ijt9",
+"hash": "a90860e7d0974dce52c4f8af346c1989",
+"raw": {
+"content": "<!-- wp:group --><div class=\"wp-block-group\"><!-- wp:heading --><h2>Recent Posts</h2><!-- /wp:heading --><!-- wp:latest-posts /--></div><!-- /wp:group -->"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/block-3",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/block"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "block-4",
+"id_base": "block",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"block-4\" class=\"widget widget_block\"><div class=\"wp-block-group is-layout-flow wp-block-group-is-layout-flow\"><h2 class=\"wp-block-heading\">Recent Comments</h2><ol class=\"wp-block-latest-comments\"><li class=\"wp-block-latest-comments__comment\"><article><footer class=\"wp-block-latest-comments__comment-meta\"><a class=\"wp-block-latest-comments__comment-author\" href=\"https://servidores.ec/raid-5-vs-raid-6/\">RAID 5 vs RAID 6: cuál elegir para proteger los datos de tu empresa - SERVIDORES ECUADOR</a> en <a class=\"wp-block-latest-comments__comment-link\" href=\"https://servidores.ec/nas-vs-servidor/#comment-6\">NAS vs servidor: ¿qué necesita realmente tu empresa?</a></footer></article></li></ol></div></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-block-4-content\">\n\t\t\t\tHTML del bloque:\t\t\t</label>\n\t\t\t<textarea id=\"widget-block-4-content\" name=\"widget-block[4][content]\" rows=\"6\" cols=\"50\" class=\"widefat code\">&lt;!-- wp:group --&gt;&lt;div class=&quot;wp-block-group&quot;&gt;&lt;!-- wp:heading --&gt;&lt;h2&gt;Recent Comments&lt;/h2&gt;&lt;!-- /wp:heading --&gt;&lt;!-- wp:latest-comments {&quot;displayAvatar&quot;:false,&quot;displayDate&quot;:false,&quot;displayExcerpt&quot;:false} /--&gt;&lt;/div&gt;&lt;!-- /wp:group --&gt;</textarea>\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjc6ImNvbnRlbnQiO3M6MjI3OiI8IS0tIHdwOmdyb3VwIC0tPjxkaXYgY2xhc3M9IndwLWJsb2NrLWdyb3VwIj48IS0tIHdwOmhlYWRpbmcgLS0+PGgyPlJlY2VudCBDb21tZW50czwvaDI+PCEtLSAvd3A6aGVhZGluZyAtLT48IS0tIHdwOmxhdGVzdC1jb21tZW50cyB7ImRpc3BsYXlBdmF0YXIiOmZhbHNlLCJkaXNwbGF5RGF0ZSI6ZmFsc2UsImRpc3BsYXlFeGNlcnB0IjpmYWxzZX0gLy0tPjwvZGl2PjwhLS0gL3dwOmdyb3VwIC0tPiI7fQ==",
+"hash": "973149283cd2b24cd76d33490949cb76",
+"raw": {
+"content": "<!-- wp:group --><div class=\"wp-block-group\"><!-- wp:heading --><h2>Recent Comments</h2><!-- /wp:heading --><!-- wp:latest-comments {\"displayAvatar\":false,\"displayDate\":false,\"displayExcerpt\":false} /--></div><!-- /wp:group -->"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/block-4",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/block"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "block-5",
+"id_base": "block",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"block-5\" class=\"widget widget_block\"><div class=\"wp-block-group is-layout-flow wp-block-group-is-layout-flow\"><h2 class=\"wp-block-heading\">Archives</h2><ul class=\"wp-block-archives-list wp-block-archives\">\t<li><a href='https://servidores.ec/2026/12/'>diciembre 2026</a></li>\n\t<li><a href='https://servidores.ec/2026/10/'>octubre 2026</a></li>\n\t<li><a href='https://servidores.ec/2026/06/'>junio 2026</a></li>\n\t<li><a href='https://servidores.ec/2026/04/'>abril 2026</a></li>\n\t<li><a href='https://servidores.ec/2025/12/'>diciembre 2025</a></li>\n\t<li><a href='https://servidores.ec/2021/09/'>septiembre 2021</a></li>\n</ul></div></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-block-5-content\">\n\t\t\t\tHTML del bloque:\t\t\t</label>\n\t\t\t<textarea id=\"widget-block-5-content\" name=\"widget-block[5][content]\" rows=\"6\" cols=\"50\" class=\"widefat code\">&lt;!-- wp:group --&gt;&lt;div class=&quot;wp-block-group&quot;&gt;&lt;!-- wp:heading --&gt;&lt;h2&gt;Archives&lt;/h2&gt;&lt;!-- /wp:heading --&gt;&lt;!-- wp:archives /--&gt;&lt;/div&gt;&lt;!-- /wp:group --&gt;</textarea>\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjc6ImNvbnRlbnQiO3M6MTQ2OiI8IS0tIHdwOmdyb3VwIC0tPjxkaXYgY2xhc3M9IndwLWJsb2NrLWdyb3VwIj48IS0tIHdwOmhlYWRpbmcgLS0+PGgyPkFyY2hpdmVzPC9oMj48IS0tIC93cDpoZWFkaW5nIC0tPjwhLS0gd3A6YXJjaGl2ZXMgLy0tPjwvZGl2PjwhLS0gL3dwOmdyb3VwIC0tPiI7fQ==",
+"hash": "36929d3c27c971df729df822b4d0103f",
+"raw": {
+"content": "<!-- wp:group --><div class=\"wp-block-group\"><!-- wp:heading --><h2>Archives</h2><!-- /wp:heading --><!-- wp:archives /--></div><!-- /wp:group -->"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/block-5",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/block"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "block-6",
+"id_base": "block",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"block-6\" class=\"widget widget_block\"><div class=\"wp-block-group is-layout-flow wp-block-group-is-layout-flow\"><h2 class=\"wp-block-heading\">Categories</h2><ul class=\"wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories\">\t<li class=\"cat-item cat-item-265\"><a href=\"https://servidores.ec/category/guias-de-compra/\">Guías de compra</a>\n</li>\n\t<li class=\"cat-item cat-item-271\"><a href=\"https://servidores.ec/category/lanzamientos-de-hardware/\">Lanzamientos de Hardware</a>\n</li>\n\t<li class=\"cat-item cat-item-266\"><a href=\"https://servidores.ec/category/mercado-del-hardware/\">Mercado del hardware</a>\n</li>\n</ul></div></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-block-6-content\">\n\t\t\t\tHTML del bloque:\t\t\t</label>\n\t\t\t<textarea id=\"widget-block-6-content\" name=\"widget-block[6][content]\" rows=\"6\" cols=\"50\" class=\"widefat code\">&lt;!-- wp:group --&gt;&lt;div class=&quot;wp-block-group&quot;&gt;&lt;!-- wp:heading --&gt;&lt;h2&gt;Categories&lt;/h2&gt;&lt;!-- /wp:heading --&gt;&lt;!-- wp:categories /--&gt;&lt;/div&gt;&lt;!-- /wp:group --&gt;</textarea>\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjc6ImNvbnRlbnQiO3M6MTUwOiI8IS0tIHdwOmdyb3VwIC0tPjxkaXYgY2xhc3M9IndwLWJsb2NrLWdyb3VwIj48IS0tIHdwOmhlYWRpbmcgLS0+PGgyPkNhdGVnb3JpZXM8L2gyPjwhLS0gL3dwOmhlYWRpbmcgLS0+PCEtLSB3cDpjYXRlZ29yaWVzIC8tLT48L2Rpdj48IS0tIC93cDpncm91cCAtLT4iO30=",
+"hash": "8e2ce94189b694547edfe9b71e1e01b7",
+"raw": {
+"content": "<!-- wp:group --><div class=\"wp-block-group\"><!-- wp:heading --><h2>Categories</h2><!-- /wp:heading --><!-- wp:categories /--></div><!-- /wp:group -->"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/block-6",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/block"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "woocommerce_price_filter-1",
+"id_base": "woocommerce_price_filter",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "",
+"rendered_form": "<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_price_filter-1-title\">Título</label>\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_price_filter-1-title\" name=\"widget-woocommerce_price_filter[1][title]\" type=\"text\" value=\"Filter by price\" />\n\t\t\t\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjU6InRpdGxlIjtzOjE1OiJGaWx0ZXIgYnkgcHJpY2UiO30=",
+"hash": "d28d299c9d67cc8a9b4b23e5daeb2bfb",
+"raw": {
+"title": "Filter by price"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/woocommerce_price_filter-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/woocommerce_price_filter"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "woocommerce_layered_nav-1",
+"id_base": "woocommerce_layered_nav",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "",
+"rendered_form": "<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_layered_nav-1-title\">Título</label>\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_layered_nav-1-title\" name=\"widget-woocommerce_layered_nav[1][title]\" type=\"text\" value=\"Filter by\" />\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_layered_nav-1-attribute\">Atributo</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_layered_nav-1-attribute\" name=\"widget-woocommerce_layered_nav[1][attribute]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"brand\" >brand</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"cobertura\" >cobertura</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"edicion\" >edicion</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"tipo-de-licencia\" >tipo-de-licencia</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"vigencia\" >vigencia</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_layered_nav-1-display_type\">Tipo de visualización</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_layered_nav-1-display_type\" name=\"widget-woocommerce_layered_nav[1][display_type]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"list\" >Lista</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"dropdown\"  selected='selected'>Lista desplegable</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_layered_nav-1-query_type\">Tipo de consulta</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_layered_nav-1-query_type\" name=\"widget-woocommerce_layered_nav[1][query_type]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"and\" >Y</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"or\"  selected='selected'>O</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>",
+"instance": {
+"encoded": "YTo0OntzOjU6InRpdGxlIjtzOjk6IkZpbHRlciBieSI7czo5OiJhdHRyaWJ1dGUiO3M6NToiY29sb3IiO3M6MTI6ImRpc3BsYXlfdHlwZSI7czo4OiJkcm9wZG93biI7czoxMDoicXVlcnlfdHlwZSI7czoyOiJvciI7fQ==",
+"hash": "989036d294b5812851adef8080f21655",
+"raw": {
+"title": "Filter by",
+"attribute": "color",
+"display_type": "dropdown",
+"query_type": "or"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/woocommerce_layered_nav-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/woocommerce_layered_nav"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "woocommerce_layered_nav_filters-1",
+"id_base": "woocommerce_layered_nav_filters",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "",
+"rendered_form": "<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_layered_nav_filters-1-title\">Título</label>\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_layered_nav_filters-1-title\" name=\"widget-woocommerce_layered_nav_filters[1][title]\" type=\"text\" value=\"Active filters\" />\n\t\t\t\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjU6InRpdGxlIjtzOjE0OiJBY3RpdmUgZmlsdGVycyI7fQ==",
+"hash": "efaacd2784d3c19ed06349cb578a86f8",
+"raw": {
+"title": "Active filters"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/woocommerce_layered_nav_filters-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/woocommerce_layered_nav_filters"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "woocommerce_widget_cart-1",
+"id_base": "woocommerce_widget_cart",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"woocommerce_widget_cart-1\" class=\"widget woocommerce widget_shopping_cart\"><div class=\"widget-title\"><h3>Cart</h3></div><div class=\"widget_shopping_cart_content\"></div></div>",
+"rendered_form": "<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_widget_cart-1-title\">Título</label>\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_widget_cart-1-title\" name=\"widget-woocommerce_widget_cart[1][title]\" type=\"text\" value=\"Cart\" />\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<input class=\"checkbox \" id=\"widget-woocommerce_widget_cart-1-hide_if_empty\" name=\"widget-woocommerce_widget_cart[1][hide_if_empty]\" type=\"checkbox\" value=\"1\"  />\n\t\t\t\t\t\t<label for=\"widget-woocommerce_widget_cart-1-hide_if_empty\">Ocultar el carrito si está vacío</label>\n\t\t\t\t\t</p>",
+"instance": {
+"encoded": "YToyOntzOjU6InRpdGxlIjtzOjQ6IkNhcnQiO3M6MTM6ImhpZGVfaWZfZW1wdHkiO2k6MDt9",
+"hash": "b8b57767233d1650d01d9865359d1bdf",
+"raw": {
+"title": "Cart",
+"hide_if_empty": 0
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/woocommerce_widget_cart-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/woocommerce_widget_cart"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "search-1",
+"id_base": "search",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"search-1\" class=\"widget widget_search\"><div class=\"widget-title\"><h3>Search Products</h3></div><form role=\"search\" method=\"get\" class=\"search-form\" action=\"https://servidores.ec/\">\n\t\t\t\t<label>\n\t\t\t\t\t<span class=\"screen-reader-text\">Buscar:</span>\n\t\t\t\t\t<input type=\"search\" class=\"search-field\" placeholder=\"Buscar &hellip;\" value=\"\" name=\"s\" />\n\t\t\t\t</label>\n\t\t\t\t<input type=\"submit\" class=\"search-submit\" value=\"Buscar\" />\n\t\t\t</form></div>",
+"rendered_form": "<p>\n\t\t\t<label for=\"widget-search-1-title\">Título:</label>\n\t\t\t<input class=\"widefat\" id=\"widget-search-1-title\" name=\"widget-search[1][title]\" type=\"text\" value=\"Search Products\" />\n\t\t</p>",
+"instance": {
+"encoded": "YToxOntzOjU6InRpdGxlIjtzOjE1OiJTZWFyY2ggUHJvZHVjdHMiO30=",
+"hash": "5a8aa556b5f9133babefba767a6f3138",
+"raw": {
+"title": "Search Products"
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/search-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/search"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+},
+{
+"id": "woocommerce_products-1",
+"id_base": "woocommerce_products",
+"sidebar": "envo-one-right-sidebar",
+"rendered": "<div id=\"woocommerce_products-1\" class=\"widget woocommerce widget_products\"><div class=\"widget-title\"><h3>Products</h3></div><ul class=\"product_list_widget\"><li>\n\t\n\t<a href=\"https://servidores.ec/product/disco-duro-externo-adata-hm800-6tb-usb-3-2-gen-1-turbohdd-desktop-tv-support-black-ahm800-6tu32g1-cusbk/\">\n\t\t<img width=\"300\" height=\"300\" src=\"https://servidores.ec/wp-content/uploads/woocommerce-placeholder.webp\" class=\"woocommerce-placeholder wp-post-image\" alt=\"Marcador\" decoding=\"async\" srcset=\"https://servidores.ec/wp-content/uploads/woocommerce-placeholder.webp 1200w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-300x300.webp 300w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-1024x1024.webp 1024w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-150x150.webp 150w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-768x768.webp 768w\" sizes=\"(max-width: 300px) 100vw, 300px\" />\t\t<span class=\"product-title\">DISCO DURO EXTERNO ADATA HM800 6TB – USB 3.2 GEN 1 + TURBOHDD – Desktop – TV SUPPORT – BLACK (AHM800-6TU32G1-CUSBK)</span>\n\t</a>\n\n\t\t\t\t\n\t<span class=\"sec-desde\" style=\"font-size:.8em;font-weight:600\">Desde </span><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#36;</span>320,99</bdi></span> <small class=\"woocommerce-price-suffix\">+ IVA</small>\n\t</li>\n<li>\n\t\n\t<a href=\"https://servidores.ec/product/ups-apc-back-bvx900l-lm/\">\n\t\t<img width=\"300\" height=\"300\" src=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-300x300.webp\" class=\"attachment-woocommerce_thumbnail size-woocommerce_thumbnail\" alt=\"UPS interactivo APC Back-UPS BVX900L-LM | 900 VA / 480 W | AVR | 120 V | Tomas NEMA\" decoding=\"async\" srcset=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-300x300.webp 300w, https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-150x150.webp 150w, https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-768x768.webp 768w, https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-600x600.webp 600w, https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897-100x100.webp 100w, https://servidores.ec/wp-content/uploads/2026/12/ELE0479-1-4897.webp 1000w\" sizes=\"(max-width: 300px) 100vw, 300px\" />\t\t<span class=\"product-title\">UPS interactivo APC Back-UPS BVX900L-LM | 900 VA / 480 W | AVR | 120 V | Tomas NEMA</span>\n\t</a>\n\n\t\t\t\t\n\t<span class=\"sec-desde\" style=\"font-size:.8em;font-weight:600\">Desde </span><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#36;</span>83,99</bdi></span> <small class=\"woocommerce-price-suffix\">+ IVA</small>\n\t</li>\n<li>\n\t\n\t<a href=\"https://servidores.ec/product/ups-cdp-upr508/\">\n\t\t<img width=\"300\" height=\"300\" src=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-300x300.webp\" class=\"attachment-woocommerce_thumbnail size-woocommerce_thumbnail\" alt=\"UPS interactivo CDP R-UPR508 | 500 VA / 250 W | AVR | 8 tomas | 120 V\" decoding=\"async\" srcset=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-300x300.webp 300w, https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-150x150.webp 150w, https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-768x768.webp 768w, https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-600x600.webp 600w, https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898-100x100.webp 100w, https://servidores.ec/wp-content/uploads/2026/12/ELE0071-1-4898.webp 1000w\" sizes=\"(max-width: 300px) 100vw, 300px\" />\t\t<span class=\"product-title\">UPS interactivo CDP R-UPR508 | 500 VA / 250 W | AVR | 8 tomas | 120 V</span>\n\t</a>\n\n\t\t\t\t\n\t<span class=\"sec-desde\" style=\"font-size:.8em;font-weight:600\">Desde </span><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#36;</span>49,99</bdi></span> <small class=\"woocommerce-price-suffix\">+ IVA</small>\n\t</li>\n<li>\n\t\n\t<a href=\"https://servidores.ec/product/ups-apc-back-bvx1200l-lm/\">\n\t\t<img width=\"300\" height=\"300\" src=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-300x300.webp\" class=\"attachment-woocommerce_thumbnail size-woocommerce_thumbnail\" alt=\"UPS interactivo APC Back-UPS BVX1200L-LM | 1200 VA / 650 W | AVR | 120 V | Tomas NEMA\" decoding=\"async\" srcset=\"https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-300x300.webp 300w, https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-150x150.webp 150w, https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-768x768.webp 768w, https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-600x600.webp 600w, https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899-100x100.webp 100w, https://servidores.ec/wp-content/uploads/2026/12/ELE0464-1-4899.webp 1000w\" sizes=\"(max-width: 300px) 100vw, 300px\" />\t\t<span class=\"product-title\">UPS interactivo APC Back-UPS BVX1200L-LM | 1200 VA / 650 W | AVR | 120 V | Tomas NEMA</span>\n\t</a>\n\n\t\t\t\t\n\t<span class=\"sec-desde\" style=\"font-size:.8em;font-weight:600\">Desde </span><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#36;</span>102,99</bdi></span> <small class=\"woocommerce-price-suffix\">+ IVA</small>\n\t</li>\n<li>\n\t\n\t<a href=\"https://servidores.ec/product/ups-hikvision-ds-ups600/\">\n\t\t<img width=\"300\" height=\"300\" src=\"https://servidores.ec/wp-content/uploads/woocommerce-placeholder.webp\" class=\"woocommerce-placeholder wp-post-image\" alt=\"Marcador\" decoding=\"async\" srcset=\"https://servidores.ec/wp-content/uploads/woocommerce-placeholder.webp 1200w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-300x300.webp 300w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-1024x1024.webp 1024w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-150x150.webp 150w, https://servidores.ec/wp-content/uploads/woocommerce-placeholder-768x768.webp 768w\" sizes=\"(max-width: 300px) 100vw, 300px\" />\t\t<span class=\"product-title\">UPS interactivo Hikvision DS-UPS600-X | 600 VA / 360 W | 6 tomas (4 con respaldo) | Batería 12 V 7 Ah | 120 V</span>\n\t</a>\n\n\t\t\t\t\n\t<span class=\"sec-desde\" style=\"font-size:.8em;font-weight:600\">Desde </span><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#36;</span>51,99</bdi></span> <small class=\"woocommerce-price-suffix\">+ IVA</small>\n\t</li>\n</ul></div>",
+"rendered_form": "<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-title\">Título</label>\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_products-1-title\" name=\"widget-woocommerce_products[1][title]\" type=\"text\" value=\"Products\" />\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-number\">Número de productos a mostrar</label>\n\t\t\t\t\t\t<input class=\"widefat \" id=\"widget-woocommerce_products-1-number\" name=\"widget-woocommerce_products[1][number]\" type=\"number\" step=\"1\" min=\"1\" max=\"\" value=\"5\" />\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-show\">Mostrar</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_products-1-show\" name=\"widget-woocommerce_products[1][show]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"\"  selected='selected'>Todos los productos</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"featured\" >Productos destacados</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"onsale\" >Productos rebajados</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-orderby\">Ordenar por</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_products-1-orderby\" name=\"widget-woocommerce_products[1][orderby]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"menu_order\" >Orden en el menú</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"date\"  selected='selected'>Fecha</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"price\" >Precio</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"rand\" >Aleatorio</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"sales\" >Ofertas</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-order\">Orden</label>\n\t\t\t\t\t\t<select class=\"widefat \" id=\"widget-woocommerce_products-1-order\" name=\"widget-woocommerce_products[1][order]\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"asc\" >Asc</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<option value=\"desc\"  selected='selected'>Desc</option>\n\t\t\t\t\t\t\t\t\t\t\t\t\t</select>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<input class=\"checkbox \" id=\"widget-woocommerce_products-1-hide_free\" name=\"widget-woocommerce_products[1][hide_free]\" type=\"checkbox\" value=\"1\"  />\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-hide_free\">Ocultar productos gratuitos</label>\n\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t<input class=\"checkbox \" id=\"widget-woocommerce_products-1-show_hidden\" name=\"widget-woocommerce_products[1][show_hidden]\" type=\"checkbox\" value=\"1\"  />\n\t\t\t\t\t\t<label for=\"widget-woocommerce_products-1-show_hidden\">Mostrar productos ocultos</label>\n\t\t\t\t\t</p>",
+"instance": {
+"encoded": "YTo3OntzOjU6InRpdGxlIjtzOjg6IlByb2R1Y3RzIjtzOjY6Im51bWJlciI7aTo1O3M6NDoic2hvdyI7czowOiIiO3M6Nzoib3JkZXJieSI7czo0OiJkYXRlIjtzOjU6Im9yZGVyIjtzOjQ6ImRlc2MiO3M6OToiaGlkZV9mcmVlIjtpOjA7czoxMToic2hvd19oaWRkZW4iO2k6MDt9",
+"hash": "875d896d8d6d7d53ca2c261c025fd8f2",
+"raw": {
+"title": "Products",
+"number": 5,
+"show": "",
+"orderby": "date",
+"order": "desc",
+"hide_free": 0,
+"show_hidden": 0
+}
+},
+"_links": {
+"self": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets/woocommerce_products-1",
+"targetHints": {
+"allow": [
+"GET",
+"POST",
+"PUT",
+"PATCH",
+"DELETE"
+]
+}
+}
+],
+"collection": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/widgets"
+}
+],
+"about": [
+{
+"embeddable": true,
+"href": "https://servidores.ec/wp-json/wp/v2/widget-types/woocommerce_products"
+}
+],
+"wp:sidebar": [
+{
+"href": "https://servidores.ec/wp-json/wp/v2/sidebars/envo-one-right-sidebar/"
+}
+],
+"curies": [
+{
+"name": "wp",
+"href": "https://api.w.org/{rel}",
+"templated": true
+}
+]
+}
+}
+]

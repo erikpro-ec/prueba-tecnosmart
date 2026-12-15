@@ -60,6 +60,57 @@ add_action('template_redirect', function () {
     $p = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
     if (preg_match('#^product/([^/]+)$#', $p, $x) && isset($m[$x[1]])) { wp_redirect(home_url('/product/' . $m[$x[1]] . '/'), 301); exit; }
 });
+// ===== Traducción al español (Ecuador) de textos del tema Envo One y de plugins que no traen paquete de idioma =====
+// 1) Filtro gettext: solo cambia una cadena si sigue en inglés (no pisa traducciones existentes).
+function sec_tr_map() {
+    return array(
+        'Skip to the content' => 'Saltar al contenido', 'My Account' => 'Mi cuenta', 'Cart' => 'Carrito', 'Compare' => 'Comparar',
+        'All Categories' => 'Todas las categorías', 'Search products...' => 'Buscar productos...', 'Search products…' => 'Buscar productos…',
+        'Visit Author Page' => 'Ver la página del autor', 'Previous Post' => 'Entrada anterior', 'Next Post' => 'Entrada siguiente',
+        'Previous' => 'Anterior', 'Next' => 'Siguiente', 'Reply' => 'Responder', 'Posts pagination' => 'Paginación de entradas',
+        'Nothing here' => 'No hay nada aquí', 'It looks like nothing was found at this location. Maybe try a search?' => 'Parece que no se encontró nada en esta ubicación. ¿Probamos con una búsqueda?',
+        'Brand:' => 'Marca:', 'View comparison' => 'Ver comparación',
+        'Select at least 2 products<br>to compare' => 'Selecciona al menos 2 productos<br>para comparar', 'Select at least 2 products to compare' => 'Selecciona al menos 2 productos para comparar',
+        'Select at least %s products to compare' => 'Selecciona al menos %s productos para comparar',
+        'Your cart is currently empty!' => '¡Tu carrito está vacío!', 'New in store' => 'Novedades en la tienda', 'NEW!' => '¡NUEVO!',
+        'Page %s' => 'Página %s', 'Results for "%s"' => 'Resultados para "%s"', 'Results for: %s' => 'Resultados para: %s', 'Search Results for: %s' => 'Resultados de búsqueda para: %s',
+        'Add to cart: &ldquo;%s&rdquo;' => 'Añadir al carrito: &ldquo;%s&rdquo;', 'Add to cart: “%s”' => 'Añadir al carrito: “%s”',
+        '&ldquo;%s&rdquo; has been added to your cart' => '&ldquo;%s&rdquo; se ha añadido a tu carrito', '“%s” has been added to your cart' => '“%s” se ha añadido a tu carrito',
+        '%s has been added to your cart.' => '%s se ha añadido a tu carrito.', 'Product Details' => 'Detalles del producto', 'Full screen image' => 'Imagen a pantalla completa',
+        'Only numbers and phone characters (#, -, *, etc) are accepted.' => 'Solo se aceptan números y caracteres de teléfono (#, -, *, etc.).',
+        'Add to wishlist' => 'Añadir a la lista de deseos', 'Browse wishlist' => 'Ver lista de deseos', 'Uncategorized' => 'Sin categoría',
+        'Recent Posts' => 'Entradas recientes', 'Recent Comments' => 'Comentarios recientes', 'Archives' => 'Archivos', 'Categories' => 'Categorías',
+        'Read more' => 'Leer más', 'Leave a Reply' => 'Deja una respuesta', 'Search' => 'Buscar', 'Home' => 'Inicio', 'Shop' => 'Tienda', 'Menu' => 'Menú',
+        'Sale!' => '¡Oferta!', 'Out of stock' => 'Agotado', 'Quick View' => 'Vista rápida', 'Sort by' => 'Ordenar por', 'Filter' => 'Filtrar',
+    );
+}
+add_filter('gettext', function ($t, $o) { static $m = null; if ($m === null) { $m = sec_tr_map(); } return ($t === $o && isset($m[$o])) ? $m[$o] : $t; }, 20, 2);
+add_filter('gettext_with_context', function ($t, $o) { static $m = null; if ($m === null) { $m = sec_tr_map(); } return ($t === $o && isset($m[$o])) ? $m[$o] : $t; }, 20, 2);
+// 2) Respaldo para textos escritos directo en el HTML del tema (no pasan por gettext). Solo reemplaza frases completas y delimitadas.
+add_action('template_redirect', function () {
+    if (is_admin() || is_feed() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || is_embed()) { return; }
+    ob_start(function ($h) {
+        if (strlen($h) < 500 || stripos($h, '<html') === false) { return $h; }
+        $r = array(
+            'placeholder="Search products..."' => 'placeholder="Buscar productos..."', '>All Categories<' => '>Todas las categorías<', '>Skip to the content<' => '>Saltar al contenido<',
+            'data-tooltip="My Account" title="My Account"' => 'data-tooltip="Mi cuenta" title="Mi cuenta"', 'data-tooltip="Cart"' => 'data-tooltip="Carrito"', 'title="Cart"' => 'title="Carrito"',
+            'data-tooltip="Compare"' => 'data-tooltip="Comparar"', 'title="Compare"' => 'title="Comparar"', 'title="Visit Author Page"' => 'title="Ver la página del autor"',
+            'aria-label="Posts pagination"' => 'aria-label="Paginación de entradas"', '>Posts pagination<' => '>Paginación de entradas<', 'aria-label="Product Details"' => 'aria-label="Detalles del producto"',
+            'aria-label="Full screen image"' => 'aria-label="Imagen a pantalla completa"', '>Nothing here<' => '>No hay nada aquí<', '>Reply</a>' => '>Responder</a>', '>Previous</' => '>Anterior</', '>Next</' => '>Siguiente</',
+            'Select at least 2 products<br>to compare' => 'Selecciona al menos 2 productos<br>para comparar', ' View comparison ' => ' Ver comparación ', '>View comparison<' => '>Ver comparación<',
+            'title="Only numbers and phone characters (#, -, *, etc) are accepted."' => 'title="Solo se aceptan números y caracteres de teléfono (#, -, *, etc.)."',
+            'It looks like nothing was found at this location. Maybe try a search?' => 'Parece que no se encontró nada en esta ubicación. ¿Probamos con una búsqueda?',
+            ' has been added to your cart' => ' se ha añadido a tu carrito', 'aria-label="Add to cart: ' => 'aria-label="Añadir al carrito: ', '>Brand: <' => '>Marca: <', 'Brand: <a' => 'Marca: <a',
+            '<h2 class="wp-block-heading">Archives</h2>' => '<h2 class="wp-block-heading">Archivos</h2>',
+        );
+        $h = strtr($h, $r);
+        $h = preg_replace('/>\s*View comparison\s*</', '>Ver comparación<', $h);
+        $h = str_replace(array('"button_text":"Compare"', '"Previous slide"', '"Next slide"'), array('"button_text":"Comparar"', '"Diapositiva anterior"', '"Diapositiva siguiente"'), $h);
+        $h = preg_replace('/aria-label="Page (\d+)"/', 'aria-label="Página $1"', $h);
+        $h = preg_replace('/Results for &quot;([^&]*)&quot;|Results for "([^"<]*)"/', 'Resultados para "$1$2"', $h);
+        return $h;
+    });
+}, 1);
 // Fichas de producto: sin barra lateral derecha, contenido a todo el ancho.
 // Datos estructurados del producto: número de parte (mpn) y marca desde el catálogo, para Google y agentes de IA.
 add_filter('woocommerce_structured_data_product', function ($markup, $product) {
