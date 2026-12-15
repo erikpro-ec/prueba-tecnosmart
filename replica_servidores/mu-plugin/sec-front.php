@@ -3,6 +3,7 @@
  * Plugin Name: SERVIDORES.EC - Cotizacion (WhatsApp, precios Desde + IVA, ficha de producto)
  * Sube este archivo a wp-content/mu-plugins/. Para quitarlo, borralo.
  */
+if (!defined('ABSPATH')) { exit; }
 const SEC_WA = '593985085101';
 // Precio: "Desde $X + IVA" en todo el sitio; sin precio => "Precio a cotizar".
 add_filter('woocommerce_get_price_html', function ($html, $product) {
