@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Consulta T1</title>
+<style>
+:root { --bg:#f4f6f8; --surface:#fff; --s2:#f1f5f9; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --primary:#0e7490; --ok:#15803d; --warn:#b45309; --zero:#94a3b8; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b1220; --surface:#111a2b; --s2:#0f1726; --text:#e2e8f0; --muted:#94a3b8; --border:#1f2a3d; --primary:#29c2de; --ok:#4ade80; --warn:#fbbf24; --zero:#64748b; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg:#0b1220; --surface:#111a2b; --s2:#0f1726; --text:#e2e8f0; --muted:#94a3b8; --border:#1f2a3d; --primary:#29c2de; --ok:#4ade80; --warn:#fbbf24; --zero:#64748b; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type=search] { flex: 1 1 320px; font: inherit; font-size: 17px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
+button { font: inherit; font-weight: 600; padding: 11px 20px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; cursor: pointer; }
+label { display: flex; gap: 6px; align-items: center; color: var(--text); }
+#msg { color: var(--muted); margin: 10px 0; min-height: 1.4em; }
+.wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { background: var(--s2); color: var(--muted); font-size: 12px; text-align: left; padding: 9px 10px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.img { width: 64px; } .img img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid var(--border); display: block; }
+.code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; white-space: nowrap; }
+.code small, .name small { display: block; color: var(--muted); font-size: 11.5px; }
+.name { min-width: 240px; }
+.st { text-align: center; font-weight: 600; white-space: nowrap; }
+.st.alto { color: var(--ok); } .st.bajo { color: var(--warn); } .st.cero { color: var(--zero); font-weight: 400; }
+.strike { color: var(--muted); }
+.pvd { font-weight: 800; }
+.more { text-align: center; margin: 14px 0; } .more button { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+@media (max-width: 760px) {
+  form > * { width: 100%; flex: 0 0 auto; } input[type=search] { font-size: 16px; }
+  .wrap { background: none; border: 0; overflow: visible; }
+  table, tbody { display: block; } thead { display: none; }
+  tbody tr { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 2px 10px; padding: 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  td { border: 0; padding: 3px 0; }
+  td.img { grid-row: span 2; } td.name { grid-column: 2 / -1; min-width: 0; } td.code { grid-column: 2 / -1; }
+  td[data-label] { display: flex; justify-content: space-between; gap: 6px; grid-column: span 1; }
+  td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600; }
+  td.st { text-align: right; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Consulta T1</h1>
+  <p>Precios sin IVA · PVD = precio −5 % + IVA · stock por bodega (≥5 / &lt;5 / 0)</p>
+</header>
+<main>
+  <form id="f">
+    <input id="q" type="search" placeholder="Código, part number, marca o descripción (mín. 3 letras)" minlength="3" maxlength="80" required autofocus>
+    <label><input id="solo" type="checkbox" checked> Solo con stock</label>
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="msg">Cargando catálogo…</p>
+  <div class="wrap" id="wrap" hidden>
+    <table>
+      <thead><tr>
+        <th></th><th>Código</th><th>Producto</th>
+        <th class="st">Matriz</th><th class="st">Quito Sur</th><th class="st">GYE Norte</th><th class="st">GYE Sur</th>
+        <th class="num">Precio</th><th class="num">Precio −5%</th><th class="num">PVD con IVA</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="more"><button id="more" type="button" hidden>Ver más</button></div>
+</main>
+<script>
+"use strict";
+const SERVIDOR = "https://script.google.com/macros/s/AKfycbwtHlt62tT69CdiaWjUKuOf9R8mawiIpezAwI8sKnzXltlPMBvt6OElC35W8wObr2S8/exec";
+const DESC = 5, IVA = 15, PAGINA = 40;
+const BODEGAS = [["s3", "Matriz"], ["s2", "Quito Sur"], ["g1", "GYE Norte"], ["g2", "GYE Sur"]];
+const IVA0 = /\b(GENERADOR|PANEL(ES)? SOLAR|FOTOVOLTAIC|MODULO SOLAR|BATERIA[S]?\b.*\bLITIO|LITIO|LIFEPO4|LI-ION)/;
+const $ = (s) => document.querySelector(s);
+const r2 = (n) => Math.round((Number(n) || 0) * 100 + 1e-6) / 100; // redondeo comercial: 10,925 → 10,93
+const money = (n) => "$" + r2(n).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+const alnum = (s) => norm(s).replace(/[^A-Z0-9]/g, "");
+let CAT = [], HITS = [], PAG = 1;
+const DET = {};
+
+async function llamar(body) {
+  const r = await fetch(SERVIDOR, { method: "POST", body: JSON.stringify(body) });
+  return r.json();
+}
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+  for (const c of kids.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+function stTxt(v) { v = String(v || "").trim(); return v === ">=5" ? "≥ 5" : v === "<5" ? "< 5" : v ? v : "0"; }
+function stCls(v) { v = String(v || "").trim(); return v === ">=5" ? "alto" : v === "<5" ? "bajo" : "cero"; }
+
+async function cargar() {
+  try {
+    const d = await llamar({ a: "t1cat" });
+    if (!d.ok) throw new Error(d.error || "sin datos");
+    CAT = d.items.map((x) => ({ ...x, iva: IVA0.test(norm(x.l + " " + x.n)) ? 0 : IVA,
+      _h: norm(`${x.n} ${x.c} ${x.sku} ${x.pn} ${x.l} ${x.m}`), _a: alnum(`${x.c} ${x.sku} ${x.pn}`) }));
+    $("#msg").textContent = `${CAT.length} productos disponibles. Escriba al menos 3 letras.`;
+  } catch (e) { $("#msg").textContent = "No se pudo cargar el catálogo. Intente más tarde."; }
+}
+
+function buscar() {
+  const q = $("#q").value.trim();
+  if (q.replace(/\s/g, "").length < 3) return;
+  const w = norm(q).split(/\s+/).filter(Boolean), qa = alnum(q);
+  HITS = CAT.filter((p) => w.every((x) => p._h.includes(x) || (alnum(x).length >= 3 && p._a.includes(alnum(x)))));
+  if ($("#solo").checked) HITS = HITS.filter((p) => p.st !== "0");
+  HITS.sort((a, b) => ((alnum(a.pn) === qa || alnum(a.c) === qa) ? 0 : 1) - ((alnum(b.pn) === qa || alnum(b.c) === qa) ? 0 : 1) || a.n.localeCompare(b.n));
+  PAG = 1; $("#tb").replaceChildren(); pintar();
+}
+
+function fila(p) {
+  const conDesc = p.p * (1 - DESC / 100), pvd = conDesc * (1 + p.iva / 100);
+  const tr = el("tr", { "data-c": p.c },
+    el("td", { class: "img" }),
+    el("td", { class: "code" }, p.c, p.pn && alnum(p.pn) !== alnum(p.c) ? el("small", {}, "PN " + p.pn) : null),
+    el("td", { class: "name" }, p.n, el("small", {}, [p.m, p.l].filter(Boolean).join(" · "))),
+    ...BODEGAS.map(([k, n]) => el("td", { class: "st", "data-label": n, "data-b": k }, "…")),
+    el("td", { class: "num strike", "data-label": "Precio" }, money(p.p)),
+    el("td", { class: "num", "data-label": "Precio −5%" }, money(conDesc)),
+    el("td", { class: "num pvd", "data-label": `PVD con IVA${p.iva === 0 ? " (0%)" : ""}` }, money(pvd)));
+  completar(tr);
+  return tr;
+}
+function completar(tr) {
+  const v = DET[tr.dataset.c];
+  if (!v) return;
+  const img = tr.querySelector(".img");
+  if (v.img && !img.firstChild) { const i = el("img", { src: v.img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }); i.onerror = () => i.remove(); img.append(i); }
+  const suc = (v.det && v.det.suc) || {};
+  tr.querySelectorAll("[data-b]").forEach((td) => { const s = v.det ? suc[td.dataset.b] : ""; td.textContent = v.det ? stTxt(s) : "—"; td.className = "st " + stCls(s); });
+}
+async function pintar() {
+  const tb = $("#tb"), slice = HITS.slice((PAG - 1) * PAGINA, PAG * PAGINA);
+  slice.forEach((p) => tb.append(fila(p)));
+  $("#wrap").hidden = !tb.children.length;
+  $("#msg").textContent = HITS.length ? `${HITS.length} resultado(s) · mostrando ${tb.children.length}` : "Sin resultados. Pruebe con el código o menos palabras.";
+  $("#more").hidden = tb.children.length >= HITS.length;
+  const faltan = slice.map((p) => p.c).filter((c) => !DET[c]);
+  for (let i = 0; i < faltan.length; i += 20) {
+    try {
+      const d = await llamar({ a: "t1det", skus: faltan.slice(i, i + 20) });
+      if (d.ok) Object.assign(DET, d.items);
+    } catch (e) { /* se reintenta en la próxima búsqueda */ }
+    tb.querySelectorAll("tr").forEach(completar);
+  }
+}
+$("#f").addEventListener("submit", (e) => { e.preventDefault(); buscar(); });
+$("#solo").addEventListener("change", buscar);
+$("#more").addEventListener("click", () => { PAG++; pintar(); });
+cargar();
+</script>
+</body>
+</html>

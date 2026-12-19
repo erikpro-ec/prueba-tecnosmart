@@ -96,6 +96,9 @@ function doPost(e) {
       try { return out_(b.a === "enviar" ? enviar_(b) : verificar_(b)); } finally { lock.releaseLock(); }
     }
     if (b.a === "ixsubir") return out_(ixSubir_(b));
+    // consulta-t1: micrositio público de Tecnomega (sin llaves ni sesión; solo lectura y con caché)
+    if (b.a === "t1cat") return out_(tecnomega_());
+    if (b.a === "t1det") return out_(t1Detalle_(b));
     var ses = check_(b.t);
     if (!ses.ok) return out_({ ok: false, auth: false, error: "Su acceso venció o fue revocado. Vuelva a verificar su correo." });
     if (b.a === "perfil") return out_({ ok: true, email: ses.email, nombre: ses.nombre, apellido: ses.apellido, exp: ses.exp, comprador: esComprador_(ses.email) });
@@ -329,6 +332,22 @@ function jvGlobal_() {
 }
 
 /* Megamicro: un POST devuelve todos los productos publicados con stock de su bodega de Quito (precio sin IVA). */
+/* Detalle público para consulta-t1: stock por bodega (tecnomegaSku_) + foto desde la tienda web de Tecnomega. */
+function t1Detalle_(b) {
+  var skus = (b.skus || []).map(String).filter(function (s) { return /^[A-Za-z0-9\-_.\/]{3,40}$/.test(s); }).slice(0, 20);
+  var det = tecnomegaSku_({ skus: skus }).items, img = {}, pend = [];
+  skus.forEach(function (s) { var c = cache_().get("tmimg:" + s); if (c !== null) img[s] = c; else pend.push(s); });
+  var resp = pend.length ? UrlFetchApp.fetchAll(pend.map(function (s) { return { url: "https://tecnomegastore.ec/product/x?code=" + encodeURIComponent(s), muteHttpExceptions: true, followRedirects: true }; })) : [];
+  pend.forEach(function (s, i) {
+    var m = resp[i].getResponseCode() === 200 ? resp[i].getContentText().match(new RegExp("assets/images/main/(\\d+)/" + s.replace(/[^A-Za-z0-9]/g, "\\$&") + "\\.webp")) : null;
+    img[s] = m ? "https://coretms.tecnomegastore.ec/" + m[0] : "";
+    cache_().put("tmimg:" + s, img[s], 21600);
+  });
+  var out = {};
+  skus.forEach(function (s) { out[s] = { det: det[s] || null, img: img[s] || "" }; });
+  return { ok: true, items: out };
+}
+
 function megamicro_() {
   var hit = cacheGet_("mm");
   if (hit) return { ok: true, items: JSON.parse(hit), cache: true };
