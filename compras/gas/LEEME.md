@@ -26,6 +26,13 @@ Este script es el **único lugar donde viven las llaves de los proveedores**. Ad
 
 Si cambia `Code.gs`: **Implementar ▸ Administrar implementaciones ▸ ✏ ▸ Versión: Nueva** (la URL no cambia).
 
+## Intcomex PRODUCCIÓN (desde el servidor Odoo, IP registrada en Intcomex)
+1. Propiedad del script `IX_SUBIR_CLAVE` = una clave larga inventada (mín. 16 caracteres).
+2. En el servidor Odoo: copie `scripts/intcomex_odoo_sync.py` a `/opt/tecnosmart/` y cree `/etc/tecnosmart/intcomex.env`
+   (permisos 600) con `IWS_API_KEY`, `IWS_ACCESS_KEY` (de producción), `COMPRAS_URL` (URL /exec) e `IX_SUBIR_CLAVE`.
+3. Pruébelo: `python3 /opt/tecnosmart/intcomex_odoo_sync.py` y luego programe el cron cada hora (ver el encabezado del script).
+Desde la primera subida, la app muestra Intcomex sin la marca PRUEBAS y la sincronización de pruebas deja de ejecutarse.
+
 ## Intcomex (ambiente de PRUEBAS)
 1. Propiedades del script: `IWS_API_KEY` (pública) e `IWS_ACCESS_KEY` (privada). Opcional `IWS_ENV` = `test` (por defecto).
 2. En el editor ejecute **`instalarIntcomex`** una vez: descarga catálogo + precios (~1–2 min) a un archivo de su Drive

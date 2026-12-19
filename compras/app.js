@@ -195,7 +195,7 @@ async function snapLoad(prov, force = false) {
     if (!d.ok) throw new Error(d.error || `${c.nombre} no respondió. Intente más tarde.`);
     const rows = d.items || [];
     S.items = (prov === "idc" ? rows.map(idcFila) : rows).map((x) => snapProducto(prov, x)).filter((p) => p.precio > 0);
-    S.actualizado = d.actualizado || new Date().toISOString(); S.ambiente = c.pruebas ? "pruebas" : d.actualizado ? "copia" : "vivo";
+    S.actualizado = d.actualizado || new Date().toISOString(); S.ambiente = (d.ambiente ? d.ambiente !== "prod" : c.pruebas) ? "pruebas" : d.actualizado ? "copia" : "vivo";
     return S.items;
   })();
   try { return await S.loading; } finally { S.loading = null; }
@@ -210,6 +210,7 @@ function idcFila(x) {
     p: base, iva: neto > 0 && base / neto < 1.07 ? 0 : 15,
   };
 }
+const esPruebas = (prov) => !!(SNAP[prov] && SNAP[prov].ambiente === "pruebas");
 function snapSearch(prov, q, soloStock = true) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const qa = alnum(q);
@@ -1019,7 +1020,7 @@ async function searchAll() {
     ...Object.keys(SNAP_CFG).map(async (pv) => {
       if (SNAP_CFG[pv].pendiente) { chip(pv, "pendiente"); return []; }
       if (pv === "xpc" && !AUTH.url) { chip(pv, "requiere servidor"); return []; }
-      try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, r.length + (SNAP_CFG[pv].pruebas ? " (pruebas)" : ""), "ok"); return r; }
+      try { await snapLoad(pv); const r = snapSearch(pv, q, solo); chip(pv, r.length + (esPruebas(pv) ? " (pruebas)" : ""), "ok"); return r; }
       catch (err) { chip(pv, /^Falta /.test(err.message) ? "falta llave 🔑" : "error", "err"); return []; }
     }),
   ];
@@ -1061,8 +1062,8 @@ function renderAll(page, append = false) {
     });
     const promo = p.promocion ? el("span", { class: "tag promo" }, "PROMO") : null;
     tb.append(el("tr", {},
-      el("td", { class: "prov-cell " + p.prov, title: SNAP_CFG[p.prov] && SNAP_CFG[p.prov].pruebas ? "Ambiente de pruebas: precios no reales" : null },
-        PROV_NOMBRE[p.prov].toUpperCase(), SNAP_CFG[p.prov] && SNAP_CFG[p.prov].pruebas ? el("span", { class: "tag test" }, "PRUEBAS") : null),
+      el("td", { class: "prov-cell " + p.prov, title: esPruebas(p.prov) ? "Ambiente de pruebas: precios no reales" : null },
+        PROV_NOMBRE[p.prov].toUpperCase(), esPruebas(p.prov) ? el("span", { class: "tag test" }, "PRUEBAS") : null),
       codeCell(p),
       el("td", { class: "pname" }, p.nombre || "", promo, el("small", {}, [p.marca, p.categoria].filter(Boolean).join(" · "))),
       el("td", { class: "num stock-txt" + (stockNum(p) === 0 ? " stock-0" : p.pocos ? " stock-low" : "") }, stockTxt(p), sucSpan(p)),

@@ -95,6 +95,7 @@ function doPost(e) {
       var lock = LockService.getScriptLock(); lock.waitLock(15000);
       try { return out_(b.a === "enviar" ? enviar_(b) : verificar_(b)); } finally { lock.releaseLock(); }
     }
+    if (b.a === "ixsubir") return out_(ixSubir_(b));
     var ses = check_(b.t);
     if (!ses.ok) return out_({ ok: false, auth: false, error: "Su acceso venció o fue revocado. Vuelva a verificar su correo." });
     if (b.a === "perfil") return out_({ ok: true, email: ses.email, nombre: ses.nombre, apellido: ses.apellido, exp: ses.exp, comprador: esComprador_(ses.email) });
@@ -361,6 +362,7 @@ function ixGet_(ruta) {
   return { url: base + ruta, muteHttpExceptions: true, headers: { Authorization: "Bearer apiKey=" + api + "&utcTimeStamp=" + ts + "&signature=" + firma, Accept: "application/json" } };
 }
 function sincronizarIntcomex() {
+  if (props_().getProperty("IX_AMBIENTE") === "prod") return 0; // ya llega producción desde el servidor Odoo
   try { return sincronizarIntcomex_(); }
   catch (e) { props_().setProperty("IX_ERROR", new Date().toISOString() + " " + String((e && (e.error || e.message)) || e).slice(0, 300)); throw e; }
 }
@@ -392,13 +394,27 @@ function sincronizarIntcomex_() {
   Logger.log("Intcomex: " + items.length + " productos con precio");
   return items.length;
 }
+/* Intcomex PRODUCCIÓN: el servidor Odoo (IP registrada en Intcomex) sube el catálogo cada hora con IX_SUBIR_CLAVE. */
+function ixSubir_(b) {
+  var clave = props_().getProperty("IX_SUBIR_CLAVE") || "";
+  if (clave.length < 16 || String(b.clave || "") !== clave) return { ok: false, error: "Clave de subida inválida" };
+  var items = (b.items || []).filter(function (x) { return x && x.c && Number(x.p) > 0; });
+  if (items.length < 100) return { ok: false, error: "Catálogo incompleto (" + items.length + " productos); se conserva el anterior" };
+  var json = JSON.stringify({ actualizado: new Date().toISOString(), ambiente: "prod", items: items });
+  var id = props_().getProperty("IX_FILE_ID");
+  if (id) DriveApp.getFileById(id).setContent(json);
+  else props_().setProperty("IX_FILE_ID", DriveApp.createFile("intcomex-compras-tecnosmart.json", json, "application/json").getId());
+  cache_().remove("ix:n");
+  props_().setProperties({ IX_ULTIMA: new Date().toISOString(), IX_TOTAL: String(items.length), IX_ERROR: "", IX_AMBIENTE: "prod" });
+  return { ok: true, productos: items.length };
+}
 function intcomex_() {
   var hit = cacheGet_("ix");
   if (hit) return JSON.parse(hit);
   var id = props_().getProperty("IX_FILE_ID");
   if (!id) return { ok: false, status: 503, error: "Intcomex aún no está sincronizado: ejecute instalarIntcomex en el servidor." };
   var d = JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());
-  var out = { ok: true, items: d.items, actualizado: d.actualizado };
+  var out = { ok: true, items: d.items, actualizado: d.actualizado, ambiente: d.ambiente || "test" };
   cachePut_("ix", JSON.stringify(out));
   return out;
 }
@@ -406,7 +422,7 @@ function intcomex_() {
 function estado_() {
   var trig = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === "sincronizarIntcomex"; }).length;
   return { ok: true, ahora: new Date().toISOString(),
-    intcomex: { ultima: props_().getProperty("IX_ULTIMA") || null, productos: Number(props_().getProperty("IX_TOTAL") || 0), activador_horario: trig > 0, error: props_().getProperty("IX_ERROR") || null },
+    intcomex: { ambiente: props_().getProperty("IX_AMBIENTE") || "test", ultima: props_().getProperty("IX_ULTIMA") || null, productos: Number(props_().getProperty("IX_TOTAL") || 0), activador_horario: trig > 0, error: props_().getProperty("IX_ERROR") || null },
     tecnomega: { ultima: props_().getProperty("TM_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
     idc: { ultima: props_().getProperty("IDC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
     xpc: { ultima: props_().getProperty("XPC_ULTIMA") || null, modo: "en vivo con caché de 5 min" },
